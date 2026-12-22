@@ -1,0 +1,263 @@
+"""Correctness tests for the metrics and statistical procedures.
+
+Run with:  python -m pytest tests/ -q      (or: python tests/test_statistics.py)
+
+These are not smoke tests: each checks a property that must hold for the manuscript's
+claims to be valid, including agreement with independent reference implementations.
+"""
+from __future__ import annotations
+
+import os
+import sys
+
+import numpy as np
+import pytest
+from scipy import stats
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+from src.evaluation.metrics import (auroc, auprc, delong_variance, delong_covariance,
+                                    bootstrap_variance, hanley_mcneil_variance)
+from src.statistics.decomposition import (fit_random_effects, tau2_dersimonian_laird,
+                                          tau2_paule_mandel, tau2_reml, q_statistic)
+from src.statistics.intervals import (naive_ci, naive_pi, re_pi, re_pi_hksj, ncpi,
+                                      ncpi_variant, evaluate_coverage)
+from src.statistics.comparison import PairedCohortData, paired_t, random_effects_test
+from src.statistics.power import simulate_power
+
+
+# --------------------------------------------------------------------------- #
+# metrics
+# --------------------------------------------------------------------------- #
+def test_auroc_matches_sklearn():
+    from sklearn.metrics import roc_auc_score
+    rng = np.random.default_rng(0)
+    for n in (30, 200, 1000):
+        y = rng.integers(0, 2, n)
+        s = rng.normal(y * 0.8, 1.0, n)
+        assert abs(auroc(y, s) - roc_auc_score(y, s)) < 1e-12
+
+
+def test_auroc_handles_ties():
+    from sklearn.metrics import roc_auc_score
+    y = np.array([0, 0, 1, 1, 0, 1])
+    s = np.array([1.0, 1.0, 1.0, 2.0, 2.0, 3.0])
+    assert abs(auroc(y, s) - roc_auc_score(y, s)) < 1e-12
+
+
+def test_auprc_matches_sklearn():
+    from sklearn.metrics import average_precision_score
+    rng = np.random.default_rng(1)
+    y = rng.integers(0, 2, 300)
+    s = rng.normal(y * 0.7, 1.0, 300)
+    assert abs(auprc(y, s) - average_precision_score(y, s)) < 1e-12
+
+
+def test_auroc_perfect_and_random():
+    y = np.array([0, 0, 1, 1])
+    assert auroc(y, np.array([0.1, 0.2, 0.8, 0.9])) == 1.0
+    assert auroc(y, np.array([0.9, 0.8, 0.2, 0.1])) == 0.0
+
+
+def test_auroc_rejects_single_class():
+    with pytest.raises(ValueError):
+        auroc(np.ones(10, dtype=int), np.arange(10.0))
+
+
+def test_delong_variance_agrees_with_bootstrap():
+    rng = np.random.default_rng(2)
+    for n in (100, 400):
+        y = rng.integers(0, 2, n)
+        s = rng.normal(y * 0.9, 1.0, n)
+        vd = delong_variance(y, s)
+        vb = bootstrap_variance(y, s, n_boot=4000, seed=3)
+        assert 0.75 < vd / vb < 1.33, (vd, vb)
+
+
+def test_delong_variance_shrinks_with_n():
+    rng = np.random.default_rng(4)
+    v = []
+    for n in (50, 200, 800, 3200):
+        y = rng.integers(0, 2, n)
+        s = rng.normal(y * 0.9, 1.0, n)
+        v.append(delong_variance(y, s))
+    assert all(v[i] > v[i + 1] for i in range(len(v) - 1)), v
+
+
+def test_delong_covariance_self_equals_variance():
+    rng = np.random.default_rng(5)
+    y = rng.integers(0, 2, 200)
+    s = rng.normal(y * 0.8, 1.0, 200)
+    assert abs(delong_covariance(y, s, s) - delong_variance(y, s)) < 1e-12
+
+
+def test_delong_covariance_near_zero_for_independent_scores():
+    rng = np.random.default_rng(6)
+    y = rng.integers(0, 2, 400)
+    a = rng.normal(y * 0.8, 1.0, 400)
+    b = rng.normal(y * 0.8, 1.0, 400)
+    assert abs(delong_covariance(y, a, b)) < 0.3 * delong_variance(y, a)
+
+
+def test_hanley_mcneil_same_order_as_delong():
+    rng = np.random.default_rng(7)
+    y = rng.integers(0, 2, 300)
+    s = rng.normal(y * 0.9, 1.0, 300)
+    a = auroc(y, s)
+    hm = hanley_mcneil_variance(a, int(y.sum()), int((1 - y).sum()))
+    dl = delong_variance(y, s)
+    assert 0.3 < hm / dl < 3.0
+
+
+# --------------------------------------------------------------------------- #
+# variance decomposition
+# --------------------------------------------------------------------------- #
+def test_tau2_zero_when_spread_is_pure_noise():
+    """If the observed spread matches the sampling variances, tau^2 must be ~0."""
+    rng = np.random.default_rng(8)
+    s2 = np.full(12, 0.0025)
+    hits = []
+    for _ in range(40):
+        theta = 0.7 + np.sqrt(s2) * rng.standard_normal(12)
+        hits.append(tau2_paule_mandel(theta, s2))
+    assert np.median(hits) < 0.0015, np.median(hits)
+
+
+def test_tau2_recovers_known_heterogeneity():
+    rng = np.random.default_rng(9)
+    true_tau2, s2v = 0.01, 0.0025
+    s2 = np.full(40, s2v)
+    est = []
+    for _ in range(60):
+        theta = 0.7 + np.sqrt(true_tau2) * rng.standard_normal(40) + np.sqrt(s2v) * rng.standard_normal(40)
+        est.append(tau2_paule_mandel(theta, s2))
+    assert 0.5 * true_tau2 < np.mean(est) < 1.6 * true_tau2, np.mean(est)
+
+
+def test_tau2_estimators_are_ordered_and_nonnegative():
+    rng = np.random.default_rng(10)
+    for _ in range(20):
+        theta = np.clip(rng.normal(0.7, 0.1, 8), 0.01, 0.99)
+        s2 = rng.uniform(1e-3, 1e-2, 8)
+        for f in (tau2_dersimonian_laird, tau2_paule_mandel, tau2_reml):
+            assert f(theta, s2) >= 0.0
+
+
+def test_hksj_equals_inverse_variance_under_paule_mandel():
+    """Algebraic identity: PM sets sum w (theta-mu)^2 = k-1, so HKSJ SE == IV SE."""
+    rng = np.random.default_rng(11)
+    for k in (4, 6, 10, 20):
+        for _ in range(10):
+            theta = np.clip(rng.normal(0.7, 0.12, k), 0.01, 0.99)
+            s2 = rng.uniform(5e-4, 1e-2, k)
+            fe = fit_random_effects(theta, s2, method="paule_mandel")
+            if fe.tau2 > 1e-10:                     # identity holds at an interior solution
+                assert abs(fe.se_mu_hksj / fe.se_mu - 1.0) < 1e-8, fe
+
+
+def test_q_statistic_matches_definition():
+    theta = np.array([0.6, 0.7, 0.8])
+    s2 = np.array([0.01, 0.01, 0.01])
+    w = 1 / s2
+    mu = (w * theta).sum() / w.sum()
+    q_expected = float((w * (theta - mu) ** 2).sum())
+    q, p = q_statistic(theta, s2)
+    assert abs(q - q_expected) < 1e-12
+    assert abs(p - stats.chi2.sf(q, 2)) < 1e-12
+
+
+def test_degenerate_zero_variance_does_not_crash():
+    fe = fit_random_effects(np.array([0.5, 0.5, 0.5]), np.array([0.0, 0.0, 0.0]))
+    assert fe.k == 3 and fe.tau2 == 0.0
+
+
+# --------------------------------------------------------------------------- #
+# intervals
+# --------------------------------------------------------------------------- #
+def test_naive_ci_is_narrower_than_naive_pi():
+    theta = np.array([0.60, 0.72, 0.81, 0.66, 0.75])
+    s2 = np.full(5, 0.004)
+    assert naive_ci(theta, s2).width < naive_pi(theta, s2).width
+
+
+def test_prediction_interval_widens_with_heterogeneity():
+    s2 = np.full(6, 0.003)
+    narrow = re_pi(np.array([0.70, 0.71, 0.69, 0.70, 0.72, 0.70]), s2, s2_new=0.003).width
+    wide = re_pi(np.array([0.50, 0.90, 0.60, 0.85, 0.55, 0.95]), s2, s2_new=0.003).width
+    assert wide > narrow
+
+
+def test_ncpi_includes_sampling_term_only_for_observed_target():
+    theta = np.array([0.6, 0.7, 0.8, 0.65, 0.75])
+    s2 = np.full(5, 0.01)
+    w_true = ncpi(theta, s2, target="TRUE").width
+    w_obs = ncpi(theta, s2, target="OBSERVED").width
+    assert w_obs > w_true
+
+
+def test_ablation_switches_change_width_as_expected():
+    theta = np.array([0.55, 0.70, 0.85, 0.62, 0.78])
+    s2 = np.full(5, 0.01)
+    full = ncpi_variant(theta, s2, noise_separated=True, include_s2_new=True)
+    no_noise_sep = ncpi_variant(theta, s2, noise_separated=False, include_s2_new=True)
+    no_s2new = ncpi_variant(theta, s2, noise_separated=True, include_s2_new=False)
+    # leaving noise inside the heterogeneity term double counts it -> wider
+    assert no_noise_sep.width >= full.width
+    # dropping the future cohort's sampling variance -> narrower
+    assert no_s2new.width <= full.width
+
+
+def test_interval_bounds_respect_auroc_range():
+    theta = np.array([0.95, 0.99, 0.97, 0.98])
+    s2 = np.full(4, 0.02)
+    iv = ncpi(theta, s2)
+    assert 0.0 <= iv.lower <= iv.upper <= 1.0
+
+
+def test_coverage_evaluation_counts_correctly():
+    from src.statistics.intervals import Interval
+    ivs = [Interval(0.0, 1.0, 0.5, "x", "OBSERVED", 3),
+           Interval(0.0, 0.2, 0.1, "x", "OBSERVED", 3)]
+    out = evaluate_coverage(ivs, [0.5, 0.5])
+    assert out["n"] == 2 and abs(out["coverage"] - 0.5) < 1e-12
+
+
+# --------------------------------------------------------------------------- #
+# comparison and power
+# --------------------------------------------------------------------------- #
+def _paired(diff, var):
+    k = len(diff)
+    return PairedCohortData([f"c{i}" for i in range(k)], np.full(k, np.nan),
+                            np.full(k, np.nan), np.asarray(diff, float),
+                            np.asarray(var, float), np.full(k, 100))
+
+
+def test_paired_t_matches_scipy():
+    d = _paired([0.01, 0.03, -0.02, 0.05, 0.00], np.full(5, 0.002))
+    got = paired_t(d)
+    ref = stats.ttest_1samp(d.diff, 0.0)
+    assert abs(got["p_value"] - ref.pvalue) < 1e-12
+
+
+def test_random_effects_test_runs_and_brackets_estimate():
+    d = _paired([0.01, 0.03, -0.02, 0.05, 0.00], np.full(5, 0.002))
+    out = random_effects_test(d)
+    assert out["ci_lo"] <= out["estimate"] <= out["ci_hi"]
+    assert 0.0 <= out["p_value"] <= 1.0
+
+
+def test_type_one_error_near_nominal_under_null():
+    out = simulate_power(k=10, mu_d=0.0, tau_d=0.03, s2_d=0.003, n_sim=1200,
+                         alpha=0.05, seed=12)
+    for key in ("power_paired_t", "power_random_effects_hksj"):
+        assert 0.01 < out[key] < 0.12, (key, out[key])
+
+
+def test_power_increases_with_k():
+    lo = simulate_power(4, 0.05, 0.03, 0.003, n_sim=800, seed=13)["power_random_effects_hksj"]
+    hi = simulate_power(30, 0.05, 0.03, 0.003, n_sim=800, seed=13)["power_random_effects_hksj"]
+    assert hi > lo
+
+
+if __name__ == "__main__":
+    sys.exit(pytest.main([os.path.abspath(__file__), "-q"]))

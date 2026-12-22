@@ -1,0 +1,15 @@
+# Pinned to the versions the reported results were produced with.
+# NOTE: scikit-learn 1.10 changed the LogisticRegression API (alpha/l1_ratio replace
+# C/penalty) and deprecated SVC(probability=True); the code targets that API.
+# Python 3.13 was used; see results/hardware.json for the full environment record.
+numpy==2.5.3
+scipy==1.18.1
+pandas==3.0.5
+scikit-learn==1.10.0
+statsmodels==0.15.0
+matplotlib==3.11.2
+joblib==1.6.0
+PyYAML==6.0.3
+tabulate==0.10.0
+pytest==9.1.1
+python-docx==1.2.0

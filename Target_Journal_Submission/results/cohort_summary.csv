@@ -1,0 +1,31 @@
+cohort,task,n,n_case,n_control,prevalence,n_features,median_depth,source,doi,genus_confidence,reads_assigned_frac,n_otus,id_column,feature_set,country,library_size_median
+crc_baxter,crc_16s,292,120,172,0.411,352,9242.0,MicrobiomeHD,10.5281/zenodo.1146764,0.5,0.8865,122510.0,Sample_Name_s,,,
+crc_xiang,crc_16s,43,21,22,0.4884,352,1026.0,MicrobiomeHD,10.5281/zenodo.1146764,0.5,0.8134,1617.0,#SampleID,,,
+crc_zackular,crc_16s,60,30,30,0.5,352,50931.5,MicrobiomeHD,10.5281/zenodo.1146764,0.5,0.8788,70846.0,sample_id,,,
+crc_zeller,crc_16s,116,41,75,0.3534,352,104933.5,MicrobiomeHD,10.5281/zenodo.1146764,0.5,0.8329,82665.0,Subject ID,,,
+crc_zhao,crc_16s,98,44,54,0.449,352,161.0,MicrobiomeHD,10.5281/zenodo.1146764,0.5,0.8982,837.0,#SampleID,,,
+ob_escobar,ob_16s,20,10,10,0.5,259,941.0,MicrobiomeHD,10.5281/zenodo.1146764,0.5,0.6861,2521.0,,,,
+ob_goodrich,ob_16s,644,193,451,0.2997,259,19501.0,MicrobiomeHD,10.5281/zenodo.1146764,0.5,0.7328,72256.0,,,,
+ob_gordon_2008_v2,ob_16s,256,195,61,0.7617,259,1765.0,MicrobiomeHD,10.5281/zenodo.1146764,0.5,0.8678,56790.0,SampleID,,,
+ob_jumpertz,ob_16s,61,26,35,0.4262,259,3033.0,MicrobiomeHD,10.5281/zenodo.1146764,0.5,0.872,12776.0,SampleID,,,
+ob_ross,ob_16s,63,37,26,0.5873,259,3971.0,MicrobiomeHD,10.5281/zenodo.1146764,0.5,0.8475,6531.0,sampleID,,,
+ob_zupancic,ob_16s,251,126,125,0.502,259,3062.0,MicrobiomeHD,10.5281/zenodo.1146764,0.5,0.7981,105998.0,,,,
+ibd_alm,ibd_16s,47,23,24,0.4894,291,1387.0,MicrobiomeHD,10.5281/zenodo.1146764,0.5,0.9246,36349.0,,,,
+ibd_engstrand_maxee,ibd_16s,98,52,46,0.5306,291,1172.0,MicrobiomeHD,10.5281/zenodo.1146764,0.5,0.8381,15496.0,#SampleID,,,
+ibd_gevers_2014,ibd_16s,162,146,16,0.9012,291,9848.5,MicrobiomeHD,10.5281/zenodo.1146764,0.5,0.9038,109868.0,sample,,,
+ibd_huttenhower,ibd_16s,141,114,27,0.8085,291,996.0,MicrobiomeHD,10.5281/zenodo.1146764,0.5,0.9145,7426.0,#SampleID,,,
+cdi_schubert,cdi_16s,246,92,154,0.374,271,4304.0,MicrobiomeHD,10.5281/zenodo.1146764,0.5,0.8275,19314.0,sample_id,,,
+cdi_vincent_v3v5,cdi_16s,50,25,25,0.5,271,2209.0,MicrobiomeHD,10.5281/zenodo.1146764,0.5,0.7951,4299.0,,,,
+cdi_youngster,cdi_16s,45,27,18,0.6,271,16906.0,MicrobiomeHD,10.5281/zenodo.1146764,0.5,0.931,70819.0,#Sample_id,,,
+hiv_dinh,hiv_16s,36,21,15,0.5833,244,3246.0,MicrobiomeHD,10.5281/zenodo.1146764,0.5,0.8875,5733.0,Sample_Name_s,,,
+hiv_lozupone,hiv_16s,51,30,21,0.5882,244,3068.0,MicrobiomeHD,10.5281/zenodo.1146764,0.5,0.9047,10104.0,new_sample_name,,,
+hiv_noguerajulian,hiv_16s,348,291,57,0.8362,244,2257.5,MicrobiomeHD,10.5281/zenodo.1146764,0.5,0.8379,104134.0,#SampleID,,,
+FR-CRC,wirbel_crc_species,114,53,61,0.4649,7727,18083.5,Wirbel et al. 2019,10.5281/zenodo.3517209,,,,,species,FRA,28273003.0
+DE-CRC,wirbel_crc_species,120,60,60,0.5,7727,12132.5,Wirbel et al. 2019,10.5281/zenodo.3517209,,,,,species,GER,21121129.0
+CN-CRC,wirbel_crc_species,128,74,54,0.5781,7727,10424.0,Wirbel et al. 2019,10.5281/zenodo.3517209,,,,,species,CHI,19759347.0
+US-CRC,wirbel_crc_species,104,52,52,0.5,7727,20665.0,Wirbel et al. 2019,10.5281/zenodo.3517209,,,,,species,USA,31568800.5
+AT-CRC,wirbel_crc_species,109,46,63,0.422,7727,14946.0,Wirbel et al. 2019,10.5281/zenodo.3517209,,,,,species,AUS,25741116.0
+US-CRC-2,wirbel_crc_species,56,28,28,0.5,7727,2805.0,Wirbel et al. 2019,10.5281/zenodo.3517209,,,,,species,USA,3057797.0
+IT-CRC,wirbel_crc_species,53,29,24,0.5472,7727,9736.0,Wirbel et al. 2019,10.5281/zenodo.3517209,,,,,species,ITA,19702078.0
+IT-CRC-2,wirbel_crc_species,60,32,28,0.5333,7727,10168.5,Wirbel et al. 2019,10.5281/zenodo.3517209,,,,,species,ITA,18925261.5
+JP-CRC,wirbel_crc_species,80,40,40,0.5,7727,10609.5,Wirbel et al. 2019,10.5281/zenodo.3517209,,,,,species,JP,23521820.0

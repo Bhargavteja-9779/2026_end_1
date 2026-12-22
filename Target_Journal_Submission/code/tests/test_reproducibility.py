@@ -1,0 +1,136 @@
+"""Reproducibility and leakage tests.
+
+These check the properties the manuscript relies on when it claims the experiment is
+reproducible and leakage-free. They need the cached cohorts in data/processed/, so
+they skip (rather than fail) when the data has not been built.
+"""
+from __future__ import annotations
+
+import glob
+import os
+import sys
+
+import numpy as np
+import pytest
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+from src.evaluation.loco import run_loco
+from src.models.zoo import ALL_MODELS, STOCHASTIC_MODELS, seeds_for, build_pipeline
+from src.preprocessing.transforms import PrevalenceFilter, CLRTransform, LogTransform
+from src.training.runner import PROCESSED, load_task_cohorts
+
+HAVE_DATA = bool(glob.glob(os.path.join(PROCESSED, "*.npz")))
+needs_data = pytest.mark.skipif(not HAVE_DATA, reason="run scripts/build_datasets.py first")
+
+
+@needs_data
+def test_cohorts_load_and_are_well_formed():
+    cohorts = load_task_cohorts("crc_16s")
+    assert len(cohorts) >= 3
+    feats = cohorts[0].features
+    for c in cohorts:
+        assert c.X.shape[0] == len(c.y) == len(c.sample_ids)
+        assert c.X.shape[1] == len(feats)
+        assert c.features == feats, "cohorts of one task must share a feature space"
+        assert set(np.unique(c.y)) == {0, 1}
+        assert np.all(np.isfinite(c.X))
+        assert np.all(c.X >= 0), "relative abundances must be non-negative"
+
+
+@needs_data
+def test_no_sample_appears_in_two_cohorts():
+    """Cohort-level splitting is only meaningful if cohorts are disjoint."""
+    for task in ("crc_16s", "ob_16s", "wirbel_crc_species"):
+        cohorts = load_task_cohorts(task)
+        if len(cohorts) < 2:
+            continue
+        seen = set()
+        for c in cohorts:
+            ids = {f"{c.name}:{s}" for s in c.sample_ids}
+            raw = set(c.sample_ids)
+            assert not (raw & seen), f"sample id reused across cohorts in {task}"
+            seen |= raw
+            assert len(ids) == len(c.sample_ids), "duplicate sample ids within a cohort"
+
+
+@needs_data
+@pytest.mark.parametrize("model", [m for m in ALL_MODELS if m not in STOCHASTIC_MODELS])
+def test_deterministic_models_are_seed_invariant(model):
+    """Justifies running only one seed for non-stochastic families."""
+    cohorts = load_task_cohorts("crc_16s")
+    a = [r.auroc for r in run_loco(cohorts, model, nested=False, seed=0,
+                                   store_predictions=False)[0]]
+    b = [r.auroc for r in run_loco(cohorts, model, nested=False, seed=11,
+                                   store_predictions=False)[0]]
+    assert a == b, f"{model} changed with the seed; it must be in STOCHASTIC_MODELS"
+
+
+@needs_data
+def test_stochastic_model_does_vary_with_seed():
+    cohorts = load_task_cohorts("crc_16s")
+    a = [r.auroc for r in run_loco(cohorts, "random_forest", nested=False, seed=0,
+                                   store_predictions=False)[0]]
+    b = [r.auroc for r in run_loco(cohorts, "random_forest", nested=False, seed=11,
+                                   store_predictions=False)[0]]
+    assert a != b
+
+
+@needs_data
+def test_loco_is_exactly_repeatable():
+    cohorts = load_task_cohorts("cdi_16s")
+    a = [r.auroc for r in run_loco(cohorts, "logreg_l2", nested=False, seed=0,
+                                   store_predictions=False)[0]]
+    b = [r.auroc for r in run_loco(cohorts, "logreg_l2", nested=False, seed=0,
+                                   store_predictions=False)[0]]
+    assert a == b
+
+
+@needs_data
+def test_held_out_cohort_is_absent_from_training():
+    """The engine must never place the evaluated cohort in the training matrix."""
+    cohorts = load_task_cohorts("cdi_16s")
+    res, _ = run_loco(cohorts, "logreg_l2", nested=False, seed=0, store_predictions=False)
+    by_name = {c.name: c for c in cohorts}
+    total = sum(c.n for c in cohorts)
+    for r in res:
+        assert r.n == by_name[r.held_out].n
+        assert r.n_train_samples == total - by_name[r.held_out].n
+        assert r.n_train_cohorts == len(cohorts) - 1
+
+
+def test_preprocessing_is_fitted_on_training_data_only():
+    """A filter fitted on train must not change when unseen test rows are different."""
+    rng = np.random.default_rng(0)
+    Xtr = rng.random((50, 20)) * 1e-3
+    f = PrevalenceFilter(min_prevalence=0.5, min_abundance=1e-4).fit(Xtr)
+    support = f.support_.copy()
+    Xte = rng.random((10, 20))              # very different test block
+    f.transform(Xte)
+    assert np.array_equal(support, f.support_), "transform must not refit"
+
+
+def test_row_wise_transforms_cannot_leak():
+    """CLR and log act per sample, so a row's output cannot depend on other rows."""
+    rng = np.random.default_rng(1)
+    X = rng.random((6, 10))
+    for T in (CLRTransform(), LogTransform()):
+        full = T.fit(X).transform(X)
+        single = T.fit(X[:1]).transform(X[:1])
+        assert np.allclose(full[0], single[0])
+
+
+def test_pipeline_contains_all_fitted_steps():
+    """Every step with fitted state must sit inside the pipeline that gets cloned."""
+    pipe = build_pipeline("logreg_l2")
+    names = [n for n, _ in pipe.steps]
+    assert names == ["filter", "transform", "scale", "clf"]
+
+
+def test_seeds_for_restricts_only_deterministic_models():
+    assert seeds_for("random_forest", [0, 1, 2]) == [0, 1, 2]
+    assert seeds_for("logreg_l2", [0, 1, 2]) == [0]
+
+
+if __name__ == "__main__":
+    sys.exit(pytest.main([os.path.abspath(__file__), "-q"]))

@@ -1,0 +1,117 @@
+"""Classifier zoo (Phase 11 baselines).
+
+These classifiers are the *subject matter* of the study rather than competitors: the
+object under evaluation is the cross-cohort inference procedure applied to their
+leave-one-cohort-out performance. They are therefore all given identical
+preprocessing, identical splits and identical hyperparameter budgets, and none is
+deliberately handicapped.
+
+The families cover what the microbiome machine-learning literature actually uses:
+a prevalence-only baseline, penalised linear models (as in SIAMCAT-style lasso
+pipelines), random forests and gradient boosting (the two workhorses of metagenomic
+classification), an RBF-kernel SVM, and k-nearest neighbours.
+
+Note on scikit-learn: version 1.10 replaced ``LogisticRegression(C=..., penalty=...)``
+with ``alpha`` (inverse of C) and ``l1_ratio``; the pinned version in
+requirements.txt matches the API used here.
+"""
+from __future__ import annotations
+
+import numpy as np
+from sklearn.dummy import DummyClassifier
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.linear_model import LogisticRegression
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import StandardScaler
+from sklearn.svm import SVC
+
+from ..preprocessing.transforms import PrevalenceFilter, build_transform
+
+#: hyperparameter grids searched by nested leave-one-cohort-out CV
+GRIDS: dict[str, dict[str, list]] = {
+    "logreg_l2":   {"clf__alpha": [0.01, 0.1, 1.0, 10.0, 100.0]},
+    "logreg_l1":   {"clf__alpha": [0.01, 0.1, 1.0, 10.0, 100.0]},
+    "elasticnet":  {"clf__alpha": [0.1, 1.0, 10.0], "clf__l1_ratio": [0.3, 0.7]},
+    "random_forest": {"clf__max_features": ["sqrt", 0.1], "clf__min_samples_leaf": [1, 5]},
+    "gradient_boost": {"clf__learning_rate": [0.05, 0.1], "clf__max_leaf_nodes": [7, 31]},
+    "svm_rbf":     {"clf__C": [0.1, 1.0, 10.0], "clf__gamma": ["scale"]},
+    "knn":         {"clf__n_neighbors": [5, 15, 31]},
+    "prevalence":  {},
+}
+
+MODEL_LABELS = {
+    "logreg_l2": "L2 logistic regression",
+    "logreg_l1": "L1 logistic regression (lasso)",
+    "elasticnet": "Elastic-net logistic regression",
+    "random_forest": "Random forest",
+    "gradient_boost": "Gradient boosting",
+    "svm_rbf": "SVM (RBF)",
+    "knn": "k-nearest neighbours",
+    "prevalence": "Prevalence-only baseline",
+}
+
+
+def _classifier(name: str, seed: int):
+    if name == "logreg_l2":
+        return LogisticRegression(alpha=1.0, l1_ratio=0.0, max_iter=5000, random_state=seed)
+    if name == "logreg_l1":
+        return LogisticRegression(alpha=1.0, l1_ratio=1.0, solver="saga",
+                                  max_iter=5000, random_state=seed)
+    if name == "elasticnet":
+        return LogisticRegression(alpha=1.0, l1_ratio=0.5, solver="saga",
+                                  max_iter=5000, random_state=seed)
+    if name == "random_forest":
+        return RandomForestClassifier(n_estimators=500, n_jobs=1, random_state=seed)
+    if name == "gradient_boost":
+        from sklearn.ensemble import HistGradientBoostingClassifier
+        return HistGradientBoostingClassifier(max_iter=200, random_state=seed)
+    if name == "svm_rbf":
+        # No Platt scaling: AUROC needs only a ranking, decision_function supplies it,
+        # and probability=True (deprecated in scikit-learn 1.9) would add an internal
+        # 5-fold calibration CV inside every fit.
+        return SVC(C=1.0, random_state=seed)
+    if name == "knn":
+        return KNeighborsClassifier(n_neighbors=15)
+    if name == "prevalence":
+        return DummyClassifier(strategy="prior")
+    raise ValueError(f"unknown model {name!r}")
+
+
+def build_pipeline(name: str, transform: str = "log", seed: int = 0,
+                   min_prevalence: float = 0.05) -> Pipeline:
+    """Full pipeline: prevalence filter -> compositional transform -> scaler -> clf.
+
+    Every step with fitted state sits inside the pipeline, so cloning and fitting it
+    on training cohorts only is sufficient to prevent preprocessing leakage.
+    """
+    steps = [
+        ("filter", PrevalenceFilter(min_prevalence=min_prevalence)),
+        ("transform", build_transform(transform)),
+        ("scale", StandardScaler()),
+        ("clf", _classifier(name, seed)),
+    ]
+    return Pipeline(steps)
+
+
+def predict_scores(fitted: Pipeline, X: np.ndarray) -> np.ndarray:
+    """Continuous scores for AUROC: predicted probability of the positive class."""
+    if hasattr(fitted, "predict_proba"):
+        p = fitted.predict_proba(X)
+        return p[:, 1] if p.ndim == 2 and p.shape[1] == 2 else p.ravel()
+    return fitted.decision_function(X)
+
+
+ALL_MODELS = list(MODEL_LABELS.keys())
+
+#: Model families whose fitted result depends on the random seed. Verified empirically
+#: (tests/test_reproducibility.py): every other family in this zoo reproduces its
+#: leave-one-cohort-out AUROCs bitwise across seeds, so repeating them over seeds would
+#: multiply run time without adding information. Multi-seed runs are therefore
+#: restricted to these families, and the invariance of the rest is reported.
+STOCHASTIC_MODELS = {"random_forest"}
+
+
+def seeds_for(model: str, seeds: list[int]) -> list[int]:
+    """Seeds to run for a model: all of them if stochastic, otherwise just the first."""
+    return list(seeds) if model in STOCHASTIC_MODELS else [seeds[0]]
