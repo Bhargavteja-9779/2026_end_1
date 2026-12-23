@@ -181,6 +181,20 @@ def _e7_nested_diff(col: str):
     return p[1] - p[0]
 
 
+def _e2_task_median(task: str, col: str) -> float:
+    """Median over the seven non-trivial families, as section 3.2's table reports it."""
+    d = R("e2_decomposition")
+    f = d[(d.tau2_method == "paule_mandel") & (d.model != "prevalence")]
+    g = f.groupby(["task", "model"])[col].mean().reset_index()
+    return float(g[g.task == task][col].median())
+
+
+def _e9_corr(procedure: str) -> float:
+    d = R("e9_miss_correlates")
+    m = d[(d.procedure == procedure) & d.variable.str.contains("bray", case=False)]
+    return float(m.statistic.iloc[0])
+
+
 def _e6_null_grid() -> pd.DataFrame:
     """Null (mu_d = 0) power grid at the tau_d measured in this corpus."""
     g = R("e6_power_grid")
@@ -270,6 +284,22 @@ CLAIMS: list[tuple[str, float, float, callable]] = [
      1.12, 0.01, lambda: float(_e2_task_model().ratio.min())),
     ("3.2: PI/CI width ratio maximum 3.49",
      3.49, 0.01, lambda: float(_e2_task_model().ratio.max())),
+    ("3.2 table: cdi_16s median tau 0.146", 0.146, 0.001,
+     lambda: _e2_task_median("cdi_16s", "tau")),
+    ("3.2 table: cdi_16s median I2 0.886", 0.886, 0.001,
+     lambda: _e2_task_median("cdi_16s", "i2")),
+    ("3.2 table: cdi_16s median noise share 0.108", 0.108, 0.001,
+     lambda: _e2_task_median("cdi_16s", "noise_fraction_of_implied")),
+    ("3.2 table: ob_16s median I2 0.858", 0.858, 0.001,
+     lambda: _e2_task_median("ob_16s", "i2")),
+    ("3.2 table: wirbel median noise share 0.437", 0.437, 0.001,
+     lambda: _e2_task_median("wirbel_crc_species", "noise_fraction_of_implied")),
+    ("3.2 table: crc_16s median noise share 1.000", 1.000, 0.001,
+     lambda: _e2_task_median("crc_16s", "noise_fraction_of_implied")),
+    ("3.9: ncpi coverage-vs-Bray-Curtis correlation is -0.309", -0.309, 0.002,
+     lambda: _e9_corr("ncpi")),
+    ("3.9: naive_pi coverage-vs-Bray-Curtis correlation is -0.266", -0.266, 0.002,
+     lambda: _e9_corr("naive_pi")),
     ("3.1: pooled CV is optimistic vs LOCO by a median of 0.086 AUROC",
      0.086, 0.001, lambda: float(
          R("e2_optimism").query("model != 'prevalence'").pooled_minus_loco.median())),

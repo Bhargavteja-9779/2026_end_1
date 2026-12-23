@@ -109,8 +109,10 @@ The analogous question for ordinary cross-validation has been answered. Bates, H
 Tibshirani established what $K$-fold cross-validation estimates — the average error over
 training sets of a given size, not the error of the particular fitted model — showed that
 the naive cross-validation standard error is biased downward because folds are dependent,
-and constructed intervals with correct coverage [bates2024cv]. That analysis assumes
-exchangeable observations. The grouped protocol breaks exchangeability in the way that
+and constructed intervals with correct coverage [bates2024cv]. It continues a line of work on
+what cross-validated error means and how to test with it [dietterich1998; nadeau2003], and
+on how wide the resulting error bars are at small sample sizes [varoquaux2018]. That
+analysis assumes exchangeable observations. The grouped protocol breaks exchangeability in the way that
 matters here: folds are *cohorts*, each fold estimate carries both a heterogeneity and a
 within-cohort sampling component, and $K$ is small and fixed by nature rather than chosen.
 Those results do not transfer, and their authors do not claim they do.
@@ -199,7 +201,9 @@ rather than AUROC gives Spearman correlations of +0.43 (obesity) to +0.96 (Crohn
 (prevalence filter → transform → standardisation → classifier); the default transform is
 $\log_{10}(x+\text{pseudocount})$, with relative abundance, centred log-ratio
 [aitchison1982] and within-sample rank compared in §3.7. Hyperparameters are selected by
-an inner LOCO loop over training cohorts only.
+an inner LOCO loop over training cohorts only, so that selection cannot see the held-out
+cohort — the selection bias that follows when it can is well documented
+[cawley2010overfitting].
 
 **Inference procedures.** Under $\hat\theta_g = \mu + b_g + e_g$, $b_g \sim (0,\tau^2)$,
 $e_g \sim (0, s_g^2)$, we compare: the naive confidence interval for the mean; the naive
@@ -326,29 +330,22 @@ from 0.864 at $K=3$ to 0.762 at $K=12$; coverage of the *observed* next-cohort e
 falls from 0.775 to **0.455**. It also falls monotonically with heterogeneity: 0.921
 (homogeneous), 0.877 (mild), 0.768 (moderate), 0.706 (strong).
 
-**Is the simulation favourable to the procedures by construction?** It is a fair worry: a
-random-effects prediction interval assumes the between-cohort effects are normal, and the
-simulator draws them that way, so evaluating it only under that draw would be partly
-self-fulfilling. We therefore added two misspecification arms at the same heterogeneity
-magnitude (24 000 further intervals), with the between-cohort effects drawn instead from a
-Student $t_3$ (heavy-tailed; occasional far-out cohorts) or a contaminated two-point mixture
-(bimodal; two sub-populations of cohorts, as two assay platforms would give). All three
-draws are scaled to unit variance, so any change is attributable to the *shape* of the
-distribution rather than its spread. Coverage barely moves: across every procedure, the
-largest difference in coverage of the true next-cohort performance between the three shapes
-is **1.3 percentage points** (naive CI 0.754/0.765/0.769 for mixture/normal/$t_3$; naive $t$
-PI 0.979/0.982/0.982), and widths differ by at most 0.014.
+**Is the simulation favourable by construction?** A random-effects interval assumes normal
+between-cohort effects and the simulator draws them that way, so we added two
+misspecification arms at the same heterogeneity (24 000 further intervals): Student $t_3$
+(heavy-tailed) and a contaminated two-point mixture (bimodal, as two assay platforms would
+give). All three are scaled to unit variance, so any change reflects the distribution's
+*shape*, not its spread. Coverage barely moves — the largest difference across the three
+shapes, over every procedure, is **1.3 percentage points** (naive CI 0.754/0.765/0.769 for
+mixture/normal/$t_3$; naive $t$ PI 0.979/0.982/0.982), and widths differ by at most 0.014.
 
-**Why that check is weaker than it looks, stated plainly.** The reason coverage is so
-insensitive is that the heterogeneity is injected at the level of the 50 feature
-coefficients, and the AUROC is a smooth function of their sum, so a central-limit effect
-pulls the *induced* between-cohort AUROC distribution back towards normality whatever the
-feature-level shape: its kurtosis is 3.12, 3.34 and 3.65 in the normal, $t_3$ and mixture
-arms. The arm therefore establishes robustness to non-normal **feature-level** effects, and
-does **not** establish robustness to non-normality in AUROC space itself — which would need
-a generator that injects heterogeneity directly into the per-cohort AUROC, and we have not
-built one. We report the arm for what it shows and not for what a reader might hope it
-shows.
+That check is weaker than it looks, and we say so rather than bank it. Heterogeneity enters
+through 50 feature coefficients and AUROC is a smooth function of their sum, so a
+central-limit effect pulls the *induced* AUROC distribution back towards normality whatever
+the feature-level shape (kurtosis 3.12, 3.34, 3.65 in the normal, $t_3$ and mixture arms).
+The arm establishes robustness to non-normal **feature-level** effects; it does **not**
+establish robustness to non-normality in AUROC space, which would need a generator
+injecting heterogeneity directly into the per-cohort AUROC. We have not built one.
 
 **On informativeness (RQ3).** Calibration is bought with width. At $K=3$ in simulation the
 mean widths are 0.271 (naive CI), 0.499 (naive $t$ PI), 0.797 (random-effects PI) and
@@ -455,19 +452,17 @@ pooled arms rather than pairwise would suggest a large shift, from $\hat\tau$ 0.
 paired comparison is the correct one.)
 
 **Is the heterogeneity an artefact of harmonisation?** Cohorts are aligned on the *union*
-of genera, so a median of a third to a half of the columns are entirely zero in any one
-cohort (per-cohort all-zero share: 0.34 to 0.50 median across the five 16S tasks). Such a
-structural zero is ambiguous — the genus may be truly absent, or unobservable given that
-cohort's primers and processing — and a referee is right to ask whether the between-cohort
-heterogeneity we measure is really an artefact of that ambiguity. We therefore repeated the
-decomposition on the **core** set of genera observed in every cohort of a task. It is not an
-artefact: restricting to the core set *raises* the median $\hat\tau$ from 0.0141 to 0.0340
-and *lowers* the median noise share from 0.949 to 0.748 ($I^2$ 0.107 to 0.323). The
-direction is not uniform across the 12 task–family combinations (CRC/logistic goes from
-0.0141 to 0.000, Crohn's/logistic from 0.000 to 0.035, and 5 of 12 are zero under both), so
-we do not claim the core set is the better representation. The claim is only the one the
-arm was designed to test: the union representation is not manufacturing the heterogeneity,
-and if anything understates it. $\tau^2$ estimator choice matters in the expected
+of genera, so a median third to half of the columns are entirely zero in any one cohort
+(0.34–0.50 median across the five 16S tasks). Such a structural zero is ambiguous — the
+genus may be truly absent, or unobservable given that cohort's primers and processing — so
+it is fair to ask whether the heterogeneity we measure is an artefact of that ambiguity. We
+repeated the decomposition on the **core** genera observed in every cohort of a task. It is
+not an artefact, and the direction inverts: the core set *raises* median $\hat\tau$ from
+0.0141 to 0.0340 and *lowers* the median noise share from 0.949 to 0.748 ($I^2$ 0.107 to
+0.323). The per-combination direction is not uniform (CRC/logistic 0.0141 → 0.000,
+Crohn's/logistic 0.000 → 0.035, 5 of 12 zero under both), so we do not claim the core set is
+the better representation — only what the arm tests: the union is not manufacturing the
+heterogeneity, and if anything understates it. $\tau^2$ estimator choice matters in the expected
 direction (median 0.019 DL, 0.032 REML, 0.044 PM).
 
 ### 3.8 LOCO is pessimistic about the deployed model, by a small and noisy amount (RQ5; Figure 11, Table 9)
@@ -566,16 +561,15 @@ audit: what the reported statistics estimate, what the spread is made of, how th
 procedures behave at the cohort counts that actually occur, how underpowered the
 comparisons are, and what it costs to do better (almost nothing).
 
-**What should change in practice.** Three things, each cheap. First, report a *prediction*
-interval over the per-cohort estimates alongside the mean, and stop presenting a
-confidence interval for the mean as a deployment forecast — at eight cohorts it contained
-the next cohort's performance less than half the time here. Second, retain per-sample
-scores per fold and report the heterogeneity/noise decomposition; it is the only way a
-reader can tell whether a reported spread will persist in the next cohort, it costs
-microseconds, and the inputs are already computed. Third, treat a cross-cohort performance
-comparison at $K \lesssim 10$ as underpowered unless a power calculation says otherwise;
-at the heterogeneity measured here, differences below roughly 0.07 AUROC are not
-detectable at nine cohorts.
+**What should change in practice.** Three things, each cheap. Report a *prediction*
+interval over the per-cohort estimates alongside the mean, and stop presenting a confidence
+interval for the mean as a deployment forecast — at eight cohorts it contained the next
+cohort's performance less than half the time here. Retain per-fold per-sample scores and
+report the heterogeneity/noise decomposition: it is the only way a reader can tell whether a
+spread will persist, it costs microseconds, and the inputs already exist. And treat a
+cross-cohort comparison at $K \lesssim 10$ as underpowered unless a power calculation says
+otherwise — at the heterogeneity measured here, differences below roughly 0.07 AUROC are
+undetectable at nine cohorts.
 
 **The recipe, in full.** The recommendation is small enough to state completely. Given
 per-cohort estimates $\hat\theta_1,\dots,\hat\theta_K$ from a LOCO run, with
@@ -595,10 +589,10 @@ formula above is the contribution a reader needs.
 
 **Why a negative result about our own procedure is the useful one.** We assembled a
 next-cohort interval from published components expecting it to beat the naive one. It did
-not, its HKSJ component is algebraically inert under the primary $\tau^2$ estimator, and
-its deployment-shift component contributes nothing. Reporting this is more useful than
-reporting a 0.7-point coverage gain as a win: it tells practitioners that the simple
-procedure is sufficient, which is a stronger recommendation than a complicated one.
+not; its HKSJ component is algebraically inert under the primary $\tau^2$ estimator, and
+its deployment-shift component contributes nothing. That is more useful than reporting a
+0.7-point gain as a win: it tells practitioners the simple procedure suffices, which is a
+stronger recommendation than a complicated one.
 
 **Limitations.** (i) The real-data coverage design measures coverage of an *observed*
 next-cohort estimate, not of a truth; the simulation covers the truth but is a model.
@@ -617,7 +611,8 @@ cross-cohort differences include their processing decisions — representative o
 re-analysis practice, but not a controlled variable. (vi) Subject-level overlap between
 cohorts can be checked only at the level of the identifiers the sources publish.
 (vii) Within-cohort batch structure cannot be assessed because sequencing-run identifiers
-are not published consistently. (viii) We did not perform a systematic literature review.
+are not published consistently, so some of what we attribute to between-cohort
+heterogeneity may be within-cohort batch effect [gibbons2018batch]. (viii) We did not perform a systematic literature review.
 Several publisher sites were unreachable from our environment — including the full text of
 [steyerberg2019heterogeneity], of which we could read only the first third, so our
 characterisation of what that paper does and does not contain is incomplete and we have

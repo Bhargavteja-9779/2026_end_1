@@ -2,8 +2,8 @@
 
 Every quantitative claim in the manuscript, recomputed from the result files. A claim that cannot be recomputed, or that disagrees with the recomputation, must be corrected in the manuscript — not here.
 
-- claims checked: **73**
-- agreeing with the results: **73**
+- claims checked: **81**
+- agreeing with the results: **81**
 - disagreeing: **0**
 
 | claim | in manuscript | recomputed | |
@@ -31,6 +31,14 @@ Every quantitative claim in the manuscript, recomputed from the result files. A 
 | 3.2: median PI/CI width ratio 2.29 | 2.29 | 2.28507 | OK |
 | 3.2: PI/CI width ratio minimum 1.12 | 1.12 | 1.12044 | OK |
 | 3.2: PI/CI width ratio maximum 3.49 | 3.49 | 3.4914 | OK |
+| 3.2 table: cdi_16s median tau 0.146 | 0.146 | 0.14592 | OK |
+| 3.2 table: cdi_16s median I2 0.886 | 0.886 | 0.88634 | OK |
+| 3.2 table: cdi_16s median noise share 0.108 | 0.108 | 0.108 | OK |
+| 3.2 table: ob_16s median I2 0.858 | 0.858 | 0.8577 | OK |
+| 3.2 table: wirbel median noise share 0.437 | 0.437 | 0.4368 | OK |
+| 3.2 table: crc_16s median noise share 1.000 | 1 | 1 | OK |
+| 3.9: ncpi coverage-vs-Bray-Curtis correlation is -0.309 | -0.309 | -0.3091 | OK |
+| 3.9: naive_pi coverage-vs-Bray-Curtis correlation is -0.266 | -0.266 | -0.2657 | OK |
 | 3.1: pooled CV is optimistic vs LOCO by a median of 0.086 AUROC | 0.086 | 0.0856 | OK |
 | 3.1: 720 LOCO fold rows | 720 | 720 | OK |
 | 3.3: 552 real coverage evaluations per procedure | 552 | 552 | OK |
