@@ -1,0 +1,2 @@
+2026-12-22 17:06:02,339 e8_learning_curve INFO E8: 12 (task, model) cohort learning curves
+2026-12-22 17:15:39,717 e8_learning_curve INFO E8 wrote /home/user/2026_end_1/Target_Journal_Submission/results/e8_learning_curve.csv (1820 rows) and /home/user/2026_end_1/Target_Journal_Submission/results/e8_deployment_delta.csv (12 rows)

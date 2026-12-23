@@ -1,0 +1,70 @@
+2026-12-22 17:18:00,715 tables INFO wrote /home/user/2026_end_1/Target_Journal_Submission/tables/table1_cohorts.md
+2026-12-22 17:18:00,719 tables ERROR table table_decomposition failed
+Traceback (most recent call last):
+  File "/home/user/2026_end_1/Target_Journal_Submission/code/src/visualization/tables.py", line 227, in run
+    out = fn()
+  File "/home/user/2026_end_1/Target_Journal_Submission/code/src/visualization/tables.py", line 72, in table_decomposition
+    .agg(k=("k", "first"),
+     ~~~^^^^^^^^^^^^^^^^^^
+         models=("model", "nunique"),
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<7 lines>...
+         pi_width=("ncpi_width", "mean"),
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+         pi_over_ci=("pi_over_ci_width", "mean"))
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/pandas/core/groupby/generic.py", line 2291, in aggregate
+    result = op.agg()
+  File "/usr/local/lib/python3.13/site-packages/pandas/core/apply.py", line 294, in agg
+    return self.agg_dict_like()
+           ~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/site-packages/pandas/core/apply.py", line 511, in agg_dict_like
+    return self.agg_or_apply_dict_like(op_name="agg")
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/pandas/core/apply.py", line 1677, in agg_or_apply_dict_like
+    result_index, result_data = self.compute_dict_like(
+                                ~~~~~~~~~~~~~~~~~~~~~~^
+        op_name, selected_obj, selection, kwargs
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/usr/local/lib/python3.13/site-packages/pandas/core/apply.py", line 550, in compute_dict_like
+    func = self.normalize_dictlike_arg(op_name, selected_obj, func)
+  File "/usr/local/lib/python3.13/site-packages/pandas/core/apply.py", line 762, in normalize_dictlike_arg
+    raise KeyError(f"Label(s) {list(cols)} do not exist")
+KeyError: "Label(s) ['unweighted_mean'] do not exist"
+2026-12-22 17:18:00,732 tables INFO wrote /home/user/2026_end_1/Target_Journal_Submission/tables/table3_coverage_real.md
+2026-12-22 17:18:00,740 tables INFO wrote /home/user/2026_end_1/Target_Journal_Submission/tables/table4_coverage_sim.md
+2026-12-22 17:18:00,754 tables INFO wrote /home/user/2026_end_1/Target_Journal_Submission/tables/table5_ablation.md
+2026-12-22 17:18:00,758 tables INFO wrote /home/user/2026_end_1/Target_Journal_Submission/tables/table6_mde.md
+2026-12-22 17:18:00,760 tables INFO wrote /home/user/2026_end_1/Target_Journal_Submission/tables/table7_required_cohorts.md
+2026-12-22 17:18:00,767 tables INFO wrote /home/user/2026_end_1/Target_Journal_Submission/tables/table8_efficiency.md
+2026-12-22 17:18:00,771 tables INFO wrote /home/user/2026_end_1/Target_Journal_Submission/tables/table9_deployment_delta.md
+2026-12-22 17:19:54,973 tables INFO wrote /home/user/2026_end_1/Target_Journal_Submission/tables/table1_cohorts.md
+2026-12-22 17:19:54,986 tables INFO wrote /home/user/2026_end_1/Target_Journal_Submission/tables/table2_decomposition.md
+2026-12-22 17:19:54,996 tables INFO wrote /home/user/2026_end_1/Target_Journal_Submission/tables/table3_coverage_real.md
+2026-12-22 17:19:55,006 tables INFO wrote /home/user/2026_end_1/Target_Journal_Submission/tables/table4_coverage_sim.md
+2026-12-22 17:19:55,019 tables INFO wrote /home/user/2026_end_1/Target_Journal_Submission/tables/table5_ablation.md
+2026-12-22 17:19:55,023 tables INFO wrote /home/user/2026_end_1/Target_Journal_Submission/tables/table6_mde.md
+2026-12-22 17:19:55,025 tables INFO wrote /home/user/2026_end_1/Target_Journal_Submission/tables/table7_required_cohorts.md
+2026-12-22 17:19:55,033 tables INFO wrote /home/user/2026_end_1/Target_Journal_Submission/tables/table8_efficiency.md
+2026-12-22 17:19:55,879 tables INFO wrote /home/user/2026_end_1/Target_Journal_Submission/tables/table9_deployment_delta.md
+2026-12-22 17:20:34,035 tables INFO wrote /home/user/2026_end_1/Target_Journal_Submission/tables/table9_deployment_delta.md
+2026-12-22 17:22:25,839 tables INFO wrote /home/user/2026_end_1/Target_Journal_Submission/tables/table1_cohorts.md
+2026-12-22 17:22:25,851 tables INFO wrote /home/user/2026_end_1/Target_Journal_Submission/tables/table2_decomposition.md
+2026-12-22 17:22:25,861 tables INFO wrote /home/user/2026_end_1/Target_Journal_Submission/tables/table3_coverage_real.md
+2026-12-22 17:22:25,871 tables INFO wrote /home/user/2026_end_1/Target_Journal_Submission/tables/table4_coverage_sim.md
+2026-12-22 17:22:25,883 tables INFO wrote /home/user/2026_end_1/Target_Journal_Submission/tables/table5_ablation.md
+2026-12-22 17:22:25,888 tables INFO wrote /home/user/2026_end_1/Target_Journal_Submission/tables/table6_mde.md
+2026-12-22 17:22:25,890 tables INFO wrote /home/user/2026_end_1/Target_Journal_Submission/tables/table7_required_cohorts.md
+2026-12-22 17:22:25,898 tables INFO wrote /home/user/2026_end_1/Target_Journal_Submission/tables/table8_efficiency.md
+2026-12-22 17:22:25,902 tables INFO wrote /home/user/2026_end_1/Target_Journal_Submission/tables/table9_deployment_delta.md
+2026-12-23 04:52:19,264 tables INFO wrote /home/user/2026_end_1/Target_Journal_Submission/tables/table1_cohorts.md
+2026-12-23 04:52:19,272 tables INFO wrote /home/user/2026_end_1/Target_Journal_Submission/tables/table2_decomposition.md
+2026-12-23 04:52:19,281 tables INFO wrote /home/user/2026_end_1/Target_Journal_Submission/tables/table3_coverage_real.md
+2026-12-23 04:52:19,287 tables INFO wrote /home/user/2026_end_1/Target_Journal_Submission/tables/table4_coverage_sim.md
+2026-12-23 04:52:19,296 tables INFO wrote /home/user/2026_end_1/Target_Journal_Submission/tables/table5_ablation.md
+2026-12-23 04:52:19,299 tables INFO wrote /home/user/2026_end_1/Target_Journal_Submission/tables/table6_mde.md
+2026-12-23 04:52:19,301 tables INFO wrote /home/user/2026_end_1/Target_Journal_Submission/tables/table7_required_cohorts.md
+2026-12-23 04:52:19,306 tables INFO wrote /home/user/2026_end_1/Target_Journal_Submission/tables/table8_efficiency.md
+2026-12-23 04:52:19,309 tables INFO wrote /home/user/2026_end_1/Target_Journal_Submission/tables/table9_deployment_delta.md

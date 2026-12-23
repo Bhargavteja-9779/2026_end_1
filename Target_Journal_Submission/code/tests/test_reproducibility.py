@@ -67,13 +67,43 @@ def test_deterministic_models_are_seed_invariant(model):
 
 
 @needs_data
-def test_stochastic_model_does_vary_with_seed():
+@pytest.mark.parametrize("model", sorted(STOCHASTIC_MODELS))
+def test_stochastic_model_does_vary_with_seed(model):
+    """Every family declared stochastic must actually depend on the seed.
+
+    This guards the claim in the other direction: a family listed in
+    STOCHASTIC_MODELS that is in fact deterministic would have its seeds run for
+    nothing, and the manuscript's "mean +/- SD over seeds" would be a fiction.
+    """
     cohorts = load_task_cohorts("crc_16s")
-    a = [r.auroc for r in run_loco(cohorts, "random_forest", nested=False, seed=0,
+    a = [r.auroc for r in run_loco(cohorts, model, nested=False, seed=0,
                                    store_predictions=False)[0]]
-    b = [r.auroc for r in run_loco(cohorts, "random_forest", nested=False, seed=11,
+    b = [r.auroc for r in run_loco(cohorts, model, nested=False, seed=11,
                                    store_predictions=False)[0]]
-    assert a != b
+    assert a != b, f"{model} is declared stochastic but reproduced bitwise across seeds"
+
+
+@needs_data
+def test_materially_stochastic_models_move_more_than_marginal_ones():
+    """The seed sensitivity reported in the manuscript, locked against regression.
+
+    Random forest and gradient boosting move by more than 0.02 AUROC on some fold when
+    only the seed changes; the saga-solver models move by less than 0.01. The paper
+    states both facts, so both are tested.
+    """
+    cohorts = load_task_cohorts("crc_16s")
+
+    def spread(model: str) -> float:
+        runs = [np.array([r.auroc for r in run_loco(cohorts, model, nested=False,
+                                                    seed=s, store_predictions=False)[0]])
+                for s in (0, 1, 2, 11)]
+        a = np.vstack(runs)
+        return float(np.max(a.max(axis=0) - a.min(axis=0)))
+
+    for m in ("random_forest", "gradient_boost"):
+        assert spread(m) > 0.02, f"{m} was expected to be materially seed-sensitive"
+    for m in ("logreg_l1", "elasticnet"):
+        assert spread(m) < 0.01, f"{m} was expected to be only marginally seed-sensitive"
 
 
 @needs_data
@@ -129,6 +159,7 @@ def test_pipeline_contains_all_fitted_steps():
 
 def test_seeds_for_restricts_only_deterministic_models():
     assert seeds_for("random_forest", [0, 1, 2]) == [0, 1, 2]
+    assert seeds_for("gradient_boost", [0, 1, 2]) == [0, 1, 2]
     assert seeds_for("logreg_l2", [0, 1, 2]) == [0]
 
 

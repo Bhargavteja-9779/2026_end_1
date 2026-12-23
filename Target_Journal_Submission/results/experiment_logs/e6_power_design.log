@@ -1,0 +1,3 @@
+2026-12-22 16:58:19,073 e6_power_design INFO E6(a) wrote /home/user/2026_end_1/Target_Journal_Submission/results/e6_observed_effects.csv (168 model pairs)
+2026-12-22 16:58:19,074 e6_power_design INFO E6: realistic tau_d=0.0219, s2_d=0.00294
+2026-12-22 17:05:17,590 e6_power_design INFO E6 wrote /home/user/2026_end_1/Target_Journal_Submission/results/e6_power_grid.csv and /home/user/2026_end_1/Target_Journal_Submission/results/e6_design.csv

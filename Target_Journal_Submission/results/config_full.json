@@ -1,0 +1,49 @@
+{
+ "mode": "full",
+ "seeds": [
+  0,
+  1,
+  2,
+  3,
+  4
+ ],
+ "tasks": [
+  "crc_16s",
+  "ob_16s",
+  "ibd_16s",
+  "cdi_16s",
+  "hiv_16s",
+  "wirbel_crc_species"
+ ],
+ "models": [
+  "prevalence",
+  "logreg_l2",
+  "logreg_l1",
+  "elasticnet",
+  "random_forest",
+  "gradient_boost",
+  "svm_rbf",
+  "knn"
+ ],
+ "transform": "log",
+ "transforms": [
+  "log",
+  "clr",
+  "rank"
+ ],
+ "min_prevalence": 0.05,
+ "nested_selection": true,
+ "tau2_method": "paule_mandel",
+ "tau2_methods": [
+  "dersimonian_laird",
+  "paule_mandel",
+  "reml"
+ ],
+ "alpha": 0.05,
+ "n_sim_power": 2000,
+ "n_sim_coverage": 500,
+ "n_boot": 4000,
+ "learning_curve_draws": 10,
+ "n_jobs": 4,
+ "bounded_intervals": true
+}

@@ -57,15 +57,20 @@ def _classifier(name: str, seed: int):
         return LogisticRegression(alpha=1.0, l1_ratio=0.0, max_iter=5000, random_state=seed)
     if name == "logreg_l1":
         return LogisticRegression(alpha=1.0, l1_ratio=1.0, solver="saga",
-                                  max_iter=5000, random_state=seed)
+                                  max_iter=2000, tol=1e-3, random_state=seed)
     if name == "elasticnet":
         return LogisticRegression(alpha=1.0, l1_ratio=0.5, solver="saga",
-                                  max_iter=5000, random_state=seed)
+                                  max_iter=2000, tol=1e-3, random_state=seed)
     if name == "random_forest":
-        return RandomForestClassifier(n_estimators=500, n_jobs=1, random_state=seed)
+        return RandomForestClassifier(n_estimators=300, n_jobs=1, random_state=seed)
     if name == "gradient_boost":
         from sklearn.ensemble import HistGradientBoostingClassifier
-        return HistGradientBoostingClassifier(max_iter=200, random_state=seed)
+        # Early stopping on an internal validation split: without it the learner runs
+        # all max_iter boosting rounds on every fit, which dominates the whole study's
+        # run time on the high-dimensional shotgun task while adding no accuracy.
+        return HistGradientBoostingClassifier(
+            max_iter=200, early_stopping=True, n_iter_no_change=10,
+            validation_fraction=0.15, random_state=seed)
     if name == "svm_rbf":
         # No Platt scaling: AUROC needs only a ranking, decision_function supplies it,
         # and probability=True (deprecated in scikit-learn 1.9) would add an internal
@@ -104,12 +109,27 @@ def predict_scores(fitted: Pipeline, X: np.ndarray) -> np.ndarray:
 
 ALL_MODELS = list(MODEL_LABELS.keys())
 
-#: Model families whose fitted result depends on the random seed. Verified empirically
-#: (tests/test_reproducibility.py): every other family in this zoo reproduces its
-#: leave-one-cohort-out AUROCs bitwise across seeds, so repeating them over seeds would
-#: multiply run time without adding information. Multi-seed runs are therefore
-#: restricted to these families, and the invariance of the rest is reported.
-STOCHASTIC_MODELS = {"random_forest"}
+#: Model families whose fitted result depends on the random seed, so that every seed in
+#: the configuration is run for them and results are reported as mean +/- SD over seeds.
+#:
+#: Membership is decided by measurement, not by inspection of the algorithms. Measured
+#: on crc_16s over seeds {0, 1, 2, 11}, as the largest per-fold AUROC spread across
+#: seeds and the SD of the mean LOCO AUROC across seeds:
+#:
+#:     random_forest    0.0886 / 0.0132     gradient_boost  0.0611 / 0.0124
+#:     elasticnet       0.0010 / 0.0001     logreg_l1       0.0007 / 0.0000
+#:     logreg_l2, svm_rbf, knn, prevalence  0.0000 / 0.0000  (bitwise identical)
+#:
+#: Random forest and histogram gradient boosting are materially stochastic: a change of
+#: seed alone moves a fold's AUROC by up to 0.06-0.09, which is larger than the median
+#: difference between model families in this corpus. The two saga-solver models move by
+#: at most 0.001 because the solver visits coordinates in a randomised order and the
+#: convergence tolerance is 1e-3; that is far below anything this study interprets, but
+#: they are included here anyway so that no threshold has to be argued for.
+#:
+#: The remaining four families are bitwise reproducible across seeds and are run once;
+#: ``tests/test_reproducibility.py`` asserts both halves of this claim.
+STOCHASTIC_MODELS = {"random_forest", "gradient_boost", "elasticnet", "logreg_l1"}
 
 
 def seeds_for(model: str, seeds: list[int]) -> list[int]:

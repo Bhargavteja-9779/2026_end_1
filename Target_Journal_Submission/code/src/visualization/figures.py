@@ -75,6 +75,21 @@ def _save(fig, name: str) -> list[str]:
     return out
 
 
+def _log_k_axis(ax, values) -> None:
+    """Log x-axis labelled with the actual cohort counts, as plain integers.
+
+    Matplotlib's default log formatter renders these as overlapping scientific
+    notation ("3x10^0 4x10^0 ...") at the small, closely spaced values of K that occur
+    here, which is unreadable at print size.
+    """
+    ks = sorted({int(v) for v in np.asarray(values, dtype=float) if np.isfinite(v)})
+    ax.set_xscale("log")
+    ax.set_xticks(ks)
+    ax.set_xticklabels([str(k) for k in ks])
+    ax.xaxis.set_minor_locator(matplotlib.ticker.NullLocator())
+    ax.xaxis.set_minor_formatter(matplotlib.ticker.NullFormatter())
+
+
 def _read(name: str) -> pd.DataFrame | None:
     p = os.path.join(RESULTS, f"{name}.csv")
     if not os.path.exists(p):
@@ -179,32 +194,47 @@ def fig_forest(task: str = "wirbel_crc_species", model: str = "logreg_l2",
     se = np.sqrt(g["var_delong"].to_numpy())
     y = np.arange(len(g))
 
+    from ..models.zoo import MODEL_LABELS
+
     _style()
-    fig, ax = plt.subplots(figsize=(5.4, 0.42 * len(g) + 2.3))
+    fig, ax = plt.subplots(figsize=(5.6, 0.27 * len(g) + 2.6))
     ax.errorbar(g["auroc"], y, xerr=1.96 * se, fmt=MARKERS[0], color=PALETTE[0],
                 ecolor=PALETTE[0], elinewidth=1.3, capsize=2.5, markersize=4.5,
                 markeredgecolor="white", markeredgewidth=0.7, zorder=3,
                 label="Cohort AUROC ± 1.96·DeLong SE")
     ax.axvline(0.5, color=MUTED, lw=0.8, ls=":")
-    ax.set_yticks(y); ax.set_yticklabels(g["held_out"])
-    ax.set_ylim(-1.9, len(g) - 0.4)
 
+    # Three summary rows below the cohorts, separated from them by a rule: the interval
+    # readers are usually given (CI for the mean), the one recommended here (naive t
+    # prediction interval) and the assembled one, so their widths can be compared at a
+    # glance against the spread of the cohorts above.
+    rows = [(-1.0, "ci_lo", "ci_hi", PALETTE[1], "Random-effects mean (95% CI)"),
+            (-1.9, "naive_pi_lo", "naive_pi_hi", PALETTE[4],
+             "Naive $t$ prediction interval (recommended)"),
+            (-2.8, "ncpi_lo", "ncpi_hi", PALETTE[2], "Next-cohort PI (assembled)")]
+    ax.axhline(-0.4, color=GRID, lw=0.9)
+    for yy, lo, hi, col, lab in rows:
+        if lo not in d or not np.isfinite(d[lo]):
+            continue
+        ax.plot([d[lo], d[hi]], [yy, yy], color=col, lw=3.0,
+                solid_capstyle="butt", zorder=3, label=lab)
+        ax.text(1.015, yy, f"{d[hi] - d[lo]:.2f}", fontsize=6.5, va="center",
+                ha="left", color=col)
     mu = float(d["mu_random_effects"])
-    ax.plot([mu], [-0.9], marker="D", color=PALETTE[1], markersize=6,
+    ax.plot([mu], [-1.0], marker="D", color=PALETTE[1], markersize=6,
             markeredgecolor="white", markeredgewidth=0.7, zorder=4)
-    ax.plot([d["ci_lo"], d["ci_hi"]], [-0.9, -0.9], color=PALETTE[1], lw=2.6,
-            solid_capstyle="butt", zorder=3, label="Random-effects mean (95% CI)")
-    ax.plot([d["ncpi_lo"], d["ncpi_hi"]], [-1.5, -1.5], color=PALETTE[2], lw=2.6,
-            solid_capstyle="butt", zorder=3, label="Next-cohort PI (proposed)")
-    ax.text(mu, -0.55, f"mean {mu:.3f}", fontsize=7, ha="center", color=PALETTE[1])
-    ax.text((d["ncpi_lo"] + d["ncpi_hi"]) / 2, -1.9,
-            f"width {d['ncpi_width']:.3f}", fontsize=7, ha="center", color=PALETTE[2])
+
+    ax.set_yticks(list(y) + [r[0] for r in rows])
+    ax.set_yticklabels(list(g["held_out"]) + ["mean", "next cohort", "next cohort"],
+                       fontsize=7)
+    ax.set_ylim(-3.4, len(g) - 0.4)
     ax.set_xlabel("AUROC on the held-out cohort")
-    ax.set_xlim(0, 1.02)
-    ax.set_title(f"{TASK_LABELS.get(task, task)} · {model}\n"
+    ax.set_xlim(0, 1.09)
+    ax.set_title(f"{TASK_LABELS.get(task, task)} · {MODEL_LABELS.get(model, model)}\n"
                  rf"$\hat\tau$ = {d['tau']:.3f}, $I^2$ = {100*d['i2']:.0f}%, "
-                 f"noise share = {100*d['noise_fraction_of_implied']:.0f}%", loc="left")
-    ax.legend(loc="lower right", fontsize=7)
+                 f"noise share = {100*d['noise_fraction_of_implied']:.0f}%  "
+                 "(widths at right)", loc="left")
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.16), fontsize=7, ncol=1)
     ax.grid(axis="y", visible=False)
     return _save(fig, "fig3_forest")
 
@@ -235,7 +265,14 @@ def fig_decomposition() -> list[str]:
     axes[0].text(lim * 0.62, lim * 0.52, "equal", fontsize=7, color=MUTED, rotation=38)
     axes[0].set_xlabel(r"within-cohort sampling SD  $\sqrt{\overline{s_g^2}}$")
     axes[0].set_ylabel(r"between-cohort heterogeneity  $\hat\tau$")
-    axes[0].set_title("Heterogeneity exceeds sampling noise", loc="left")
+    # Describe what the panel shows rather than asserting a single direction: in this
+    # corpus the mix runs the whole way from pure sampling noise to ~90% heterogeneity,
+    # and that variability is the point.
+    above = float((agg["tau"] > agg["within"]).mean())
+    zero = float((agg["tau"] <= 0).mean())
+    axes[0].set_title(f"The mix varies by task: $\\hat\\tau$ exceeds sampling noise in "
+                      f"{above:.0%} of\ntask-model combinations and is estimated at zero "
+                      f"in {zero:.0%}", loc="left")
     axes[0].legend(fontsize=6.5, loc="upper left")
 
     order = agg.groupby("task")["i2"].mean().reindex(tasks)
@@ -445,7 +482,7 @@ def fig_power() -> list[str]:
                      label=f"ΔAUROC = {mu:.02f}")
     axes[0].axhline(0.8, color=MUTED, lw=0.9, ls="--")
     axes[0].text(axes[0].get_xlim()[1], 0.815, "80% ", fontsize=7, color=MUTED, ha="right")
-    axes[0].set_xscale("log")
+    _log_k_axis(axes[0], sub["k"])
     axes[0].set_xlabel("number of cohorts $K$"); axes[0].set_ylabel("power")
     axes[0].set_ylim(0, 1.03)
     axes[0].set_title(rf"Random-effects test, $\tau_d$ = {tau0:.3f}", loc="left")
@@ -458,11 +495,19 @@ def fig_power() -> list[str]:
                      color=PALETTE[i], markersize=3.8, markeredgecolor="white",
                      markeredgewidth=0.5, label=lab)
     axes[1].axhline(0.05, color=MUTED, lw=0.9, ls="--")
-    axes[1].set_xscale("log"); axes[1].set_ylim(0, 0.2)
+    axes[1].text(axes[1].get_xlim()[1], 0.053, "nominal 5% ", fontsize=7,
+                 color=MUTED, ha="right")
+    _log_k_axis(axes[1], null["k"])
+    axes[1].set_ylim(0, 0.1)
     axes[1].set_xlabel("number of cohorts $K$")
     axes[1].set_ylabel("type-I error rate ($\\mu_d$ = 0)")
-    axes[1].set_title("Both tests hold their nominal level", loc="left")
-    axes[1].legend(fontsize=7, loc="upper right")
+    # State what the panel shows. The random-effects test is NOT at its nominal level
+    # at small K: it is far too conservative, which is why its power is near zero there.
+    re_small = float(null.loc[null.k == null.k.min(), "power_random_effects_hksj"].iloc[0])
+    axes[1].set_title("The paired $t$-test holds its level; the random-effects\n"
+                      f"test is far too conservative at small $K$ ({re_small:.3f} at "
+                      f"$K$={int(null.k.min())})", loc="left")
+    axes[1].legend(fontsize=7, loc="lower right")
     return _save(fig, "fig9_power")
 
 
@@ -491,6 +536,63 @@ def fig_optimism() -> list[str]:
                  f"median difference {med:+.3f} AUROC", loc="left")
     ax.legend(fontsize=6.5, loc="lower right")
     return _save(fig, "fig10_optimism")
+
+
+# --------------------------------------------------------------------------- #
+# F13 - cohort learning curve and deployment bias (RQ5)
+# --------------------------------------------------------------------------- #
+def fig_learning_curve(model: str = "logreg_l2") -> list[str]:
+    """Held-out AUROC against the NUMBER of training cohorts, with the extrapolated
+    one-step deployment gain annotated per task.
+
+    The point of the figure is that LOCO sits one cohort short of the deployed model:
+    the right-hand end of each curve is what LOCO reports, and the deployed model lives
+    one step further right, off the measurable range.
+    """
+    lc = _read("e8_learning_curve")
+    if lc is None:
+        return []
+    lc = lc[lc.model == model]
+    if not len(lc):
+        return []
+    delta = _read("e8_deployment_delta")
+    dmap = {}
+    if delta is not None:
+        d = delta[delta.model == model]
+        # Only tasks where the delta was actually estimated. At K<4 the estimator
+        # returns 0.0 as a convention, not as a measurement, and drawing that as a
+        # flat extrapolation would imply an estimate that does not exist.
+        if "slope" in d.columns:
+            d = d[np.isfinite(pd.to_numeric(d["slope"], errors="coerce"))]
+        dmap = dict(zip(d["task"], d["delta"]))
+
+    tasks = [t for t in TASK_LABELS if t in set(lc["task"])]
+    _style()
+    fig, ax = plt.subplots(figsize=(5.6, 3.2))
+    for i, t in enumerate(tasks):
+        s = lc[lc.task == t]
+        # average over held-out cohorts and over the random training subsets at each m
+        g = s.groupby("m_train_cohorts")["auroc"].agg(["mean", "sem", "count"]).reset_index()
+        ax.errorbar(g["m_train_cohorts"], g["mean"],
+                    yerr=g["sem"].fillna(0.0), color=PALETTE[i % len(PALETTE)],
+                    marker=MARKERS[i % len(MARKERS)], ls=LINESTYLES[i % len(LINESTYLES)],
+                    capsize=2, elinewidth=0.8, zorder=3,
+                    label=f"{TASK_LABELS[t]} (K={int(s['m_train_cohorts'].max()) + 1})")
+        # the deployed model sits one cohort beyond the rightmost measurable point
+        dt = dmap.get(t)
+        if dt is not None and np.isfinite(dt):
+            m_last = int(g["m_train_cohorts"].max())
+            y_last = float(g.loc[g["m_train_cohorts"] == m_last, "mean"].iloc[0])
+            ax.plot([m_last, m_last + 1], [y_last, y_last + dt],
+                    color=PALETTE[i % len(PALETTE)], ls=":", lw=1.1, zorder=2)
+            ax.scatter([m_last + 1], [y_last + dt], s=30, facecolor="white",
+                       edgecolor=PALETTE[i % len(PALETTE)], linewidth=1.2, zorder=4)
+    ax.set_xlabel("number of training cohorts $m$")
+    ax.set_ylabel("held-out AUROC")
+    ax.set_title("Performance scales with cohort count; LOCO reports $m=K-1$\n"
+                 "open markers: extrapolated deployed model at $m=K$ (dotted)", loc="left")
+    ax.legend(fontsize=6.5, loc="lower right", ncol=2)
+    return _save(fig, "fig13_learning_curve")
 
 
 # --------------------------------------------------------------------------- #
@@ -550,7 +652,7 @@ def run(cfg=None) -> dict:
     made, skipped = [], []
     for fn in (fig_design, fig_cohorts, fig_forest, fig_decomposition, fig_ci_vs_pi,
                fig_coverage_real, fig_coverage_sim, fig_ablation, fig_power,
-               fig_optimism, fig_error_analysis, fig_efficiency):
+               fig_optimism, fig_learning_curve, fig_error_analysis, fig_efficiency):
         try:
             out = fn()
             (made if out else skipped).append(fn.__name__)

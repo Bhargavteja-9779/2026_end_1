@@ -1,0 +1,32 @@
+2026-12-22 16:42:33,214 run_all INFO mode=full tasks=['crc_16s', 'ob_16s', 'ibd_16s', 'cdi_16s', 'hiv_16s', 'wirbel_crc_species'] models=['prevalence', 'logreg_l2', 'logreg_l1', 'elasticnet', 'random_forest', 'gradient_boost', 'svm_rbf', 'knn'] seeds=[0, 1, 2, 3, 4]
+2026-12-22 16:42:33,214 run_all INFO === stage e3 ===
+2026-12-22 16:47:27,503 run_all INFO stage e3 finished in 294.3s
+2026-12-22 16:47:27,503 run_all INFO === stage e4 ===
+2026-12-22 16:55:52,957 run_all INFO stage e4 finished in 505.5s
+2026-12-22 16:55:52,957 run_all INFO === stage e5 ===
+2026-12-22 16:58:17,957 run_all INFO stage e5 finished in 145.0s
+2026-12-22 16:58:17,957 run_all INFO === stage e6 ===
+2026-12-22 17:05:17,590 run_all INFO stage e6 finished in 419.6s
+2026-12-22 17:05:17,590 run_all INFO === stage e7 ===
+2026-12-22 17:06:02,337 run_all INFO stage e7 finished in 44.7s
+2026-12-22 17:06:02,337 run_all INFO === stage e8 ===
+2026-12-22 17:15:39,718 run_all INFO stage e8 finished in 577.4s
+2026-12-22 17:15:39,718 run_all INFO === stage e9 ===
+2026-12-22 17:15:40,005 run_all INFO stage e9 finished in 0.3s
+2026-12-22 17:15:40,005 run_all INFO === stage e10 ===
+2026-12-22 17:17:52,151 run_all INFO stage e10 finished in 132.1s
+2026-12-22 17:17:52,151 run_all INFO === stage figures ===
+2026-12-22 17:18:00,771 run_all INFO stage figures finished in 8.6s
+2026-12-23 04:24:20,196 run_all INFO mode=full tasks=['crc_16s', 'ob_16s', 'ibd_16s', 'cdi_16s', 'hiv_16s', 'wirbel_crc_species'] models=['prevalence', 'logreg_l2', 'logreg_l1', 'elasticnet', 'random_forest', 'gradient_boost', 'svm_rbf', 'knn'] seeds=[0, 1, 2, 3, 4]
+2026-12-23 04:24:20,196 run_all INFO === stage e1 ===
+2026-12-23 04:42:52,555 run_all INFO stage e1 finished in 1112.4s
+2026-12-23 04:42:52,555 run_all INFO === stage e2 ===
+2026-12-23 04:42:53,131 run_all INFO stage e2 finished in 0.6s
+2026-12-23 04:42:53,131 run_all INFO === stage e3 ===
+2026-12-23 04:50:34,117 run_all INFO stage e3 finished in 461.0s
+2026-12-23 04:50:34,117 run_all INFO === stage e9 ===
+2026-12-23 04:50:34,331 run_all INFO stage e9 finished in 0.2s
+2026-12-23 04:50:34,331 run_all INFO === stage e10 ===
+2026-12-23 04:52:11,961 run_all INFO stage e10 finished in 97.6s
+2026-12-23 04:52:11,962 run_all INFO === stage figures ===
+2026-12-23 04:52:19,309 run_all INFO stage figures finished in 7.3s

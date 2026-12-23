@@ -1,0 +1,82 @@
+{
+ "e1": {
+  "status": "ok",
+  "seconds": 1112.4,
+  "result": {
+   "loco_rows": 720,
+   "pooled_rows": 720,
+   "paths": [
+    "/home/user/2026_end_1/Target_Journal_Submission/results/e1_loco_folds.csv",
+    "/home/user/2026_end_1/Target_Journal_Submission/results/e1_pooled_folds.csv"
+   ]
+  }
+ },
+ "e2": {
+  "status": "ok",
+  "seconds": 0.6,
+  "result": {
+   "decomposition_rows": 432,
+   "optimism_rows": 144
+  }
+ },
+ "e3": {
+  "status": "ok",
+  "seconds": 461.0,
+  "result": {
+   "rows": 3456
+  }
+ },
+ "e9": {
+  "status": "ok",
+  "seconds": 0.2,
+  "result": {
+   "rows": 3456
+  }
+ },
+ "e10": {
+  "status": "ok",
+  "seconds": 97.6,
+  "result": {
+   "rows": 72
+  }
+ },
+ "figures": {
+  "status": "ok",
+  "seconds": 7.3,
+  "result": {
+   "figures": {
+    "made": [
+     "fig_design",
+     "fig_cohorts",
+     "fig_forest",
+     "fig_decomposition",
+     "fig_ci_vs_pi",
+     "fig_coverage_real",
+     "fig_coverage_sim",
+     "fig_ablation",
+     "fig_power",
+     "fig_optimism",
+     "fig_learning_curve",
+     "fig_error_analysis",
+     "fig_efficiency"
+    ],
+    "skipped": []
+   },
+   "tables": {
+    "made": [
+     "table_cohorts",
+     "table_decomposition",
+     "table_coverage_real",
+     "table_coverage_sim",
+     "table_ablation",
+     "table_design",
+     "table_efficiency",
+     "table_deployment_delta"
+    ],
+    "skipped": []
+   }
+  }
+ },
+ "_total_seconds": 1679.1,
+ "_mode": "full"
+}

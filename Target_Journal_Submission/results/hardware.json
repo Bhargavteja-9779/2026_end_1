@@ -1,0 +1,15 @@
+{
+ "platform": "Linux-6.18.44-fc-v5705-x86_64-with-glibc2.39",
+ "python": "3.13.18",
+ "processor": "x86_64",
+ "cpu_count": 4,
+ "device": "cpu",
+ "torch": "not installed",
+ "versions": {
+  "numpy": "2.5.3",
+  "scipy": "1.18.1",
+  "scikit-learn": "1.10.0",
+  "pandas": "3.0.5"
+ },
+ "git_commit": "edea08089dc507c294ac7be1cea17adf14067df5"
+}

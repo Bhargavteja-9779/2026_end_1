@@ -57,20 +57,34 @@ def _stack(cohorts: list[Cohort], names: list[str]):
     return X, y
 
 
+MAX_INNER_FOLDS = 4
+
+
 def _inner_select(model: str, transform: str, train_cohorts: list[Cohort],
                   seed: int, min_prevalence: float) -> dict:
-    """Choose hyperparameters by inner LOCO over the training cohorts only.
+    """Choose hyperparameters by inner leave-one-cohort-out over training cohorts only.
 
-    With fewer than three training cohorts an inner cohort split is not possible;
-    the pipeline defaults are then used and that fact is recorded.
+    With fewer than three training cohorts an inner cohort split is not possible; the
+    pipeline defaults are then used and that fact is recorded.
+
+    At most ``MAX_INNER_FOLDS`` inner cohorts are scored, drawn deterministically from
+    the seed. Scoring every training cohort would multiply the number of fits by K for
+    each of the K outer folds, which on the high-dimensional shotgun task costs hours
+    per model while changing the selected hyperparameters very little. The held-out
+    cohort still never enters selection, so the leakage guarantee is unaffected.
     """
     grid = GRIDS.get(model, {})
     if not grid or len(train_cohorts) < 3:
         return {}
+    inner = train_cohorts
+    if len(inner) > MAX_INNER_FOLDS:
+        rng = np.random.default_rng(seed)
+        pick = rng.choice(len(inner), MAX_INNER_FOLDS, replace=False)
+        inner = [train_cohorts[i] for i in sorted(pick)]
     best, best_score = {}, -np.inf
     for params in ParameterGrid(grid):
         scores = []
-        for held in train_cohorts:
+        for held in inner:
             tr = [c for c in train_cohorts if c.name != held.name]
             Xtr = np.vstack([c.X for c in tr]); ytr = np.concatenate([c.y for c in tr])
             if len(np.unique(ytr)) < 2 or len(np.unique(held.y)) < 2:
@@ -217,7 +231,9 @@ def estimate_deployment_delta(cohorts: list[Cohort], model: str, transform: str 
     """
     K = len(cohorts)
     if K < 4:
-        return {"delta": 0.0, "slope": float("nan"), "note": "K<4: not estimable"}
+        return {"delta": 0.0, "slope": float("nan"), "mu_K_minus_2": float("nan"),
+                "mu_K_minus_1": float("nan"), "n_fits": 0,
+                "note": "K<4: not estimable"}
     rows = []
     rng = np.random.default_rng(seed)
     for held in cohorts:
@@ -241,13 +257,20 @@ def estimate_deployment_delta(cohorts: list[Cohort], model: str, transform: str 
                 except Exception:
                     continue
     if not rows:
-        return {"delta": 0.0, "slope": float("nan"), "note": "no successful fits"}
+        return {"delta": 0.0, "slope": float("nan"), "mu_K_minus_2": float("nan"),
+                "mu_K_minus_1": float("nan"), "n_fits": 0,
+                "note": "no successful fits"}
     arr = np.array(rows, dtype=float)
     means = {int(m): float(arr[arr[:, 0] == m, 1].mean()) for m in np.unique(arr[:, 0])}
-    if len(means) < 2:
-        return {"delta": 0.0, "slope": float("nan"), "note": "single m only", "means": means}
     m1, m2 = K - 2, K - 1
+    if m1 not in means or m2 not in means:
+        return {"delta": 0.0, "slope": float("nan"),
+                "mu_K_minus_2": means.get(m1, float("nan")),
+                "mu_K_minus_1": means.get(m2, float("nan")),
+                "n_fits": int(len(arr)),
+                "note": "fewer than two usable training-set sizes"}
     slope = (means[m2] - means[m1]) / (np.log(m2) - np.log(m1))
     delta = float(slope * (np.log(K) - np.log(K - 1)))
-    return {"delta": delta, "slope": float(slope), "means": means,
-            "n_fits": int(len(arr))}
+    return {"delta": delta, "slope": float(slope),
+            "mu_K_minus_2": means[m1], "mu_K_minus_1": means[m2],
+            "n_fits": int(len(arr)), "note": ""}

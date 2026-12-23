@@ -95,3 +95,38 @@ publisher discloses for any suitable candidate. Rather than substitute a fabrica
 figure, or drop to a weaker journal that advertises speed, the selection maximised the strongest
 *verifiable* evidence of a fast cycle (8-day median to final decision, 2-month stated decision aim)
 at the highest verified Q1 rank and impact factor among scope-appropriate venues.
+
+---
+
+## Follow-up attempt: full author guidelines (2026-12-22)
+
+A second attempt was made to retrieve the complete author guidelines, to pin down article
+types, word limits, abstract format, required sections, Key Points requirements,
+reference style and the required statements.
+
+| URL | HTTP status | Content retrieved |
+|---|---|---|
+| `https://academic.oup.com/bib/pages/General_Instructions` | **403 Forbidden** | none |
+| `https://academic.oup.com/bib/pages/Instructions_To_Authors` | **403 Forbidden** | none |
+| `https://academic.oup.com/bib/pages/Submission_Online` | **403 Forbidden** | none |
+
+`academic.oup.com` refuses automated requests. The following therefore remain
+**UNVERIFIED** and must be confirmed by a human author against the live guidelines before
+submission:
+
+- accepted article types and the word or page limit for each;
+- abstract word limit, and whether a structured abstract is required;
+- required manuscript sections and their order;
+- whether a "Key Points" bulleted list is required, and its length;
+- reference style (numbered vs author–year) and any cap on reference count;
+- figure/table count limits, file formats and resolution;
+- the exact wording required for data availability, code availability, funding,
+  conflict-of-interest, author-contribution and ethics statements;
+- supplementary material limits.
+
+**Consequence for this submission package.** The manuscript is written to a conservative,
+widely-accepted methods-paper structure (structured abstract, Key Points list,
+Introduction / Methods / Results / Discussion, numbered references, all statements
+present) rather than to an assumed journal-specific limit. Every item above is listed in
+the final submission checklist as requiring human confirmation. No limit, section name or
+statement wording in this package should be taken as verified against the journal.

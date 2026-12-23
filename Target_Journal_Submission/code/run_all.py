@@ -37,7 +37,7 @@ from src.training.runner import (Config, RESULTS, ensure_dirs, get_logger,
                                  hardware_info, save_json)
 
 LOG = get_logger("run_all")
-STAGES = ["e1", "e2", "e3", "e4", "e5", "e6", "e7", "e9", "e10", "figures"]
+STAGES = ["e1", "e2", "e3", "e4", "e5", "e6", "e7", "e8", "e9", "e10", "figures"]
 
 
 def _build_datasets() -> None:
@@ -87,6 +87,8 @@ def main() -> None:
                 from experiments.e6_power_design import run as r
             elif stage == "e7":
                 from experiments.e7_robustness import run as r
+            elif stage == "e8":
+                from experiments.e8_learning_curve import run as r
             elif stage == "e9":
                 from experiments.e9_error_analysis import run as r
             elif stage == "e10":

@@ -1,0 +1,31 @@
+Task,Cohort,N,Cases,Controls,Prevalence,Median depth,Features
+C. difficile infection (16S),cdi_youngster,45,27,18,0.6,16906.0,271
+C. difficile infection (16S),cdi_vincent_v3v5,50,25,25,0.5,2209.0,271
+C. difficile infection (16S),cdi_schubert,246,92,154,0.374,4304.0,271
+Colorectal cancer (16S),crc_xiang,43,21,22,0.4884,1026.0,352
+Colorectal cancer (16S),crc_zackular,60,30,30,0.5,50931.5,352
+Colorectal cancer (16S),crc_zhao,98,44,54,0.449,161.0,352
+Colorectal cancer (16S),crc_zeller,116,41,75,0.3534,104933.5,352
+Colorectal cancer (16S),crc_baxter,292,120,172,0.411,9242.0,352
+Colorectal cancer (shotgun),IT-CRC,53,29,24,0.5472,9736.0,7727
+Colorectal cancer (shotgun),US-CRC-2,56,28,28,0.5,2805.0,7727
+Colorectal cancer (shotgun),IT-CRC-2,60,32,28,0.5333,10168.5,7727
+Colorectal cancer (shotgun),JP-CRC,80,40,40,0.5,10609.5,7727
+Colorectal cancer (shotgun),US-CRC,104,52,52,0.5,20665.0,7727
+Colorectal cancer (shotgun),AT-CRC,109,46,63,0.422,14946.0,7727
+Colorectal cancer (shotgun),FR-CRC,114,53,61,0.4649,18083.5,7727
+Colorectal cancer (shotgun),DE-CRC,120,60,60,0.5,12132.5,7727
+Colorectal cancer (shotgun),CN-CRC,128,74,54,0.5781,10424.0,7727
+Crohn's disease (16S),ibd_alm,47,23,24,0.4894,1387.0,291
+Crohn's disease (16S),ibd_engstrand_maxee,98,52,46,0.5306,1172.0,291
+Crohn's disease (16S),ibd_huttenhower,141,114,27,0.8085,996.0,291
+Crohn's disease (16S),ibd_gevers_2014,162,146,16,0.9012,9848.5,291
+HIV (16S),hiv_dinh,36,21,15,0.5833,3246.0,244
+HIV (16S),hiv_lozupone,51,30,21,0.5882,3068.0,244
+HIV (16S),hiv_noguerajulian,348,291,57,0.8362,2257.5,244
+Obesity (16S),ob_escobar,20,10,10,0.5,941.0,259
+Obesity (16S),ob_jumpertz,61,26,35,0.4262,3033.0,259
+Obesity (16S),ob_ross,63,37,26,0.5873,3971.0,259
+Obesity (16S),ob_zupancic,251,126,125,0.502,3062.0,259
+Obesity (16S),ob_gordon_2008_v2,256,195,61,0.7617,1765.0,259
+Obesity (16S),ob_goodrich,644,193,451,0.2997,19501.0,259

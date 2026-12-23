@@ -1,0 +1,298 @@
+[
+  {
+    "key": "bates2024cv",
+    "title": "Cross-validation: what does it estimate and how well does it do it?",
+    "first_author": "Bates",
+    "year": 2024,
+    "journal": "Journal of the American Statistical Association",
+    "doi": "10.1080/01621459.2023.2197686"
+  },
+  {
+    "key": "delong1988",
+    "title": "Comparing the areas under two or more correlated receiver operating characteristic curves: a nonparametric approach",
+    "first_author": "DeLong",
+    "year": 1988,
+    "journal": "Biometrics",
+    "volume": "44",
+    "doi": "10.2307/2531595"
+  },
+  {
+    "key": "sun2014fastdelong",
+    "title": "Fast Implementation of DeLong's Algorithm for Comparing the Areas Under Correlated Receiver Operating Characteristic Curves",
+    "first_author": "Sun",
+    "year": 2014,
+    "journal": "IEEE Signal Processing Letters",
+    "volume": "21",
+    "doi": "10.1109/LSP.2014.2337313"
+  },
+  {
+    "key": "dersimonian1986",
+    "title": "Meta-analysis in clinical trials",
+    "first_author": "DerSimonian",
+    "year": 1986,
+    "journal": "Controlled Clinical Trials",
+    "volume": "7",
+    "doi": "10.1016/0197-2456(86)90046-2"
+  },
+  {
+    "key": "hartung2001",
+    "title": "A refined method for the meta-analysis of controlled clinical trials with binary outcome",
+    "first_author": "Hartung",
+    "year": 2001,
+    "journal": "Statistics in Medicine",
+    "volume": "20",
+    "doi": "10.1002/sim.1009"
+  },
+  {
+    "key": "sidik2002",
+    "title": "A simple confidence interval for meta-analysis",
+    "first_author": "Sidik",
+    "year": 2002,
+    "journal": "Statistics in Medicine",
+    "volume": "21",
+    "doi": "10.1002/sim.1262"
+  },
+  {
+    "key": "higgins2002quantifying",
+    "title": "Quantifying heterogeneity in a meta-analysis",
+    "first_author": "Higgins",
+    "year": 2002,
+    "journal": "Statistics in Medicine",
+    "volume": "21",
+    "doi": "10.1002/sim.1186"
+  },
+  {
+    "key": "higgins2009reevaluation",
+    "title": "A re-evaluation of random-effects meta-analysis",
+    "first_author": "Higgins",
+    "year": 2009,
+    "journal": "Journal of the Royal Statistical Society Series A",
+    "volume": "172",
+    "doi": "10.1111/j.1467-985X.2008.00552.x"
+  },
+  {
+    "key": "duvallet2017",
+    "title": "Meta-analysis of gut microbiome studies identifies disease-specific and shared responses",
+    "first_author": "Duvallet",
+    "year": 2017,
+    "journal": "Nature Communications",
+    "volume": "8",
+    "doi": "10.1038/s41467-017-01973-8"
+  },
+  {
+    "key": "wirbel2019",
+    "title": "Meta-analysis of fecal metagenomes reveals global microbial signatures that are specific for colorectal cancer",
+    "first_author": "Wirbel",
+    "year": 2019,
+    "journal": "Nature Medicine",
+    "volume": "25",
+    "doi": "10.1038/s41591-019-0406-6"
+  },
+  {
+    "key": "thomas2019",
+    "title": "Metagenomic analysis of colorectal cancer datasets identifies cross-cohort microbial diagnostic signatures and a link with choline degradation",
+    "first_author": "Thomas",
+    "year": 2019,
+    "journal": "Nature Medicine",
+    "volume": "25",
+    "doi": "10.1038/s41591-019-0405-7"
+  },
+  {
+    "key": "pasolli2016",
+    "title": "Machine Learning Meta-analysis of Large Metagenomic Datasets: Tools and Biological Insights",
+    "first_author": "Pasolli",
+    "year": 2016,
+    "journal": "PLoS Computational Biology",
+    "volume": "12",
+    "doi": "10.1371/journal.pcbi.1004977"
+  },
+  {
+    "key": "bernau2014crossstudy",
+    "title": "Cross-study validation for the assessment of prediction algorithms",
+    "first_author": "Bernau",
+    "year": 2014,
+    "journal": "Bioinformatics",
+    "volume": "30",
+    "doi": "10.1093/bioinformatics/btu279"
+  },
+  {
+    "key": "nogueraJulian2016",
+    "title": "Gut Microbiota Linked to Sexual Preference and HIV Infection",
+    "first_author": "Noguera-Julian",
+    "year": 2016,
+    "journal": "EBioMedicine",
+    "volume": "5",
+    "doi": "10.1016/j.ebiom.2016.01.032"
+  },
+  {
+    "key": "benjamini1995",
+    "title": "Controlling the False Discovery Rate: A Practical and Powerful Approach to Multiple Testing",
+    "first_author": "Benjamini",
+    "year": 1995,
+    "journal": "Journal of the Royal Statistical Society Series B",
+    "volume": "57",
+    "doi": "10.1111/j.2517-6161.1995.tb02031.x"
+  },
+  {
+    "key": "hanley1982",
+    "title": "The meaning and use of the area under a receiver operating characteristic (ROC) curve",
+    "first_author": "Hanley",
+    "year": 1982,
+    "journal": "Radiology",
+    "volume": "143",
+    "doi": "10.1148/radiology.143.1.7063747"
+  },
+  {
+    "key": "aitchison1982",
+    "title": "The Statistical Analysis of Compositional Data",
+    "first_author": "Aitchison",
+    "year": 1982,
+    "journal": "Journal of the Royal Statistical Society Series B",
+    "volume": "44",
+    "doi": "10.1111/j.2517-6161.1982.tb01195.x"
+  },
+  {
+    "key": "wang2007rdp",
+    "title": "Naive Bayesian classifier for rapid assignment of rRNA sequences into the new bacterial taxonomy",
+    "first_author": "Wang",
+    "year": 2007,
+    "journal": "Applied and Environmental Microbiology",
+    "volume": "73",
+    "doi": "10.1128/AEM.00062-07"
+  },
+  {
+    "key": "milanese2019motus2",
+    "title": "Microbial abundance, activity and population genomic profiling with mOTUs2",
+    "first_author": "Milanese",
+    "year": 2019,
+    "journal": "Nature Communications",
+    "volume": "10",
+    "doi": "10.1038/s41467-019-08844-4"
+  },
+  {
+    "key": "varoquaux2018",
+    "title": "Cross-validation failure: Small sample sizes lead to large error bars",
+    "first_author": "Varoquaux",
+    "year": 2018,
+    "journal": "NeuroImage",
+    "volume": "180",
+    "doi": "10.1016/j.neuroimage.2017.06.061"
+  },
+  {
+    "key": "cawley2010overfitting",
+    "title": "On Over-fitting in Model Selection and Subsequent Selection Bias in Performance Evaluation",
+    "first_author": "Cawley",
+    "year": 2010,
+    "journal": "Journal of Machine Learning Research",
+    "volume": "11",
+    "not_indexed": "JMLR issues no DOI and is not indexed in PubMed; this entry cannot be checked against either source and must be confirmed by a human against the journal's own table of contents."
+  },
+  {
+    "key": "dietterich1998",
+    "title": "Approximate statistical tests for comparing supervised classification learning algorithms",
+    "first_author": "Dietterich",
+    "year": 1998,
+    "journal": "Neural Computation",
+    "volume": "10",
+    "doi": "10.1162/089976698300017197"
+  },
+  {
+    "key": "nadeau2003",
+    "title": "Inference for the Generalization Error",
+    "first_author": "Nadeau",
+    "year": 2003,
+    "journal": "Machine Learning",
+    "volume": "52",
+    "doi": "10.1023/A:1024068626366"
+  },
+  {
+    "key": "gibbons2018batch",
+    "title": "Correcting for batch effects in case-control microbiome studies",
+    "first_author": "Gibbons",
+    "year": 2018,
+    "journal": "PLoS Computational Biology",
+    "volume": "14",
+    "doi": "10.1371/journal.pcbi.1006102"
+  },
+  {
+    "key": "pedregosa2011sklearn",
+    "title": "Scikit-learn: Machine Learning in Python",
+    "first_author": "Pedregosa",
+    "year": 2011,
+    "journal": "Journal of Machine Learning Research",
+    "volume": "12",
+    "not_indexed": "JMLR issues no DOI and is not indexed in PubMed; this entry cannot be checked against either source and must be confirmed by a human against the journal's own table of contents."
+  },
+  {
+    "key": "cochran1954",
+    "title": "The Combination of Estimates from Different Experiments",
+    "first_author": "Cochran",
+    "year": 1954,
+    "journal": "Biometrics",
+    "volume": "10",
+    "doi": "10.2307/3001666"
+  },
+  {
+    "key": "wilson1927",
+    "title": "Probable Inference, the Law of Succession, and Statistical Inference",
+    "first_author": "Wilson",
+    "year": 1927,
+    "journal": "Journal of the American Statistical Association",
+    "volume": "22",
+    "doi": "10.1080/01621459.1927.10502953"
+  },
+  {
+    "key": "paule1982",
+    "title": "Consensus values and weighting factors",
+    "first_author": "Paule",
+    "year": 1982,
+    "journal": "Journal of Research of the National Bureau of Standards",
+    "volume": "87",
+    "doi": "10.6028/jres.087.022"
+  },
+  {
+    "key": "schubert2014cdi",
+    "title": "Microbiome data distinguish patients with Clostridium difficile infection and non-C. difficile-associated diarrhea from healthy controls",
+    "first_author": "Schubert",
+    "year": 2014,
+    "journal": "mBio",
+    "volume": "5",
+    "doi": "10.1128/mBio.01021-14"
+  },
+  {
+    "key": "baxter2016crc",
+    "title": "Microbiota-based model improves the sensitivity of fecal immunochemical test for detecting colonic lesions",
+    "first_author": "Baxter",
+    "year": 2016,
+    "journal": "Genome Medicine",
+    "volume": "8",
+    "doi": "10.1186/s13073-016-0290-3"
+  },
+  {
+    "key": "zeller2014crc",
+    "title": "Potential of fecal microbiota for early-stage detection of colorectal cancer",
+    "first_author": "Zeller",
+    "year": 2014,
+    "journal": "Molecular Systems Biology",
+    "volume": "10",
+    "doi": "10.15252/msb.20145645"
+  },
+  {
+    "key": "gevers2014crohn",
+    "title": "The treatment-naive microbiome in new-onset Crohn's disease",
+    "first_author": "Gevers",
+    "year": 2014,
+    "journal": "Cell Host & Microbe",
+    "volume": "15",
+    "doi": "10.1016/j.chom.2014.02.005"
+  },
+  {
+    "key": "goodrich2014",
+    "title": "Human genetics shape the gut microbiome",
+    "first_author": "Goodrich",
+    "year": 2014,
+    "journal": "Cell",
+    "volume": "159",
+    "doi": "10.1016/j.cell.2014.09.053"
+  }
+]

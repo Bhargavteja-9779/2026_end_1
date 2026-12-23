@@ -191,10 +191,40 @@ def table_efficiency():
                  "leave-one-cohort-out fitting it summarises.")
 
 
+def table_deployment_delta():
+    """LOCO's train-size pessimism: the extrapolated one-step cohort gain per task.
+
+    The fitted slope and the raw means at m = K-2 and m = K-1 are reported next to the
+    extrapolated delta so a reader can see what the extrapolation rests on, rather than
+    being given the correction alone.
+    """
+    d = _read("e8_deployment_delta")
+    if d is None:
+        return None
+    keep = [c for c in ["task", "model", "K", "mu_K_minus_2", "mu_K_minus_1",
+                        "slope", "delta", "note"] if c in d.columns]
+    d = d[keep].copy()
+    if "note" in d:
+        d["note"] = d["note"].fillna("").replace("nan", "")
+    if "task" in d:
+        d["task"] = d["task"].map(lambda t: TASK_LABELS.get(t, t))
+    if "model" in d:
+        from ..models.zoo import MODEL_LABELS
+        d["model"] = d["model"].map(lambda m: MODEL_LABELS.get(m, m))
+    return _emit(d, "table9_deployment_delta",
+                 "Table 9. Train-size (deployment) bias of leave-one-cohort-out. "
+                 "LOCO fits on K-1 cohorts; the deployed model fits on all K. "
+                 "delta is the extrapolated one-step gain under a log-linear cohort "
+                 "learning curve, shown with the fitted slope and the measured means at "
+                 "m = K-2 and m = K-1 that it is extrapolated from. Tasks with K < 4 are "
+                 "reported as not estimable rather than given a value.")
+
+
 def run(cfg=None) -> dict:
     made, skipped = [], []
     for fn in (table_cohorts, table_decomposition, table_coverage_real,
-               table_coverage_sim, table_ablation, table_design, table_efficiency):
+               table_coverage_sim, table_ablation, table_design, table_efficiency,
+               table_deployment_delta):
         try:
             out = fn()
             (made if out else skipped).append(fn.__name__)

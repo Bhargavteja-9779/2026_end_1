@@ -4,3 +4,4 @@ data/processed/
 __pycache__/
 *.pyc
 .pytest_cache/
+Target_Journal_Submission/code/logs/

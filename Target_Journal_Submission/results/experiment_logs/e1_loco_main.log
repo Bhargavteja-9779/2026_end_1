@@ -3,3 +3,7 @@
 2026-12-22 15:50:36,265 e1_loco_main INFO E1: 240 (task, model, seed) combinations
 2026-12-22 15:56:43,688 e1_loco_main INFO E1: 240 (task, model, seed) combinations
 2026-12-22 16:06:49,374 e1_loco_main INFO E1: 72 (task, model, seed) combinations
+2026-12-22 16:24:08,916 e1_loco_main INFO E1: 72 (task, model, seed) combinations
+2026-12-22 16:40:41,602 e1_loco_main INFO E1 wrote /home/user/2026_end_1/Target_Journal_Submission/results/e1_loco_folds.csv (360 rows) and /home/user/2026_end_1/Target_Journal_Submission/results/e1_pooled_folds.csv (360 rows)
+2026-12-23 04:24:20,597 e1_loco_main INFO E1: 144 (task, model, seed) combinations
+2026-12-23 04:42:52,552 e1_loco_main INFO E1 wrote /home/user/2026_end_1/Target_Journal_Submission/results/e1_loco_folds.csv (720 rows) and /home/user/2026_end_1/Target_Journal_Submission/results/e1_pooled_folds.csv (720 rows)

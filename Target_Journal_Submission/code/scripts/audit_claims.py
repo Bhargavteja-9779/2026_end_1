@@ -1,0 +1,269 @@
+#!/usr/bin/env python3
+"""Claim-evidence audit: recompute every number asserted in the manuscript.
+
+Each entry below pairs a quantitative claim from the manuscript with the code that
+recomputes it from ``results/*.csv``. The script recomputes, compares against the value
+written in the manuscript, and fails loudly on any disagreement. A claim that cannot be
+recomputed from a result file has no business being in the paper.
+
+Usage:
+    python scripts/audit_claims.py           # report
+    python scripts/audit_claims.py --strict  # non-zero exit if any claim fails
+"""
+from __future__ import annotations
+
+import argparse
+import os
+import sys
+
+import numpy as np
+import pandas as pd
+from scipy.stats import norm
+
+HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SUBMISSION = os.path.dirname(HERE)
+RESULTS = os.path.join(SUBMISSION, "results")
+REPORT = os.path.join(SUBMISSION, "manuscript", "claim_evidence_audit.md")
+
+
+def R(name: str) -> pd.DataFrame:
+    return pd.read_csv(os.path.join(RESULTS, f"{name}.csv"))
+
+
+def wilson(k: int, n: int, alpha: float = 0.05) -> tuple[float, float]:
+    z = norm.ppf(1 - alpha / 2)
+    p, d = k / n, 1 + z * z / n
+    c = (p + z * z / (2 * n)) / d
+    h = z * np.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / d
+    return max(0.0, c - h), min(1.0, c + h)
+
+
+# --------------------------------------------------------------------------- #
+# cached frames
+# --------------------------------------------------------------------------- #
+def _e3():
+    d = R("e3_coverage_real")
+    return d[d.model != "prevalence"]
+
+
+def _e2_pm():
+    d = R("e2_decomposition")
+    return d[(d.tau2_method == "paule_mandel") & (d.model != "prevalence")]
+
+
+def _e2_task_model():
+    g = _e2_pm().groupby(["task", "model"]).agg(
+        tau=("tau", "mean"), i2=("i2", "mean"),
+        noise=("noise_fraction_of_implied", "mean"),
+        ratio=("pi_over_ci_width", "mean")).reset_index()
+    return g
+
+
+def cov(procedure: str) -> float:
+    g = _e3()
+    g = g[g.procedure == procedure]
+    return float(g.covered.mean())
+
+
+def cov_wilson(procedure: str, which: int) -> float:
+    g = _e3()
+    g = g[g.procedure == procedure]
+    return wilson(int(g.covered.sum()), len(g))[which]
+
+
+def cov_at_k(procedure: str, k: int) -> float:
+    g = _e3()
+    g = g[(g.procedure == procedure) & (g.k_used == k)]
+    return float(g.covered.mean())
+
+
+def width(procedure: str) -> float:
+    g = _e3()
+    return float(g[g.procedure == procedure].width.mean())
+
+
+def mde(k: int) -> float:
+    d = R("e6_design")
+    s = d[(d.tau_d.round(4) == 0.0219) & (d.k == k)]
+    return float(s.mde.iloc[0])
+
+
+def required_k(mu: float) -> float:
+    d = R("e6_design")
+    s = d[(d.tau_d.round(4) == 0.0219) & (d.mu_d.round(3) == mu)]
+    return float(s.k_required.iloc[0])
+
+
+def frac_below_mde() -> float:
+    o = R("e6_observed_effects")
+    d = R("e6_design")
+    m = d[(d.tau_d.round(4) == 0.0219) & d.k.notna()].set_index("k")["mde"].to_dict()
+    o = o.assign(mde_at_k=o["k"].map(m))
+    o = o[o.mde_at_k.notna()]
+    return float((o["mean_diff"].abs() < o.mde_at_k).mean())
+
+
+def sim_cov(procedure: str, k: int, target: str) -> float:
+    d = R("e4_coverage_sim")
+    g = d[(d.procedure == procedure) & (d.K == k)]
+    return float(g[target].mean())
+
+
+def sim_bias(k: int) -> float:
+    d = R("e4_coverage_sim")
+    g = d[d.K == k]
+    return float(g.loco_mean.mean() - g.true_theta.mean())
+
+
+def ablation(switch: str, on: int, col: str) -> float:
+    a = R("e5_ablation")
+    return float(a[a[switch] == on][col].mean())
+
+
+# --------------------------------------------------------------------------- #
+# the claims
+# --------------------------------------------------------------------------- #
+CLAIMS: list[tuple[str, float, float, callable]] = [
+    # (manuscript sentence, value as written, tolerance, recomputation)
+    ("Abstract/3.3: naive CI covers the next cohort 61.1%",
+     0.611, 0.001, lambda: cov("naive_ci")),
+    ("Abstract/3.3: naive CI Wilson lower bound 0.569",
+     0.569, 0.001, lambda: cov_wilson("naive_ci", 0)),
+    ("Abstract/3.3: naive CI Wilson upper bound 0.650",
+     0.650, 0.001, lambda: cov_wilson("naive_ci", 1)),
+    ("3.3: naive CI coverage at k=3 is 0.848",
+     0.848, 0.001, lambda: cov_at_k("naive_ci", 3)),
+    ("3.3: naive CI coverage at k=8 is 0.488",
+     0.488, 0.001, lambda: cov_at_k("naive_ci", 8)),
+    ("3.3: bootstrap coverage 0.645", 0.645, 0.001, lambda: cov("bootstrap_pi")),
+    ("3.3: random-effects PI coverage 0.888", 0.888, 0.001, lambda: cov("re_pi")),
+    ("3.3: naive t PI coverage 0.969", 0.969, 0.001, lambda: cov("naive_pi")),
+    ("3.3/3.4: assembled procedure coverage 0.976", 0.976, 0.001, lambda: cov("ncpi")),
+    ("3.4: naive t PI width 0.462", 0.462, 0.001, lambda: width("naive_pi")),
+    ("3.4: assembled procedure width 0.589", 0.589, 0.001, lambda: width("ncpi")),
+    ("3.4: assembled procedure is 27% wider than the naive t PI",
+     0.27, 0.01, lambda: width("ncpi") / width("naive_pi") - 1.0),
+    ("3.5/3.3: HKSJ changes the real-data PI width by exactly 0",
+     0.0, 1e-12, lambda: float(np.max(np.abs(
+         _e3()[_e3().procedure == "re_pi"].sort_values(
+             ["task", "model", "seed", "future_cohort"]).width.values
+         - _e3()[_e3().procedure == "re_pi_hksj"].sort_values(
+             ["task", "model", "seed", "future_cohort"]).width.values)))),
+    ("3.2: noise share minimum across task-model combos is 0.094",
+     0.094, 0.001, lambda: float(_e2_task_model().noise.min())),
+    ("3.2: noise share maximum is 1.000",
+     1.000, 0.001, lambda: float(_e2_task_model().noise.max())),
+    ("3.2: 14 of 42 task-model combos have tau-hat = 0",
+     14, 0, lambda: float((_e2_task_model().tau <= 0).sum())),
+    ("3.2: there are 42 task-model combinations",
+     42, 0, lambda: float(len(_e2_task_model()))),
+    ("3.2: median PI/CI width ratio 2.29",
+     2.29, 0.01, lambda: float(_e2_task_model().ratio.median())),
+    ("3.2: PI/CI width ratio minimum 1.12",
+     1.12, 0.01, lambda: float(_e2_task_model().ratio.min())),
+    ("3.2: PI/CI width ratio maximum 3.49",
+     3.49, 0.01, lambda: float(_e2_task_model().ratio.max())),
+    ("3.1: pooled CV is optimistic vs LOCO by a median of 0.086 AUROC",
+     0.086, 0.001, lambda: float(
+         R("e2_optimism").query("model != 'prevalence'").pooled_minus_loco.median())),
+    ("3.1: 720 LOCO fold rows", 720, 0, lambda: float(len(R("e1_loco_folds")))),
+    ("3.3: 552 real coverage evaluations per procedure",
+     552, 0, lambda: float(len(_e3()) / _e3().procedure.nunique())),
+    ("3.3: 59994 simulated intervals", 59994, 0,
+     lambda: float(len(R("e4_coverage_sim")))),
+    ("3.3: simulated naive-CI coverage of truth at K=3 is 0.864",
+     0.864, 0.001, lambda: sim_cov("naive_ci", 3, "covers_true")),
+    ("3.3: simulated naive-CI coverage of truth at K=12 is 0.762",
+     0.762, 0.001, lambda: sim_cov("naive_ci", 12, "covers_true")),
+    ("3.3: simulated naive-CI coverage of the observed estimate at K=12 is 0.455",
+     0.455, 0.001, lambda: sim_cov("naive_ci", 12, "covers_observed")),
+    ("3.3: simulated assembled-procedure width at K=3 is 0.967",
+     0.967, 0.001, lambda: float(R("e4_coverage_sim").query(
+         "procedure == 'ncpi' and K == 3").width.mean())),
+    ("3.8: simulated deployment bias at K=3 is -0.0245",
+     -0.0245, 0.0005, lambda: sim_bias(3)),
+    ("3.8: simulated deployment bias at K=12 is -0.0015",
+     -0.0015, 0.0005, lambda: sim_bias(12)),
+    ("3.5: HKSJ off/on coverage of observed differs by <1e-3",
+     0.0, 1e-3, lambda: abs(ablation("B_hksj", 0, "covers_observed")
+                            - ablation("B_hksj", 1, "covers_observed"))),
+    ("3.5: component C raises coverage of observed from 0.867 to 0.984",
+     0.984, 0.001, lambda: ablation("C_s2_new", 1, "covers_observed")),
+    ("3.5: without component C coverage of observed is 0.867",
+     0.867, 0.001, lambda: ablation("C_s2_new", 0, "covers_observed")),
+    ("3.6: minimum detectable difference at K=3 is 0.195",
+     0.195, 0.001, lambda: mde(3)),
+    ("3.6: minimum detectable difference at K=9 is 0.065",
+     0.065, 0.001, lambda: mde(9)),
+    ("3.6: 69 cohorts needed to detect a 0.02 AUROC difference",
+     69, 0, lambda: required_k(0.02)),
+    ("3.6: 13 cohorts needed for 0.05", 13, 0, lambda: required_k(0.05)),
+    ("3.6: 6 cohorts needed for 0.10", 6, 0, lambda: required_k(0.10)),
+    ("3.6: 75% of observed differences fall below the MDE at their own K",
+     0.75, 0.005, frac_below_mde),
+    ("3.6: median absolute observed between-family difference is 0.048",
+     0.048, 0.001, lambda: float(R("e6_observed_effects")["mean_diff"].abs().median())),
+    ("3.6: 23 of 168 comparisons significant after BH (paired t)",
+     23, 0, lambda: float((R("e6_observed_effects").p_paired_t_bh < 0.05).sum())),
+    ("3.6: 168 model-family pairs", 168, 0,
+     lambda: float(len(R("e6_observed_effects")))),
+    ("3.10: HIV LOCO AUROC, worst family mean, is 0.345",
+     0.345, 0.002, lambda: float(R("e1_loco_folds").query(
+         "task == 'hiv_16s' and model != 'prevalence'")
+         .groupby("model").auroc.mean().min())),
+    ("3.10: HIV LOCO AUROC, best family mean, is 0.446",
+     0.446, 0.002, lambda: float(R("e1_loco_folds").query(
+         "task == 'hiv_16s' and model != 'prevalence'")
+         .groupby("model").auroc.mean().max())),
+    ("3.10: lowest single HIV fold AUROC is 0.222",
+     0.222, 0.002, lambda: float(R("e1_loco_folds").query(
+         "task == 'hiv_16s' and model != 'prevalence'").auroc.min())),
+    ("3.10: only 4 of 69 HIV fold evaluations exceed 0.5",
+     4, 0, lambda: float((R("e1_loco_folds").query(
+         "task == 'hiv_16s' and model != 'prevalence'").auroc > 0.5).sum())),
+    ("3.9: hardest cohort US-CRC-2 coverage 0.435",
+     0.435, 0.002, lambda: float(R("e9_hardest_cohorts").query(
+         "future_cohort == 'US-CRC-2'").coverage_rate.iloc[0])),
+]
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--strict", action="store_true")
+    args = ap.parse_args()
+
+    rows, failures = [], 0
+    for text, written, tol, fn in CLAIMS:
+        try:
+            got = float(fn())
+            ok = abs(got - written) <= tol
+        except Exception as exc:  # noqa: BLE001
+            got, ok = float("nan"), False
+            text += f"  [recomputation failed: {type(exc).__name__}: {exc}]"
+        failures += (not ok)
+        rows.append((text, written, got, ok))
+
+    lines = ["# Claim-evidence audit", "",
+             "Every quantitative claim in the manuscript, recomputed from the result "
+             "files. A claim that cannot be recomputed, or that disagrees with the "
+             "recomputation, must be corrected in the manuscript — not here.", "",
+             f"- claims checked: **{len(rows)}**",
+             f"- agreeing with the results: **{len(rows) - failures}**",
+             f"- disagreeing: **{failures}**", "",
+             "| claim | in manuscript | recomputed | |", "|---|---|---|---|"]
+    for text, written, got, ok in rows:
+        lines.append(f"| {text} | {written:g} | {got:.6g} | "
+                     f"{'OK' if ok else '**MISMATCH**'} |")
+    os.makedirs(os.path.dirname(REPORT), exist_ok=True)
+    with open(REPORT, "w") as fh:
+        fh.write("\n".join(lines) + "\n")
+
+    print(f"wrote {REPORT}: {len(rows) - failures}/{len(rows)} claims verified")
+    for text, written, got, ok in rows:
+        if not ok:
+            print(f"  MISMATCH: {text}\n    manuscript {written}  recomputed {got}")
+    return 1 if (args.strict and failures) else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -192,8 +192,14 @@ def variance_components_table(theta, s2, method: str = "paule_mandel") -> dict:
     """Decomposition of the observed cross-cohort spread into its two sources."""
     fe = fit_random_effects(theta, s2, method=method)
     implied_total = fe.tau2 + fe.mean_within_var
+    theta_arr = np.asarray(theta, dtype=float)
+    theta_arr = theta_arr[np.isfinite(theta_arr)]
     return {
         "k": fe.k,
+        # the plain average of the fold estimates: precisely the number that multi-cohort
+        # papers report as "the" LOCO performance, kept alongside the random-effects mean
+        # so the two can be compared rather than conflated
+        "unweighted_mean": float(theta_arr.mean()) if theta_arr.size else float("nan"),
         "observed_variance": fe.total_observed_var,
         "observed_sd": float(np.sqrt(fe.total_observed_var)),
         "tau2": fe.tau2,

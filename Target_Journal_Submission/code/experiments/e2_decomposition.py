@@ -62,6 +62,7 @@ def run(cfg: Config) -> dict:
                 **d,
                 "mu_random_effects": fe.mu, "se_mu": fe.se_mu, "se_mu_hksj": fe.se_mu_hksj,
                 "ci_lo": ci.lower, "ci_hi": ci.upper, "ci_width": ci.width,
+                "naive_pi_lo": pi.lower, "naive_pi_hi": pi.upper,
                 "naive_pi_width": pi.width,
                 "re_pi_lo": rp.lower, "re_pi_hi": rp.upper, "re_pi_width": rp.width,
                 "ncpi_lo": np_.lower, "ncpi_hi": np_.upper, "ncpi_width": np_.width,
