@@ -29,14 +29,14 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from src.statistics.decomposition import variance_components_table, fit_random_effects
 from src.statistics.intervals import naive_ci, naive_pi, re_pi_hksj, ncpi
-from src.training.runner import Config, RESULTS, get_logger, save_table, ensure_dirs
+from src.training.runner import Config, results_dir, get_logger, save_table, ensure_dirs
 
 LOG = get_logger("e2_decomposition")
 
 
 def run(cfg: Config) -> dict:
     ensure_dirs()
-    folds = pd.read_csv(f"{RESULTS}/e1_loco_folds.csv")
+    folds = pd.read_csv(f"{results_dir()}/e1_loco_folds.csv")
     rows = []
     for (task, model, seed), g in folds.groupby(["task", "model", "seed"]):
         theta = g["auroc"].to_numpy(dtype=float)
@@ -72,7 +72,7 @@ def run(cfg: Config) -> dict:
     p1 = save_table(df, "e2_decomposition")
 
     # optimism of pooled, cohort-ignorant cross-validation
-    pooled = pd.read_csv(f"{RESULTS}/e1_pooled_folds.csv")
+    pooled = pd.read_csv(f"{results_dir()}/e1_pooled_folds.csv")
     pm = pooled.groupby(["task", "model", "seed"])["auroc"].mean().rename("pooled_auroc")
     lm = folds.groupby(["task", "model", "seed"])["auroc"].mean().rename("loco_auroc")
     opt = pd.concat([pm, lm], axis=1).reset_index()

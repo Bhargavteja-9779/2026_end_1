@@ -23,7 +23,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from src.evaluation.loco import run_loco, run_pooled_cv, results_to_rows, save_predictions
 from src.models.zoo import seeds_for
-from src.training.runner import (Config, RESULTS, get_logger, load_task_cohorts,
+from src.training.runner import (Config, results_dir, get_logger, load_task_cohorts,
                                  save_table, ensure_dirs)
 
 LOG = get_logger("e1_loco_main")
@@ -43,7 +43,7 @@ def _one(task: str, model: str, seed: int, cfg: Config):
 
 def run(cfg: Config) -> dict:
     ensure_dirs()
-    os.makedirs(f"{RESULTS}/predictions", exist_ok=True)
+    os.makedirs(f"{results_dir()}/predictions", exist_ok=True)
     jobs = [(t, m, s) for t in cfg.tasks for m in cfg.models
             for s in seeds_for(m, cfg.seeds)]
     LOG.info("E1: %d (task, model, seed) combinations", len(jobs))
@@ -57,7 +57,7 @@ def run(cfg: Config) -> dict:
         pooled_rows += po
         if pr is not None:
             task, model, seed, preds = pr
-            save_predictions(preds, f"{RESULTS}/predictions/{task}__{model}__seed{seed}.json")
+            save_predictions(preds, f"{results_dir()}/predictions/{task}__{model}__seed{seed}.json")
 
     df_loco = pd.DataFrame(loco_rows)
     df_pool = pd.DataFrame(pooled_rows)

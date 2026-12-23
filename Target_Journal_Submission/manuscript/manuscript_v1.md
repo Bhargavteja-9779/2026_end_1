@@ -19,7 +19,7 @@ question from the one readers ask of them.
 **Results.** We audit the protocol on 30 public cohorts spanning five diseases and two
 sequencing technologies, and in a hierarchical simulator with known ground truth. A
 confidence interval for the mean across cohorts contains the next cohort's performance
-61.1% of the time (Wilson 95% CI 56.9–65.0) at a nominal 95%, and — because it narrows
+61.1% of the time (95% cluster bootstrap over held-out cohorts 48.2–73.4) at a nominal 95%, and — because it narrows
 towards the mean while next-cohort uncertainty does not — this **degrades as cohorts
 accumulate**, from 84.8% at three cohorts to 48.8% at eight. Separating the observed
 cross-cohort spread into between-cohort heterogeneity and within-cohort sampling noise, we
@@ -31,8 +31,8 @@ requires a difference of 0.195 AUROC at three cohorts and 0.065 at nine, while 7
 observed differences between model families fall below the difference detectable at their
 own cohort count, and 69 cohorts would be needed to detect a 0.02 AUROC difference.
 A simple $t$ prediction interval over the per-cohort estimates is well calibrated
-(96.9%, 95.1–98.1); a more elaborate procedure we assembled from published components was
-**not** better (97.6%, 96.0–98.6) and was 27% wider, and its ablation shows that only one
+(96.9%, 92.0–100); a more elaborate procedure we assembled from published components was
+**not** better (97.6%, 93.5–100) and was 27% wider, and its ablation shows that only one
 of its four components does any work.
 
 **Conclusion.** The LOCO mean and its confidence interval describe a population of
@@ -148,7 +148,12 @@ scores**, the selected hyperparameters, the training cohort count, and AUPRC, ba
 accuracy, Brier score and expected calibration error. A cohort-ignorant pooled stratified
 $k$-fold cross-validation runs alongside as a contrast. Eight model families span the
 usual tiers, all with identical preprocessing, splits and hyperparameter budgets
-[pedregosa2011sklearn]. Preprocessing is fitted inside each training fold only
+[pedregosa2011sklearn]. AUROC is the primary metric for a specific reason rather than by
+convention: DeLong supplies its within-cohort sampling variance, and the covariance of two
+AUROCs computed on the same samples, in closed form, and both are exactly what the
+decomposition and the paired comparison require; no comparable estimator exists for AUPRC.
+AUPRC and Brier are recorded for every fold regardless, and ranking families by AUPRC
+rather than AUROC gives Spearman correlations of +0.43 (obesity) to +0.96 (Crohn's). Preprocessing is fitted inside each training fold only
 (prevalence filter → transform → standardisation → classifier); the default transform is
 $\log_{10}(x+\text{pseudocount})$, with relative abundance, centred log-ratio
 [aitchison1982] and within-sample rank compared in §3.7. Hyperparameters are selected by
@@ -169,7 +174,10 @@ three-cohort tasks are excluded from it. *Simulation with known ground truth*: a
 hierarchical simulator with controlled heterogeneity and prevalence variation, cohort
 sizes drawn from the real data, and the true next-cohort AUROC computed on 20 000 fresh
 samples; settings homogeneous/mild/moderate/strong/moderate+prevalence,
-$K \in \{3,5,8,12\}$. Coverage proportions carry Wilson intervals [wilson1927].
+$K \in \{3,5,8,12\}$. Coverage proportions on real data carry cluster bootstrap intervals resampling held-out
+cohorts, because each cohort is evaluated once per (model family, seed) and those
+evaluations are not independent; Wilson intervals [wilson1927] are used only where the
+units genuinely are independent replicates, as in the simulation.
 
 **Comparison and power.** Paired comparisons use the DeLong covariance, so that
 $\operatorname{var}(\hat\theta_A-\hat\theta_B) = v_A+v_B-2\operatorname{cov}$, falling back
@@ -184,7 +192,7 @@ the method *difference* measured in our own data.
 
 | RQ | Question | Experiment | Outcome measure |
 |---|---|---|---|
-| RQ1 | What does the LOCO mean estimate; is its CI a next-cohort statement? | E3, E4 | Coverage of the held-out / next cohort, with Wilson intervals |
+| RQ1 | What does the LOCO mean estimate; is its CI a next-cohort statement? | E3, E4 | Coverage of the held-out / next cohort, with cluster bootstrap intervals |
 | RQ2 | How much of the spread is heterogeneity vs sampling noise? | E2 | $\tau^2$, $I^2$, $Q$, noise share |
 | RQ3 | Are next-cohort intervals informative at realistic $K$? | E3, E4 | Interval width and coverage vs $K$ |
 | RQ4 | How many cohorts does a comparison need? | E6 | Power vs $K$; minimum detectable effect; required $K$ |
@@ -235,14 +243,22 @@ confidence interval usually reported (median ratio **2.29**).
 
 On 552 real nested cohort hold-out evaluations per procedure, at nominal 95%:
 
-| Procedure | Coverage | Wilson 95% CI | Mean width |
+| Procedure | Coverage | 95% cluster bootstrap CI | Mean width |
 |---|---|---|---|
-| Naive CI for the mean | **0.611** | 0.569–0.650 | 0.195 |
-| Cohort percentile bootstrap | 0.645 | 0.604–0.684 | 0.192 |
-| Random-effects PI | 0.888 | 0.859–0.911 | 0.437 |
-| Random-effects PI (HKSJ) | 0.888 | 0.859–0.911 | 0.437 |
-| **Naive $t$ prediction interval** | **0.969** | 0.951–0.981 | 0.462 |
-| Next-cohort PI (assembled) | 0.976 | 0.960–0.986 | 0.589 |
+| Naive CI for the mean | **0.611** | 0.482–0.734 | 0.195 |
+| Cohort percentile bootstrap | 0.645 | 0.529–0.755 | 0.192 |
+| Random-effects PI | 0.888 | 0.797–0.962 | 0.437 |
+| Random-effects PI (HKSJ) | 0.888 | 0.797–0.962 | 0.437 |
+| **Naive $t$ prediction interval** | **0.969** | 0.920–1.000 | 0.462 |
+| Next-cohort PI (assembled) | 0.976 | 0.935–1.000 | 0.589 |
+
+The confidence intervals here resample **held-out cohorts**, not individual evaluations.
+The 552 evaluations are 24 held-out cohorts each evaluated once per (model family, seed),
+and whether an interval contains a cohort's AUROC is driven far more by the cohort than
+by which family produced the score. A Wilson interval over all 552 would treat those
+repeats as independent trials and be roughly three times too narrow; we report the
+cluster bootstrap throughout, and the comparison between the two is given in the
+supplementary material.
 
 The decisive observation is not the pooled number but its trend with cohort count:
 
@@ -275,9 +291,9 @@ evidence, not a defect of the interval.**
 
 ### 3.4 The elaborate procedure does not beat the simple one
 
-The assembled next-cohort procedure covers 0.976 (0.960–0.986) against the naive $t$
-prediction interval's 0.969 (0.951–0.981) — a 0.7 percentage-point difference with
-heavily overlapping Wilson intervals — while being 27% wider (0.589 vs 0.462). We
+The assembled next-cohort procedure covers 0.976 (0.935–1.000) against the naive $t$
+prediction interval's 0.969 (0.920–1.000) — a 0.7 percentage-point difference with almost
+completely overlapping intervals — while being 27% wider (0.589 vs 0.462). We
 therefore do **not** recommend it. The recommendation of this paper is the simple $t$
 prediction interval over the per-cohort estimates, which any group can compute today.
 
@@ -345,7 +361,35 @@ transform yields a higher median $\hat\tau$ (0.058) than log (0.029) or CLR (0.0
 the prevalence filter has a large effect — median $\hat\tau$ is 0.087 ($I^2=0.72$) with no
 filter, 0.031 at 5%, and 0.000 at 20%. Subsampling every cohort to $n=50$ drives the noise
 share to 0.987 and $\hat\tau$ to 0.011, illustrating directly that heterogeneity becomes
-undetectable when cohorts are small. $\tau^2$ estimator choice matters in the expected
+undetectable when cohorts are small.
+
+**Does untuned-model coverage transfer to tuned models?** E3 measures coverage with
+hyperparameters left at their defaults, while E1 reports tuned models; if tuning changed the
+heterogeneity structure, the coverage conclusions would not carry over. We therefore ran
+nested selection on and off across all six tasks and both probe families. Paired by
+task–family, the effect on the decomposition is negligible: $\hat\tau$ is **identical in 7
+of 12 combinations** and changes by at most 0.0107 (median change 0.0000, mean +0.0012); the
+noise share changes by at most 0.103 (median 0.0000). Tuning does what it is supposed to do
+to the mean — up to +0.048 AUROC, on the shotgun CRC task with logistic regression — without
+materially changing how the cross-cohort spread divides. (Comparing *medians* across the
+pooled arms rather than pairwise would suggest a large shift, from $\hat\tau$ 0.014 to
+0.031; that is an artefact of ties at zero moving which row the median lands on, and the
+paired comparison is the correct one.)
+
+**Is the heterogeneity an artefact of harmonisation?** Cohorts are aligned on the *union*
+of genera, so a median of a third to a half of the columns are entirely zero in any one
+cohort (per-cohort all-zero share: 0.34 to 0.50 median across the five 16S tasks). Such a
+structural zero is ambiguous — the genus may be truly absent, or unobservable given that
+cohort's primers and processing — and a referee is right to ask whether the between-cohort
+heterogeneity we measure is really an artefact of that ambiguity. We therefore repeated the
+decomposition on the **core** set of genera observed in every cohort of a task. It is not an
+artefact: restricting to the core set *raises* the median $\hat\tau$ from 0.0141 to 0.0340
+and *lowers* the median noise share from 0.949 to 0.748 ($I^2$ 0.107 to 0.323). The
+direction is not uniform across the 12 task–family combinations (CRC/logistic goes from
+0.0141 to 0.000, Crohn's/logistic from 0.000 to 0.035, and 5 of 12 are zero under both), so
+we do not claim the core set is the better representation. The claim is only the one the
+arm was designed to test: the union representation is not manufacturing the heterogeneity,
+and if anything understates it. $\tau^2$ estimator choice matters in the expected
 direction (median 0.019 DL, 0.032 REML, 0.044 PM).
 
 ### 3.8 LOCO is pessimistic about the deployed model, by a small and noisy amount (RQ5; Figure 13, Table 9)
@@ -437,16 +481,21 @@ next-cohort estimate, not of a truth; the simulation covers the truth but is a m
 Neither alone would be sufficient, which is why both are reported, and they agree. (ii) It
 requires $K \ge 4$, so the two three-cohort tasks — the ones where the problem is most
 acute — contribute to the decomposition but not to the real-data coverage analysis.
-(iii) Our cohorts are gut-microbiome case–control studies; the argument is about the
+(iii) The eight model families
+include no neural network. At these sample sizes gradient boosting and regularised linear
+models are the appropriate strong baselines for tabular microbiome data, and §3.6 shows that
+differences between families are mostly undetectable at these cohort counts anyway, so a
+ninth family would add a row rather than an argument. (iv) Our cohorts are gut-microbiome
+case–control studies; the argument is about the
 protocol rather than the assay, but we have not tested it on transcriptomic or proteomic
-cohorts. (iv) The datasets' own processing pipelines are fixed by their authors, so
+cohorts. (v) The datasets' own processing pipelines are fixed by their authors, so
 cross-cohort differences include their processing decisions — representative of real
-re-analysis practice, but not a controlled variable. (v) Subject-level overlap between
+re-analysis practice, but not a controlled variable. (vi) Subject-level overlap between
 cohorts can be checked only at the level of the identifiers the sources publish.
-(vi) Within-cohort batch structure cannot be assessed because sequencing-run identifiers
-are not published consistently. (vii) We did not perform a systematic literature review;
+(vii) Within-cohort batch structure cannot be assessed because sequencing-run identifiers
+are not published consistently. (viii) We did not perform a systematic literature review;
 several publisher sites were unreachable from our environment, and we state this rather
-than imply exhaustive coverage. (viii) $\hat\tau = 0$ at small $K$ should never be read as
+than imply exhaustive coverage. (ix) $\hat\tau = 0$ at small $K$ should never be read as
 "homogeneous"; the test has little power there, and we have flagged this wherever the
 value appears.
 

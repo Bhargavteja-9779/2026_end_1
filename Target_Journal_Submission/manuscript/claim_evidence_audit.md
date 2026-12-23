@@ -2,15 +2,18 @@
 
 Every quantitative claim in the manuscript, recomputed from the result files. A claim that cannot be recomputed, or that disagrees with the recomputation, must be corrected in the manuscript — not here.
 
-- claims checked: **47**
-- agreeing with the results: **47**
+- claims checked: **58**
+- agreeing with the results: **58**
 - disagreeing: **0**
 
 | claim | in manuscript | recomputed | |
 |---|---|---|---|
 | Abstract/3.3: naive CI covers the next cohort 61.1% | 0.611 | 0.610507 | OK |
-| Abstract/3.3: naive CI Wilson lower bound 0.569 | 0.569 | 0.569198 | OK |
-| Abstract/3.3: naive CI Wilson upper bound 0.650 | 0.65 | 0.650289 | OK |
+| Abstract/3.3: naive CI cluster-bootstrap lower bound 0.482 | 0.482 | 0.4819 | OK |
+| Abstract/3.3: naive CI cluster-bootstrap upper bound 0.734 | 0.734 | 0.7337 | OK |
+| 3.3: naive t PI cluster-bootstrap lower bound 0.920 | 0.92 | 0.9203 | OK |
+| 3.4: assembled procedure cluster-bootstrap lower bound 0.935 | 0.935 | 0.9348 | OK |
+| 3.3: the 552 evaluations come from 24 held-out cohorts | 24 | 24 | OK |
 | 3.3: naive CI coverage at k=3 is 0.848 | 0.848 | 0.847826 | OK |
 | 3.3: naive CI coverage at k=8 is 0.488 | 0.488 | 0.487923 | OK |
 | 3.3: bootstrap coverage 0.645 | 0.645 | 0.644928 | OK |
@@ -52,6 +55,14 @@ Every quantitative claim in the manuscript, recomputed from the result files. A 
 | 3.6: 168 model-family pairs | 168 | 168 | OK |
 | 3.10: HIV LOCO AUROC, worst family mean, is 0.345 | 0.345 | 0.345407 | OK |
 | 3.10: HIV LOCO AUROC, best family mean, is 0.446 | 0.446 | 0.445533 | OK |
+| 3.7: tau identical in 7 of 12 tuned-vs-untuned combinations | 7 | 7 | OK |
+| 3.7: max paired change in tau from tuning is 0.0107 | 0.0107 | 0.0107 | OK |
+| 3.7: max paired change in mean AUROC from tuning is 0.048 | 0.048 | 0.0482 | OK |
+| 3.7: max paired change in noise share from tuning is 0.103 | 0.103 | 0.1027 | OK |
+| 3.7: core-feature-space median tau is 0.0340 (union 0.0141) | 0.034 | 0.03405 | OK |
+| 3.7: union-feature-space median tau is 0.0141 | 0.0141 | 0.0141 | OK |
+| 3.7: core median noise share 0.748 vs union 0.949 | 0.748 | 0.74785 | OK |
+| 3.7: union median noise share 0.949 | 0.949 | 0.9494 | OK |
 | 3.10: lowest single HIV fold AUROC is 0.222 | 0.222 | 0.2222 | OK |
 | 3.10: only 4 of 69 HIV fold evaluations exceed 0.5 | 4 | 4 | OK |
 | 3.9: hardest cohort US-CRC-2 coverage 0.435 | 0.435 | 0.4348 | OK |

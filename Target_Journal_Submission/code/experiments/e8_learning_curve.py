@@ -35,7 +35,7 @@ from joblib import Parallel, delayed
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from src.evaluation.loco import cohort_learning_curve, estimate_deployment_delta
-from src.training.runner import (Config, RESULTS, get_logger, load_task_cohorts,
+from src.training.runner import (Config, results_dir, get_logger, load_task_cohorts,
                                  save_table, ensure_dirs)
 
 LOG = get_logger("e8_learning_curve")

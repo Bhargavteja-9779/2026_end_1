@@ -65,10 +65,14 @@ def cov(procedure: str) -> float:
     return float(g.covered.mean())
 
 
-def cov_wilson(procedure: str, which: int) -> float:
-    g = _e3()
-    g = g[g.procedure == procedure]
-    return wilson(int(g.covered.sum()), len(g))[which]
+def cov_cluster(procedure: str, which: str) -> float:
+    """Cluster bootstrap bound as computed and stored by E3 itself.
+
+    Read from the result file rather than recomputed, so the audit checks the number
+    the manuscript quotes against the number the experiment produced.
+    """
+    s = R("e3_coverage_summary")
+    return float(s.loc[s.procedure == procedure, which].iloc[0])
 
 
 def cov_at_k(procedure: str, k: int) -> float:
@@ -115,6 +119,25 @@ def sim_bias(k: int) -> float:
     return float(g.loco_mean.mean() - g.true_theta.mean())
 
 
+def _e7_fs(space: str) -> pd.DataFrame:
+    d = R("e7_robustness")
+    return d[(d["scale"] == "auroc") & (d["variance_estimator"] == "delong")
+             & (d["method"] == "paule_mandel") & (d["subsample"] == 0)
+             & (d["nested"] == 0) & (d["min_prevalence"] == 0.05)
+             & (d["transform"] == "log") & (d["feature_space"] == space)]
+
+
+def _e7_nested_diff(col: str):
+    """Paired tuned-minus-untuned difference, by task and model."""
+    d = R("e7_robustness")
+    f = d[(d["scale"] == "auroc") & (d["variance_estimator"] == "delong")
+          & (d["method"] == "paule_mandel") & (d["subsample"] == 0)
+          & (d["min_prevalence"] == 0.05) & (d["transform"] == "log")
+          & (d["feature_space"] == "union")]
+    p = f.pivot_table(index=["task", "model"], columns="nested", values=col)
+    return p[1] - p[0]
+
+
 def ablation(switch: str, on: int, col: str) -> float:
     a = R("e5_ablation")
     return float(a[a[switch] == on][col].mean())
@@ -127,10 +150,16 @@ CLAIMS: list[tuple[str, float, float, callable]] = [
     # (manuscript sentence, value as written, tolerance, recomputation)
     ("Abstract/3.3: naive CI covers the next cohort 61.1%",
      0.611, 0.001, lambda: cov("naive_ci")),
-    ("Abstract/3.3: naive CI Wilson lower bound 0.569",
-     0.569, 0.001, lambda: cov_wilson("naive_ci", 0)),
-    ("Abstract/3.3: naive CI Wilson upper bound 0.650",
-     0.650, 0.001, lambda: cov_wilson("naive_ci", 1)),
+    ("Abstract/3.3: naive CI cluster-bootstrap lower bound 0.482",
+     0.482, 0.005, lambda: cov_cluster("naive_ci", "cluster_lo")),
+    ("Abstract/3.3: naive CI cluster-bootstrap upper bound 0.734",
+     0.734, 0.005, lambda: cov_cluster("naive_ci", "cluster_hi")),
+    ("3.3: naive t PI cluster-bootstrap lower bound 0.920",
+     0.920, 0.005, lambda: cov_cluster("naive_pi", "cluster_lo")),
+    ("3.4: assembled procedure cluster-bootstrap lower bound 0.935",
+     0.935, 0.005, lambda: cov_cluster("ncpi", "cluster_lo")),
+    ("3.3: the 552 evaluations come from 24 held-out cohorts",
+     24, 0, lambda: float(R("e3_coverage_summary").n_cohorts.iloc[0])),
     ("3.3: naive CI coverage at k=3 is 0.848",
      0.848, 0.001, lambda: cov_at_k("naive_ci", 3)),
     ("3.3: naive CI coverage at k=8 is 0.488",
@@ -215,6 +244,23 @@ CLAIMS: list[tuple[str, float, float, callable]] = [
      0.446, 0.002, lambda: float(R("e1_loco_folds").query(
          "task == 'hiv_16s' and model != 'prevalence'")
          .groupby("model").auroc.mean().max())),
+    ("3.7: tau identical in 7 of 12 tuned-vs-untuned combinations",
+     7, 0, lambda: float((_e7_nested_diff("tau").abs() < 1e-9).sum())),
+    ("3.7: max paired change in tau from tuning is 0.0107",
+     0.0107, 0.0005, lambda: float(_e7_nested_diff("tau").abs().max())),
+    ("3.7: max paired change in mean AUROC from tuning is 0.048",
+     0.048, 0.001, lambda: float(_e7_nested_diff("unweighted_mean").abs().max())),
+    ("3.7: max paired change in noise share from tuning is 0.103",
+     0.103, 0.001, lambda: float(
+         _e7_nested_diff("noise_fraction_of_implied").abs().max())),
+    ("3.7: core-feature-space median tau is 0.0340 (union 0.0141)",
+     0.0340, 0.0005, lambda: float(_e7_fs("core")["tau"].median())),
+    ("3.7: union-feature-space median tau is 0.0141",
+     0.0141, 0.0005, lambda: float(_e7_fs("union")["tau"].median())),
+    ("3.7: core median noise share 0.748 vs union 0.949",
+     0.748, 0.002, lambda: float(_e7_fs("core")["noise_fraction_of_implied"].median())),
+    ("3.7: union median noise share 0.949",
+     0.949, 0.002, lambda: float(_e7_fs("union")["noise_fraction_of_implied"].median())),
     ("3.10: lowest single HIV fold AUROC is 0.222",
      0.222, 0.002, lambda: float(R("e1_loco_folds").query(
          "task == 'hiv_16s' and model != 'prevalence'").auroc.min())),

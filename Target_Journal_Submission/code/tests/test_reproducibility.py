@@ -24,6 +24,20 @@ HAVE_DATA = bool(glob.glob(os.path.join(PROCESSED, "*.npz")))
 needs_data = pytest.mark.skipif(not HAVE_DATA, reason="run scripts/build_datasets.py first")
 
 
+def test_processed_path_resolves_to_a_real_directory():
+    """Fail loudly if PROCESSED points somewhere that does not exist.
+
+    Every data-dependent test below skips when no cached cohort is found. That is the
+    right behaviour for a fresh checkout, but it also means a bug in how PROCESSED is
+    derived turns thirteen real tests into thirteen silent skips - which is exactly what
+    happened once in this project's history, when a path was rebased one directory too
+    high. This test is not skippable, so a path bug fails rather than hides.
+    """
+    assert os.path.isdir(PROCESSED), (
+        f"PROCESSED={PROCESSED!r} is not a directory. The data-dependent tests would "
+        f"all skip. Check ROOT in src/training/runner.py, or set LOCO_ROOT.")
+
+
 @needs_data
 def test_cohorts_load_and_are_well_formed():
     cohorts = load_task_cohorts("crc_16s")

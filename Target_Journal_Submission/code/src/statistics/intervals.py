@@ -208,6 +208,44 @@ def evaluate_coverage(intervals: list[Interval], targets: list[float]) -> dict:
             "median_width": float(np.median(wid)) if n else float("nan")}
 
 
+def cluster_coverage(covered, clusters, alpha: float = 0.05,
+                     n_boot: int = 10000, seed: int = 0) -> dict:
+    """Coverage with a cluster bootstrap confidence interval.
+
+    A Wilson interval assumes the coverage indicators are independent Bernoulli draws.
+    In the nested cohort hold-out design they are not: the same held-out cohort is
+    evaluated once per (model family, seed), and whether an interval contains that
+    cohort's AUROC is driven far more by the cohort than by which family produced the
+    score. Treating those repeats as independent would overstate precision by roughly
+    the number of repeats per cohort.
+
+    The resampling unit is therefore the **cluster** (the held-out cohort): clusters are
+    drawn with replacement, every evaluation belonging to a drawn cluster is taken with
+    it, and the percentile interval of the pooled coverage is returned. ``n_clusters``
+    is reported alongside ``n`` so a reader can see how much independent information
+    there actually is.
+    """
+    covered = np.asarray(covered, dtype=float)
+    clusters = np.asarray(clusters)
+    n = covered.size
+    if n == 0:
+        return {"n": 0, "n_clusters": 0, "coverage": float("nan"),
+                "coverage_lo": float("nan"), "coverage_hi": float("nan")}
+
+    uniq = np.unique(clusters)
+    idx = {c: np.flatnonzero(clusters == c) for c in uniq}
+    rng = np.random.default_rng(seed)
+    draws = np.empty(n_boot, dtype=float)
+    for b in range(n_boot):
+        pick = rng.choice(len(uniq), len(uniq), replace=True)
+        rows = np.concatenate([idx[uniq[i]] for i in pick])
+        draws[b] = covered[rows].mean()
+    lo, hi = np.quantile(draws, [alpha / 2, 1 - alpha / 2])
+    return {"n": int(n), "n_clusters": int(len(uniq)),
+            "coverage": float(covered.mean()),
+            "coverage_lo": float(lo), "coverage_hi": float(hi)}
+
+
 def ncpi_variant(theta, s2, alpha: float = 0.05, noise_separated: bool = True,
                  hksj: bool = True, include_s2_new: bool = True,
                  deployment_delta: float = 0.0, method: str = "paule_mandel",

@@ -1,7 +1,7 @@
-Procedure,Target,Evaluations,Coverage,Wilson 95% CI,Mean width,Median width
-Naive CI for the mean,OBSERVED,552,0.6105072463768116,"[0.57, 0.65]",0.19472572463768117,0.17185
-Cohort percentile bootstrap,OBSERVED,552,0.644927536231884,"[0.60, 0.68]",0.19167228260869565,0.19465
-Random-effects PI (HKSJ),TRUE,552,0.8876811594202898,"[0.86, 0.91]",0.43655778985507243,0.37634999999999996
-Random-effects PI,TRUE,552,0.8876811594202898,"[0.86, 0.91]",0.43655778985507243,0.37634999999999996
-Naive t prediction interval,OBSERVED,552,0.9692028985507246,"[0.95, 0.98]",0.4615900362318841,0.4354
-Next-cohort PI (proposed),OBSERVED,552,0.9764492753623188,"[0.96, 0.99]",0.5887454710144928,0.5261
+Procedure,Target,Evaluations,Held-out cohorts,Coverage,95% cluster bootstrap CI,Mean width,Median width
+Naive CI for the mean,OBSERVED,552,24,0.6105,"[0.48, 0.73]",0.1947,0.1718
+Cohort percentile bootstrap,OBSERVED,552,24,0.6449,"[0.53, 0.76]",0.1917,0.1947
+Random-effects PI (HKSJ),TRUE,552,24,0.8877,"[0.80, 0.96]",0.4366,0.3763
+Random-effects PI,TRUE,552,24,0.8877,"[0.80, 0.96]",0.4366,0.3763
+Naive t prediction interval,OBSERVED,552,24,0.9692,"[0.92, 1.00]",0.4616,0.4354
+Next-cohort PI (proposed),OBSERVED,552,24,0.9764,"[0.93, 1.00]",0.5887,0.5261

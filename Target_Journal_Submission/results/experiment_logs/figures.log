@@ -46,3 +46,18 @@
 2026-12-23 04:52:18,976 figures INFO wrote /home/user/2026_end_1/Target_Journal_Submission/figures/fig11_error_analysis.pdf
 2026-12-23 04:52:19,250 figures INFO wrote /home/user/2026_end_1/Target_Journal_Submission/figures/fig12_efficiency.pdf
 2026-12-23 04:52:19,250 figures INFO figures made=['fig_design', 'fig_cohorts', 'fig_forest', 'fig_decomposition', 'fig_ci_vs_pi', 'fig_coverage_real', 'fig_coverage_sim', 'fig_ablation', 'fig_power', 'fig_optimism', 'fig_learning_curve', 'fig_error_analysis', 'fig_efficiency'] skipped=[]
+2026-12-23 05:07:34,474 figures INFO wrote /home/user/2026_end_1/Target_Journal_Submission/figures/fig6_coverage_real.pdf
+2026-12-23 05:26:31,512 figures INFO wrote /home/user/2026_end_1/Target_Journal_Submission/figures/fig1_design.pdf
+2026-12-23 05:26:31,966 figures INFO wrote /home/user/2026_end_1/Target_Journal_Submission/figures/fig2_cohorts.pdf
+2026-12-23 05:26:32,670 figures INFO wrote /home/user/2026_end_1/Target_Journal_Submission/figures/fig3_forest.pdf
+2026-12-23 05:26:33,094 figures INFO wrote /home/user/2026_end_1/Target_Journal_Submission/figures/fig4_decomposition.pdf
+2026-12-23 05:26:33,298 figures INFO wrote /home/user/2026_end_1/Target_Journal_Submission/figures/fig5_ci_vs_pi.pdf
+2026-12-23 05:26:33,627 figures INFO wrote /home/user/2026_end_1/Target_Journal_Submission/figures/fig6_coverage_real.pdf
+2026-12-23 05:26:34,558 figures INFO wrote /home/user/2026_end_1/Target_Journal_Submission/figures/fig7_coverage_sim.pdf
+2026-12-23 05:26:34,847 figures INFO wrote /home/user/2026_end_1/Target_Journal_Submission/figures/fig8_ablation.pdf
+2026-12-23 05:26:35,425 figures INFO wrote /home/user/2026_end_1/Target_Journal_Submission/figures/fig9_power.pdf
+2026-12-23 05:26:35,695 figures INFO wrote /home/user/2026_end_1/Target_Journal_Submission/figures/fig10_optimism.pdf
+2026-12-23 05:26:36,058 figures INFO wrote /home/user/2026_end_1/Target_Journal_Submission/figures/fig13_learning_curve.pdf
+2026-12-23 05:26:36,743 figures INFO wrote /home/user/2026_end_1/Target_Journal_Submission/figures/fig11_error_analysis.pdf
+2026-12-23 05:26:37,150 figures INFO wrote /home/user/2026_end_1/Target_Journal_Submission/figures/fig12_efficiency.pdf
+2026-12-23 05:26:37,150 figures INFO figures made=['fig_design', 'fig_cohorts', 'fig_forest', 'fig_decomposition', 'fig_ci_vs_pi', 'fig_coverage_real', 'fig_coverage_sim', 'fig_ablation', 'fig_power', 'fig_optimism', 'fig_learning_curve', 'fig_error_analysis', 'fig_efficiency'] skipped=[]

@@ -9,7 +9,7 @@ import os
 import numpy as np
 import pandas as pd
 
-from ..training.runner import RESULTS, TABLES, get_logger, ensure_dirs
+from ..training.runner import results_dir, tables_dir, get_logger, ensure_dirs
 
 LOG = get_logger("tables")
 
@@ -26,7 +26,7 @@ PROC_LABELS = {
 
 
 def _read(name):
-    p = os.path.join(RESULTS, f"{name}.csv")
+    p = os.path.join(results_dir(), f"{name}.csv")
     if not os.path.exists(p):
         LOG.warning("missing %s", p); return None
     df = pd.read_csv(p)
@@ -35,8 +35,8 @@ def _read(name):
 
 def _emit(df: pd.DataFrame, name: str, caption: str) -> list[str]:
     ensure_dirs()
-    csv = os.path.join(TABLES, f"{name}.csv")
-    md = os.path.join(TABLES, f"{name}.md")
+    csv = os.path.join(tables_dir(), f"{name}.csv")
+    md = os.path.join(tables_dir(), f"{name}.md")
     df.to_csv(csv, index=False)
     with open(md, "w") as fh:
         fh.write(f"**{caption}**\n\n")
@@ -47,7 +47,7 @@ def _emit(df: pd.DataFrame, name: str, caption: str) -> list[str]:
 
 
 def table_cohorts():
-    p = os.path.join(RESULTS, "cohort_summary.csv")
+    p = os.path.join(results_dir(), "cohort_summary.csv")
     if not os.path.exists(p):
         return []
     df = pd.read_csv(p)
@@ -94,26 +94,37 @@ def table_decomposition():
 
 
 def table_coverage_real():
-    c = _read("e3_coverage_real")
-    if c is None:
+    """Real-data coverage, with the cluster bootstrap interval computed in E3.
+
+    The interval is a cluster bootstrap over held-out cohorts, not a Wilson interval
+    over all evaluations. Each cohort is evaluated once per (model family, seed), so
+    those evaluations are not independent trials and a Wilson interval would be about
+    three times too narrow. The number of cohorts is shown next to the number of
+    evaluations so the amount of independent information is visible.
+    """
+    c = _read("e3_coverage_summary")
+    raw = _read("e3_coverage_real")
+    if c is None or raw is None:
         return []
-    c = c[c.model != "prevalence"]
-    rows = []
-    for proc, g in c.groupby("procedure"):
-        n = len(g); cov = g["covered"].mean()
-        z = 1.959963985
-        den = 1 + z ** 2 / n
-        cen = (cov + z ** 2 / (2 * n)) / den
-        half = z * np.sqrt(cov * (1 - cov) / n + z ** 2 / (4 * n ** 2)) / den
-        rows.append({"Procedure": PROC_LABELS.get(proc, proc), "Target": g["target"].iat[0],
-                     "Evaluations": n, "Coverage": cov,
-                     "Wilson 95% CI": f"[{max(0, cen-half):.2f}, {min(1, cen+half):.2f}]",
-                     "Mean width": g["width"].mean(),
-                     "Median width": g["width"].median()})
-    out = pd.DataFrame(rows).sort_values("Coverage")
+    raw = raw[raw.model != "prevalence"]
+    targets = raw.groupby("procedure")["target"].first().to_dict()
+    out = pd.DataFrame({
+        "Procedure": c["procedure"].map(lambda p: PROC_LABELS.get(p, p)),
+        "Target": c["procedure"].map(targets),
+        "Evaluations": c["n_evaluations"],
+        "Held-out cohorts": c["n_cohorts"],
+        "Coverage": c["coverage"],
+        "95% cluster bootstrap CI": [f"[{lo:.2f}, {hi:.2f}]"
+                                     for lo, hi in zip(c["cluster_lo"], c["cluster_hi"])],
+        "Mean width": c["mean_width"],
+        "Median width": c["median_width"],
+    }).sort_values("Coverage")
     return _emit(out, "table3_coverage_real",
                  "Table 3. Coverage of the realised next-cohort AUROC on real benchmarks "
-                 "under the nested cohort hold-out design (nominal 95%).")
+                 "under the nested cohort hold-out design (nominal 95%). The confidence "
+                 "interval is a cluster bootstrap resampling held-out cohorts, because "
+                 "the repeated evaluations of one cohort across model families and seeds "
+                 "are not independent.")
 
 
 def table_coverage_sim():

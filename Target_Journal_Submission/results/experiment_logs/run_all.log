@@ -30,3 +30,33 @@
 2026-12-23 04:52:11,961 run_all INFO stage e10 finished in 97.6s
 2026-12-23 04:52:11,962 run_all INFO === stage figures ===
 2026-12-23 04:52:19,309 run_all INFO stage figures finished in 7.3s
+2026-12-23 05:24:15,849 run_all INFO mode=quick tasks=['cdi_16s', 'crc_16s'] models=['prevalence', 'logreg_l2', 'random_forest'] seeds=[0]
+2026-12-23 05:24:15,849 run_all INFO stage 0: building cached datasets
+2026-12-23 05:24:46,516 run_all INFO === stage e1 ===
+2026-12-23 05:24:53,241 run_all INFO stage e1 finished in 6.7s
+2026-12-23 05:24:53,241 run_all INFO === stage e2 ===
+2026-12-23 05:24:53,263 run_all INFO stage e2 finished in 0.0s
+2026-12-23 05:24:53,263 run_all INFO === stage e3 ===
+2026-12-23 05:24:58,428 run_all INFO stage e3 finished in 5.2s
+2026-12-23 05:24:58,428 run_all INFO === stage e4 ===
+2026-12-23 05:25:07,286 run_all INFO stage e4 finished in 8.9s
+2026-12-23 05:25:07,286 run_all INFO === stage e5 ===
+2026-12-23 05:25:11,231 run_all INFO stage e5 finished in 3.9s
+2026-12-23 05:25:11,231 run_all INFO === stage e6 ===
+2026-12-23 05:25:12,779 run_all INFO stage e6 finished in 1.5s
+2026-12-23 05:25:12,779 run_all INFO === stage e7 ===
+2026-12-23 05:25:13,702 run_all INFO stage e7 finished in 0.9s
+2026-12-23 05:25:13,702 run_all INFO === stage e8 ===
+2026-12-23 05:25:43,914 run_all INFO stage e8 finished in 30.2s
+2026-12-23 05:25:43,914 run_all INFO === stage e9 ===
+2026-12-23 05:25:43,994 run_all INFO stage e9 finished in 0.1s
+2026-12-23 05:25:43,994 run_all INFO === stage e10 ===
+2026-12-23 05:25:44,928 run_all INFO stage e10 finished in 0.9s
+2026-12-23 05:25:44,928 run_all INFO === stage figures ===
+2026-12-23 05:25:49,360 run_all INFO stage figures finished in 4.4s
+2026-12-23 05:26:03,528 run_all INFO mode=full tasks=['crc_16s', 'ob_16s', 'ibd_16s', 'cdi_16s', 'hiv_16s', 'wirbel_crc_species'] models=['prevalence', 'logreg_l2', 'logreg_l1', 'elasticnet', 'random_forest', 'gradient_boost', 'svm_rbf', 'knn'] seeds=[0, 1, 2, 3, 4]
+2026-12-23 05:26:03,528 run_all INFO stage 0: building cached datasets
+2026-12-23 05:26:30,945 run_all INFO === stage figures ===
+2026-12-23 05:26:37,239 run_all INFO stage figures finished in 6.3s
+2026-12-23 05:26:37,239 run_all INFO === stage tables ===
+2026-12-23 05:26:37,239 run_all WARNING unknown stage tables, skipped

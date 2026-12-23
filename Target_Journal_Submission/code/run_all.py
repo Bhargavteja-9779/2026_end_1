@@ -33,7 +33,7 @@ import time
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
-from src.training.runner import (Config, RESULTS, ensure_dirs, get_logger,
+from src.training.runner import (Config, results_dir, ensure_dirs, get_logger,
                                  hardware_info, save_json)
 
 LOG = get_logger("run_all")
@@ -58,9 +58,12 @@ def main() -> None:
     ap.add_argument("--config", default=os.path.join(HERE, "config", "default.yaml"))
     args = ap.parse_args()
 
-    ensure_dirs()
+    # Load the config FIRST: it sets the output mode, and so decides which directories
+    # ensure_dirs() must create. Creating them before the mode is known made the
+    # directories for the previous mode and then failed on the first write.
     cfg = Config.load(args.config, args.mode)
-    cfg.dump(os.path.join(RESULTS, f"config_{args.mode}.json"))
+    ensure_dirs()
+    cfg.dump(os.path.join(results_dir(), f"config_{args.mode}.json"))
     save_json(hardware_info(), "hardware")
     LOG.info("mode=%s tasks=%s models=%s seeds=%s",
              cfg.mode, cfg.tasks, cfg.models, cfg.seeds)

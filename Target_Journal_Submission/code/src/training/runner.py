@@ -22,13 +22,51 @@ from dataclasses import dataclass, field, asdict
 import numpy as np
 import yaml
 
-ROOT = "/home/user/2026_end_1"
+# runner.py lives at <ROOT>/Target_Journal_Submission/code/src/training/runner.py, so
+# ROOT is five directories up. Set LOCO_ROOT to override.
+ROOT = os.environ.get("LOCO_ROOT") or os.path.dirname(os.path.dirname(os.path.dirname(
+    os.path.dirname(os.path.dirname(os.path.abspath(__file__))))))
 PKG = f"{ROOT}/Target_Journal_Submission"
-RESULTS = f"{PKG}/results"
-FIGURES = f"{PKG}/figures"
-TABLES = f"{PKG}/tables"
-LOGS = f"{RESULTS}/experiment_logs"
 PROCESSED = f"{ROOT}/data/processed"
+
+# Output directories are MODE-DEPENDENT, so that a reduced run can never overwrite the
+# results the manuscript is written from.
+#
+# `quick` mode exists so a reader can confirm the pipeline runs end to end in minutes.
+# Writing its reduced output into `results/` would silently replace the published
+# full-mode numbers with numbers from fewer seeds and smaller grids, and the reader would
+# have figures that disagree with the paper and no way to see why. Quick runs therefore
+# write to `results_quick/`, `figures_quick/` and `tables_quick/`, and only `--mode full`
+# writes the directories the manuscript cites.
+# Accessed through functions, never as module constants: a constant imported with
+# ``from ... import RESULTS`` is bound at import time, so a later mode switch would reach
+# some modules and not others and scatter one run across two directories.
+_SUFFIX = {"full": "", "quick": "_quick"}
+_MODE = "full"
+
+
+def set_output_mode(mode: str) -> None:
+    """Point the output directories at the given mode. Called once, at startup."""
+    global _MODE
+    if mode not in _SUFFIX:
+        raise ValueError(f"unknown mode {mode!r}; expected one of {sorted(_SUFFIX)}")
+    _MODE = mode
+
+
+def results_dir() -> str:
+    return f"{PKG}/results{_SUFFIX[_MODE]}"
+
+
+def figures_dir() -> str:
+    return f"{PKG}/figures{_SUFFIX[_MODE]}"
+
+
+def tables_dir() -> str:
+    return f"{PKG}/tables{_SUFFIX[_MODE]}"
+
+
+def logs_dir() -> str:
+    return f"{results_dir()}/experiment_logs"
 
 
 @dataclass
@@ -61,6 +99,7 @@ class Config:
         cfg = Config(**base)
         if mode:
             cfg.mode = mode
+        set_output_mode(cfg.mode)
         return cfg
 
     def dump(self, path: str) -> None:
@@ -110,12 +149,12 @@ def set_global_seed(seed: int) -> None:
 
 
 def get_logger(name: str) -> logging.Logger:
-    os.makedirs(LOGS, exist_ok=True)
+    os.makedirs(logs_dir(), exist_ok=True)
     lg = logging.getLogger(name)
     if lg.handlers:
         return lg
     lg.setLevel(logging.INFO)
-    fh = logging.FileHandler(os.path.join(LOGS, f"{name}.log"))
+    fh = logging.FileHandler(os.path.join(logs_dir(), f"{name}.log"))
     sh = logging.StreamHandler(sys.stdout)
     fmt = logging.Formatter("%(asctime)s %(name)s %(levelname)s %(message)s")
     for h in (fh, sh):
@@ -124,21 +163,21 @@ def get_logger(name: str) -> logging.Logger:
 
 
 def ensure_dirs() -> None:
-    for d in (RESULTS, FIGURES, TABLES, LOGS):
+    for d in (results_dir(), figures_dir(), tables_dir(), logs_dir()):
         os.makedirs(d, exist_ok=True)
 
 
 def save_table(df, name: str, float_fmt: str = "%.4f") -> str:
     """Persist a result table as CSV (machine-readable source for the manuscript)."""
     ensure_dirs()
-    path = os.path.join(RESULTS, f"{name}.csv")
+    path = os.path.join(results_dir(), f"{name}.csv")
     df.to_csv(path, index=False, float_format=float_fmt)
     return path
 
 
 def save_json(obj, name: str) -> str:
     ensure_dirs()
-    path = os.path.join(RESULTS, f"{name}.json")
+    path = os.path.join(results_dir(), f"{name}.json")
     with open(path, "w") as fh:
         json.dump(obj, fh, indent=1, default=float)
     return path

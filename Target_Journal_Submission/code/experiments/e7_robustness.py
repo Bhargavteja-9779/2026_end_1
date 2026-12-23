@@ -11,7 +11,14 @@ convenience rather than principle:
   5. **Nested hyperparameter selection** - on vs off, on one task, to confirm that
      switching it off in E3 does not drive the coverage conclusions.
   6. **Feature filtering threshold** - prevalence filter at 0, 5 and 20 per cent.
-  7. **Cohort subsampling** - shrinking every cohort to 50 samples, which raises
+  7. **Feature space** - the union of genera across cohorts (the default, so that no
+     cohort's information is discarded) versus the "core" set observed in *every*
+     cohort. Under the union, a median of a third to a half of the columns are entirely
+     zero in any one cohort, and such a structural zero is ambiguous: the genus may be
+     truly absent, or unobservable given that cohort's primers and pipeline. If the
+     measured heterogeneity were mostly an artefact of that ambiguity, restricting to
+     the core set would remove it.
+  8. **Cohort subsampling** - shrinking every cohort to 50 samples, which raises
      within-cohort noise while leaving heterogeneity untouched; the noise share must
      rise accordingly if the decomposition is doing what it claims.
 """
@@ -55,9 +62,33 @@ def _subsample(cohorts: list[Cohort], n_max: int, seed: int) -> list[Cohort]:
     return out
 
 
+def _core_features(cohorts: list[Cohort]) -> list[Cohort]:
+    """Restrict every cohort to the genera observed (non-zero) in all of them.
+
+    Removes structural zeros, at the cost of discarding genuinely cohort-specific taxa.
+    Used only as a sensitivity arm; the main analysis keeps the union.
+    """
+    keep = None
+    for c in cohorts:
+        seen = set(np.asarray(c.features)[(c.X > 0).any(axis=0)])
+        keep = seen if keep is None else (keep & seen)
+    feats = [f for f in cohorts[0].features if f in keep]
+    if len(feats) < 10:
+        return []
+    idx = np.array([cohorts[0].features.index(f) for f in feats])
+    return [Cohort(name=c.name, task=c.task, X=c.X[:, idx], y=c.y, features=feats,
+                   sample_ids=c.sample_ids, depth=c.depth, meta=c.meta)
+            for c in cohorts]
+
+
 def _one(task: str, model: str, seed: int, transform: str, min_prev: float,
-         nested: bool, subsample: int | None, cfg: Config):
+         nested: bool, subsample: int | None, cfg: Config,
+         feature_space: str = "union"):
     cohorts = load_task_cohorts(task)
+    if feature_space == "core":
+        cohorts = _core_features(cohorts)
+        if not cohorts:
+            return []
     if subsample:
         cohorts = _subsample(cohorts, subsample, seed)
     if len(cohorts) < 3:
@@ -95,7 +126,7 @@ def _one(task: str, model: str, seed: int, transform: str, min_prev: float,
             rows.append({"task": task, "model": model, "seed": seed, "transform": transform,
                          "min_prevalence": min_prev, "nested": int(nested),
                          "subsample": subsample or 0, "variance_estimator": var_name,
-                         "scale": "auroc", **d})
+                         "feature_space": feature_space, "scale": "auroc", **d})
         # variance-stabilised logit scale
         th_l = logit(theta[ok])
         s2_l = np.array([delong_variance_logit(a, v) for a, v in zip(theta[ok], s2[ok])])
@@ -104,7 +135,7 @@ def _one(task: str, model: str, seed: int, transform: str, min_prev: float,
             rows.append({"task": task, "model": model, "seed": seed, "transform": transform,
                          "min_prevalence": min_prev, "nested": int(nested),
                          "subsample": subsample or 0, "variance_estimator": var_name,
-                         "scale": "logit", **d})
+                         "feature_space": feature_space, "scale": "logit", **d})
         except ValueError:
             pass
     return rows
@@ -119,22 +150,39 @@ def run(cfg: Config) -> dict:
     for task in cfg.tasks:
         for model in models:
             for tr in transforms:
-                jobs.append((task, model, cfg.seeds[0], tr, cfg.min_prevalence, False, None))
-    # 5: nested selection on/off, one task
+                jobs.append((task, model, cfg.seeds[0], tr, cfg.min_prevalence, False,
+                             None, "union"))
+    # 5: nested hyperparameter selection on/off.
+    # Run on EVERY task and both probe models, not just one task: E3 evaluates coverage
+    # with selection switched off while E1 reports tuned models, so the claim that this
+    # asymmetry does not drive the coverage conclusions is load-bearing and needs more
+    # than a single probe to support it.
     probe = cfg.tasks[0]
-    for nested in (True, False):
-        jobs.append((probe, "logreg_l2", cfg.seeds[0], cfg.transform,
-                     cfg.min_prevalence, nested, None))
+    for task in cfg.tasks:
+        for model in models:
+            for nested in (True, False):
+                jobs.append((task, model, cfg.seeds[0], cfg.transform,
+                             cfg.min_prevalence, nested, None, "union"))
     # 6: feature filtering threshold
     for mp in ([0.0, 0.05, 0.20] if cfg.mode == "full" else [0.05]):
-        jobs.append((probe, "logreg_l2", cfg.seeds[0], cfg.transform, mp, False, None))
-    # 7: cohort subsampling raises noise, not heterogeneity
+        jobs.append((probe, "logreg_l2", cfg.seeds[0], cfg.transform, mp, False,
+                     None, "union"))
+    # 7: feature space - union (default) vs the core set observed in every cohort.
+    # Run on every task and both models, because this arm answers whether the measured
+    # heterogeneity is an artefact of harmonisation, which bears on the whole paper.
+    for task in cfg.tasks:
+        for model in models:
+            for fs in ("union", "core"):
+                jobs.append((task, model, cfg.seeds[0], cfg.transform,
+                             cfg.min_prevalence, False, None, fs))
+    # 8: cohort subsampling raises noise, not heterogeneity
     for task in cfg.tasks:
         jobs.append((task, "logreg_l2", cfg.seeds[0], cfg.transform,
-                     cfg.min_prevalence, False, 50))
+                     cfg.min_prevalence, False, 50, "union"))
 
     LOG.info("E7: %d configurations", len(jobs))
-    out = Parallel(n_jobs=cfg.n_jobs, verbose=5)(delayed(_one)(*j, cfg) for j in jobs)
+    out = Parallel(n_jobs=cfg.n_jobs, verbose=5)(
+        delayed(_one)(*j[:-1], cfg, j[-1]) for j in jobs)
     df = pd.DataFrame([r for rows in out for r in rows])
     p = save_table(df, "e7_robustness")
     LOG.info("E7 wrote %s (%d rows)", p, len(df))

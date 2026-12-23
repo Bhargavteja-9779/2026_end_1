@@ -15,7 +15,7 @@ from scipy import stats
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from src.training.runner import (Config, RESULTS, PROCESSED, get_logger, save_table,
+from src.training.runner import (Config, results_dir, PROCESSED, get_logger, save_table,
                                  ensure_dirs, load_task_cohorts)
 
 LOG = get_logger("e9_error_analysis")
@@ -44,7 +44,7 @@ def _cohort_features(task: str) -> pd.DataFrame:
 
 def run(cfg: Config) -> dict:
     ensure_dirs()
-    cov = pd.read_csv(f"{RESULTS}/e3_coverage_real.csv")
+    cov = pd.read_csv(f"{results_dir()}/e3_coverage_real.csv")
     feats = pd.concat([_cohort_features(t) for t in cov["task"].unique()], ignore_index=True)
     merged = cov.merge(feats, on=["task", "future_cohort"], how="left")
 

@@ -5,3 +5,6 @@ __pycache__/
 *.pyc
 .pytest_cache/
 Target_Journal_Submission/code/logs/
+Target_Journal_Submission/results_quick/
+Target_Journal_Submission/figures_quick/
+Target_Journal_Submission/tables_quick/

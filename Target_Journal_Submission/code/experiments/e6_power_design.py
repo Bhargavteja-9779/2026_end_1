@@ -35,7 +35,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from src.statistics.comparison import build_paired_data, compare_all, benjamini_hochberg
 from src.statistics.decomposition import fit_random_effects
 from src.statistics.power import simulate_power, cohorts_required, minimum_detectable_effect
-from src.training.runner import Config, RESULTS, get_logger, save_table, ensure_dirs
+from src.training.runner import Config, results_dir, get_logger, save_table, ensure_dirs
 
 LOG = get_logger("e6_power_design")
 
@@ -47,7 +47,7 @@ def _observed_effects(cfg: Config) -> pd.DataFrame:
         for seed in cfg.seeds:
             preds = {}
             for m in cfg.models:
-                f = f"{RESULTS}/predictions/{task}__{m}__seed{seed}.json"
+                f = f"{results_dir()}/predictions/{task}__{m}__seed{seed}.json"
                 if os.path.exists(f):
                     preds[m] = json.load(open(f))
             for a, b in itertools.combinations(sorted(preds), 2):

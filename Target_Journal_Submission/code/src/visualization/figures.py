@@ -21,7 +21,7 @@ import numpy as np
 import pandas as pd
 from matplotlib.patches import FancyArrowPatch, Rectangle
 
-from ..training.runner import RESULTS, FIGURES, get_logger, ensure_dirs
+from ..training.runner import results_dir, figures_dir, get_logger, ensure_dirs
 
 LOG = get_logger("figures")
 
@@ -67,7 +67,7 @@ def _save(fig, name: str) -> list[str]:
     ensure_dirs()
     out = []
     for ext in ("pdf", "png"):
-        p = os.path.join(FIGURES, f"{name}.{ext}")
+        p = os.path.join(figures_dir(), f"{name}.{ext}")
         fig.savefig(p, bbox_inches="tight")
         out.append(p)
     plt.close(fig)
@@ -91,7 +91,7 @@ def _log_k_axis(ax, values) -> None:
 
 
 def _read(name: str) -> pd.DataFrame | None:
-    p = os.path.join(RESULTS, f"{name}.csv")
+    p = os.path.join(results_dir(), f"{name}.csv")
     if not os.path.exists(p):
         LOG.warning("missing result file %s - figure skipped", p)
         return None
@@ -144,7 +144,7 @@ def fig_design() -> list[str]:
 # F2 - benchmark overview
 # --------------------------------------------------------------------------- #
 def fig_cohorts() -> list[str]:
-    p = os.path.join(RESULTS, "cohort_summary.csv")
+    p = os.path.join(results_dir(), "cohort_summary.csv")
     if not os.path.exists(p):
         LOG.warning("cohort_summary.csv missing"); return []
     df = pd.read_csv(p)
@@ -324,15 +324,16 @@ def fig_coverage_real() -> list[str]:
     if cov is None:
         return []
     cov = cov[cov.model != "prevalence"]
-    g = (cov.groupby("procedure")
-            .agg(cov=("covered", "mean"), n=("covered", "size"),
-                 width=("width", "mean")).reset_index())
-    z = 1.959963985
-    n, c = g["n"].to_numpy(float), g["cov"].to_numpy(float)
-    den = 1 + z ** 2 / n
-    cen = (c + z ** 2 / (2 * n)) / den
-    half = z * np.sqrt(c * (1 - c) / n + z ** 2 / (4 * n ** 2)) / den
-    g["lo"], g["hi"] = np.clip(cen - half, 0, 1), np.clip(cen + half, 0, 1)
+    # Intervals come from the cluster bootstrap over held-out cohorts computed in E3,
+    # not from a Wilson interval over all evaluations: each cohort is evaluated once
+    # per (model family, seed), so those evaluations are not independent trials.
+    summ = _read("e3_coverage_summary")
+    if summ is None:
+        LOG.warning("e3_coverage_summary missing - coverage figure skipped")
+        return []
+    g = summ.rename(columns={"coverage": "cov", "cluster_lo": "lo",
+                             "cluster_hi": "hi", "mean_width": "width"})
+    n_cohorts = int(g["n_cohorts"].iloc[0])
     order = ["naive_ci", "bootstrap_pi", "re_pi", "re_pi_hksj", "naive_pi", "ncpi"]
     g = g.set_index("procedure").reindex([o for o in order if o in set(g["procedure"])]).reset_index()
 
@@ -350,7 +351,8 @@ def fig_coverage_real() -> list[str]:
     axes[0].text(0.95, len(g) - 0.3, " nominal 95%", fontsize=7, color=MUTED)
     axes[0].set_yticks(y)
     axes[0].set_yticklabels([PROCEDURE_LABELS.get(p, p) for p in g["procedure"]])
-    axes[0].set_xlim(0, 1.12); axes[0].set_xlabel("empirical coverage (Wilson 95% CI)")
+    axes[0].set_xlim(0, 1.12)
+    axes[0].set_xlabel(f"empirical coverage\n(95% cluster bootstrap over {n_cohorts} held-out cohorts)")
     axes[0].grid(axis="y", visible=False)
     axes[0].set_title("Coverage of the realised next-cohort AUROC", loc="left")
 
