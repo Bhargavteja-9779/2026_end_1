@@ -5,7 +5,12 @@
   "first_author": "Bates",
   "year": 2024,
   "journal": "Journal of the American Statistical Association",
-  "doi": "10.1080/01621459.2023.2197686"
+  "doi": "10.1080/01621459.2023.2197686",
+  "authors": [
+   "Bates S",
+   "Hastie T",
+   "Tibshirani R"
+  ]
  },
  {
   "key": "delong1988",
@@ -14,7 +19,12 @@
   "year": 1988,
   "journal": "Biometrics",
   "volume": "44",
-  "doi": "10.2307/2531595"
+  "doi": "10.2307/2531595",
+  "authors": [
+   "DeLong ER",
+   "DeLong DM",
+   "Clarke-Pearson DL"
+  ]
  },
  {
   "key": "sun2014fastdelong",
@@ -23,7 +33,11 @@
   "year": 2014,
   "journal": "IEEE Signal Processing Letters",
   "volume": "21",
-  "doi": "10.1109/LSP.2014.2337313"
+  "doi": "10.1109/LSP.2014.2337313",
+  "authors": [
+   "Sun X",
+   "Xu W"
+  ]
  },
  {
   "key": "dersimonian1986",
@@ -32,7 +46,11 @@
   "year": 1986,
   "journal": "Controlled Clinical Trials",
   "volume": "7",
-  "doi": "10.1016/0197-2456(86)90046-2"
+  "doi": "10.1016/0197-2456(86)90046-2",
+  "authors": [
+   "DerSimonian R",
+   "Laird N"
+  ]
  },
  {
   "key": "hartung2001",
@@ -41,7 +59,11 @@
   "year": 2001,
   "journal": "Statistics in Medicine",
   "volume": "20",
-  "doi": "10.1002/sim.1009"
+  "doi": "10.1002/sim.1009",
+  "authors": [
+   "Hartung J",
+   "Knapp G"
+  ]
  },
  {
   "key": "sidik2002",
@@ -50,7 +72,11 @@
   "year": 2002,
   "journal": "Statistics in Medicine",
   "volume": "21",
-  "doi": "10.1002/sim.1262"
+  "doi": "10.1002/sim.1262",
+  "authors": [
+   "Sidik K",
+   "Jonkman JN"
+  ]
  },
  {
   "key": "higgins2002quantifying",
@@ -59,7 +85,11 @@
   "year": 2002,
   "journal": "Statistics in Medicine",
   "volume": "21",
-  "doi": "10.1002/sim.1186"
+  "doi": "10.1002/sim.1186",
+  "authors": [
+   "Higgins JPT",
+   "Thompson SG"
+  ]
  },
  {
   "key": "higgins2009reevaluation",
@@ -68,7 +98,12 @@
   "year": 2009,
   "journal": "Journal of the Royal Statistical Society Series A",
   "volume": "172",
-  "doi": "10.1111/j.1467-985X.2008.00552.x"
+  "doi": "10.1111/j.1467-985X.2008.00552.x",
+  "authors": [
+   "Higgins JPT",
+   "Thompson SG",
+   "Spiegelhalter DJ"
+  ]
  },
  {
   "key": "duvallet2017",
@@ -77,7 +112,14 @@
   "year": 2017,
   "journal": "Nature Communications",
   "volume": "8",
-  "doi": "10.1038/s41467-017-01973-8"
+  "doi": "10.1038/s41467-017-01973-8",
+  "authors": [
+   "Duvallet C",
+   "Gibbons SM",
+   "Gurry T",
+   "Irizarry RA",
+   "Alm EJ"
+  ]
  },
  {
   "key": "wirbel2019",
@@ -86,7 +128,44 @@
   "year": 2019,
   "journal": "Nature Medicine",
   "volume": "25",
-  "doi": "10.1038/s41591-019-0406-6"
+  "doi": "10.1038/s41591-019-0406-6",
+  "authors": [
+   "Wirbel J",
+   "Pyl PT",
+   "Kartal E",
+   "Zych K",
+   "Kashani A",
+   "Milanese A",
+   "Fleck JS",
+   "Voigt AY",
+   "Palleja A",
+   "Ponnudurai R",
+   "Sunagawa S",
+   "Coelho LP",
+   "Schrotz-King P",
+   "Vogtmann E",
+   "Habermann N",
+   "Nim\u00e9us E",
+   "Thomas AM",
+   "Manghi P",
+   "Gandini S",
+   "Serrano D",
+   "Mizutani S",
+   "Shiroma H",
+   "Shiba S",
+   "Shibata T",
+   "Yachida S",
+   "Yamada T",
+   "Waldron L",
+   "Naccarati A",
+   "Segata N",
+   "Sinha R",
+   "Ulrich CM",
+   "Brenner H",
+   "Arumugam M",
+   "Bork P",
+   "Zeller G"
+  ]
  },
  {
   "key": "thomas2019",
@@ -95,7 +174,48 @@
   "year": 2019,
   "journal": "Nature Medicine",
   "volume": "25",
-  "doi": "10.1038/s41591-019-0405-7"
+  "doi": "10.1038/s41591-019-0405-7",
+  "authors": [
+   "Thomas AM",
+   "Manghi P",
+   "Asnicar F",
+   "Pasolli E",
+   "Armanini F",
+   "Zolfo M",
+   "Beghini F",
+   "Manara S",
+   "Karcher N",
+   "Pozzi C",
+   "Gandini S",
+   "Serrano D",
+   "Tarallo S",
+   "Francavilla A",
+   "Gallo G",
+   "Trompetto M",
+   "Ferrero G",
+   "Mizutani S",
+   "Shiroma H",
+   "Shiba S",
+   "Shibata T",
+   "Yachida S",
+   "Yamada T",
+   "Wirbel J",
+   "Schrotz-King P",
+   "Ulrich CM",
+   "Brenner H",
+   "Arumugam M",
+   "Bork P",
+   "Zeller G",
+   "Cordero F",
+   "Dias-Neto E",
+   "Setubal JC",
+   "Tett A",
+   "Pardini B",
+   "Rescigno M",
+   "Waldron L",
+   "Naccarati A",
+   "Segata N"
+  ]
  },
  {
   "key": "pasolli2016",
@@ -104,7 +224,14 @@
   "year": 2016,
   "journal": "PLoS Computational Biology",
   "volume": "12",
-  "doi": "10.1371/journal.pcbi.1004977"
+  "doi": "10.1371/journal.pcbi.1004977",
+  "authors": [
+   "Pasolli E",
+   "Truong DT",
+   "Malik F",
+   "Waldron L",
+   "Segata N"
+  ]
  },
  {
   "key": "bernau2014crossstudy",
@@ -113,7 +240,16 @@
   "year": 2014,
   "journal": "Bioinformatics",
   "volume": "30",
-  "doi": "10.1093/bioinformatics/btu279"
+  "doi": "10.1093/bioinformatics/btu279",
+  "authors": [
+   "Bernau C",
+   "Riester M",
+   "Boulesteix AL",
+   "Parmigiani G",
+   "Huttenhower C",
+   "Waldron L",
+   "Trippa L"
+  ]
  },
  {
   "key": "nogueraJulian2016",
@@ -122,7 +258,40 @@
   "year": 2016,
   "journal": "EBioMedicine",
   "volume": "5",
-  "doi": "10.1016/j.ebiom.2016.01.032"
+  "doi": "10.1016/j.ebiom.2016.01.032",
+  "authors": [
+   "Noguera-Julian M",
+   "Rocafort M",
+   "Guill\u00e9n Y",
+   "Rivera J",
+   "Casadell\u00e0 M",
+   "Nowak P",
+   "Hildebrand F",
+   "Zeller G",
+   "Parera M",
+   "Bellido R",
+   "Rodr\u00edguez C",
+   "Carrillo J",
+   "Mothe B",
+   "Coll J",
+   "Bravo I",
+   "Estany C",
+   "Herrero C",
+   "Saz J",
+   "Sirera G",
+   "Torrela A",
+   "Navarro J",
+   "Crespo M",
+   "Brander C",
+   "Negredo E",
+   "Blanco J",
+   "Guarner F",
+   "Calle ML",
+   "Bork P",
+   "S\u00f6nnerborg A",
+   "Clotet B",
+   "Paredes R"
+  ]
  },
  {
   "key": "benjamini1995",
@@ -131,7 +300,11 @@
   "year": 1995,
   "journal": "Journal of the Royal Statistical Society Series B",
   "volume": "57",
-  "doi": "10.1111/j.2517-6161.1995.tb02031.x"
+  "doi": "10.1111/j.2517-6161.1995.tb02031.x",
+  "authors": [
+   "Benjamini Y",
+   "Hochberg Y"
+  ]
  },
  {
   "key": "hanley1982",
@@ -140,7 +313,11 @@
   "year": 1982,
   "journal": "Radiology",
   "volume": "143",
-  "doi": "10.1148/radiology.143.1.7063747"
+  "doi": "10.1148/radiology.143.1.7063747",
+  "authors": [
+   "Hanley JA",
+   "McNeil BJ"
+  ]
  },
  {
   "key": "aitchison1982",
@@ -149,7 +326,10 @@
   "year": 1982,
   "journal": "Journal of the Royal Statistical Society Series B",
   "volume": "44",
-  "doi": "10.1111/j.2517-6161.1982.tb01195.x"
+  "doi": "10.1111/j.2517-6161.1982.tb01195.x",
+  "authors": [
+   "Aitchison J"
+  ]
  },
  {
   "key": "wang2007rdp",
@@ -158,7 +338,13 @@
   "year": 2007,
   "journal": "Applied and Environmental Microbiology",
   "volume": "73",
-  "doi": "10.1128/AEM.00062-07"
+  "doi": "10.1128/AEM.00062-07",
+  "authors": [
+   "Wang Q",
+   "Garrity GM",
+   "Tiedje JM",
+   "Cole JR"
+  ]
  },
  {
   "key": "milanese2019motus2",
@@ -167,7 +353,27 @@
   "year": 2019,
   "journal": "Nature Communications",
   "volume": "10",
-  "doi": "10.1038/s41467-019-08844-4"
+  "doi": "10.1038/s41467-019-08844-4",
+  "authors": [
+   "Milanese A",
+   "Mende DR",
+   "Paoli L",
+   "Salazar G",
+   "Ruscheweyh HJ",
+   "Cuenca M",
+   "Hingamp P",
+   "Alves R",
+   "Costea PI",
+   "Coelho LP",
+   "Schmidt TSB",
+   "Almeida A",
+   "Mitchell AL",
+   "Finn RD",
+   "Huerta-Cepas J",
+   "Bork P",
+   "Zeller G",
+   "Sunagawa S"
+  ]
  },
  {
   "key": "varoquaux2018",
@@ -176,7 +382,10 @@
   "year": 2018,
   "journal": "NeuroImage",
   "volume": "180",
-  "doi": "10.1016/j.neuroimage.2017.06.061"
+  "doi": "10.1016/j.neuroimage.2017.06.061",
+  "authors": [
+   "Varoquaux G"
+  ]
  },
  {
   "key": "cawley2010overfitting",
@@ -194,7 +403,10 @@
   "year": 1998,
   "journal": "Neural Computation",
   "volume": "10",
-  "doi": "10.1162/089976698300017197"
+  "doi": "10.1162/089976698300017197",
+  "authors": [
+   "Dietterich TG"
+  ]
  },
  {
   "key": "nadeau2003",
@@ -203,7 +415,11 @@
   "year": 2003,
   "journal": "Machine Learning",
   "volume": "52",
-  "doi": "10.1023/A:1024068626366"
+  "doi": "10.1023/A:1024068626366",
+  "authors": [
+   "Nadeau C",
+   "Bengio Y"
+  ]
  },
  {
   "key": "gibbons2018batch",
@@ -212,7 +428,12 @@
   "year": 2018,
   "journal": "PLoS Computational Biology",
   "volume": "14",
-  "doi": "10.1371/journal.pcbi.1006102"
+  "doi": "10.1371/journal.pcbi.1006102",
+  "authors": [
+   "Gibbons SM",
+   "Duvallet C",
+   "Alm EJ"
+  ]
  },
  {
   "key": "pedregosa2011sklearn",
@@ -230,7 +451,10 @@
   "year": 1954,
   "journal": "Biometrics",
   "volume": "10",
-  "doi": "10.2307/3001666"
+  "doi": "10.2307/3001666",
+  "authors": [
+   "Cochran WG"
+  ]
  },
  {
   "key": "wilson1927",
@@ -239,7 +463,10 @@
   "year": 1927,
   "journal": "Journal of the American Statistical Association",
   "volume": "22",
-  "doi": "10.1080/01621459.1927.10502953"
+  "doi": "10.1080/01621459.1927.10502953",
+  "authors": [
+   "Wilson EB"
+  ]
  },
  {
   "key": "paule1982",
@@ -248,7 +475,11 @@
   "year": 1982,
   "journal": "Journal of Research of the National Bureau of Standards",
   "volume": "87",
-  "doi": "10.6028/jres.087.022"
+  "doi": "10.6028/jres.087.022",
+  "authors": [
+   "Paule R",
+   "Mandel J"
+  ]
  },
  {
   "key": "schubert2014cdi",
@@ -257,7 +488,17 @@
   "year": 2014,
   "journal": "mBio",
   "volume": "5",
-  "doi": "10.1128/mBio.01021-14"
+  "doi": "10.1128/mBio.01021-14",
+  "authors": [
+   "Schubert AM",
+   "Rogers MAM",
+   "Ring C",
+   "Mogle J",
+   "Petrosino JP",
+   "Young VB",
+   "Aronoff DM",
+   "Schloss PD"
+  ]
  },
  {
   "key": "baxter2016crc",
@@ -266,7 +507,13 @@
   "year": 2016,
   "journal": "Genome Medicine",
   "volume": "8",
-  "doi": "10.1186/s13073-016-0290-3"
+  "doi": "10.1186/s13073-016-0290-3",
+  "authors": [
+   "Baxter NT",
+   "Ruffin MT",
+   "Rogers MAM",
+   "Schloss PD"
+  ]
  },
  {
   "key": "zeller2014crc",
@@ -275,7 +522,35 @@
   "year": 2014,
   "journal": "Molecular Systems Biology",
   "volume": "10",
-  "doi": "10.15252/msb.20145645"
+  "doi": "10.15252/msb.20145645",
+  "authors": [
+   "Zeller G",
+   "Tap J",
+   "Voigt AY",
+   "Sunagawa S",
+   "Kultima JR",
+   "Costea PI",
+   "Amiot A",
+   "B\u00f6hm J",
+   "Brunetti F",
+   "Habermann N",
+   "Hercog R",
+   "Koch M",
+   "Luciani A",
+   "Mende DR",
+   "Schneider MA",
+   "Schrotz\u2010King P",
+   "Tournigand C",
+   "Tran Van Nhieu J",
+   "Yamada T",
+   "Zimmermann J",
+   "Benes V",
+   "Kloor M",
+   "Ulrich CM",
+   "von Knebel Doeberitz M",
+   "Sobhani I",
+   "Bork P"
+  ]
  },
  {
   "key": "gevers2014crohn",
@@ -284,7 +559,41 @@
   "year": 2014,
   "journal": "Cell Host & Microbe",
   "volume": "15",
-  "doi": "10.1016/j.chom.2014.02.005"
+  "doi": "10.1016/j.chom.2014.02.005",
+  "authors": [
+   "Gevers D",
+   "Kugathasan S",
+   "Denson LA",
+   "V\u00e1zquez-Baeza Y",
+   "Van\u00a0Treuren W",
+   "Ren B",
+   "Schwager E",
+   "Knights D",
+   "Song SJ",
+   "Yassour M",
+   "Morgan XC",
+   "Kostic AD",
+   "Luo C",
+   "Gonz\u00e1lez A",
+   "McDonald D",
+   "Haberman Y",
+   "Walters T",
+   "Baker S",
+   "Rosh J",
+   "Stephens M",
+   "Heyman M",
+   "Markowitz J",
+   "Baldassano R",
+   "Griffiths A",
+   "Sylvester F",
+   "Mack D",
+   "Kim S",
+   "Crandall W",
+   "Hyams J",
+   "Huttenhower C",
+   "Knight R",
+   "Xavier RJ"
+  ]
  },
  {
   "key": "goodrich2014",
@@ -293,7 +602,22 @@
   "year": 2014,
   "journal": "Cell",
   "volume": "159",
-  "doi": "10.1016/j.cell.2014.09.053"
+  "doi": "10.1016/j.cell.2014.09.053",
+  "authors": [
+   "Goodrich JK",
+   "Waters JL",
+   "Poole AC",
+   "Sutter JL",
+   "Koren O",
+   "Blekhman R",
+   "Beaumont M",
+   "Van\u00a0Treuren W",
+   "Knight R",
+   "Bell JT",
+   "Spector TD",
+   "Clark AG",
+   "Ley RE"
+  ]
  },
  {
   "key": "snell2016multivariate",
@@ -301,7 +625,16 @@
   "first_author": "Snell",
   "year": 2016,
   "journal": "Journal of Clinical Epidemiology",
-  "doi": "10.1016/j.jclinepi.2015.05.009"
+  "doi": "10.1016/j.jclinepi.2015.05.009",
+  "authors": [
+   "Snell KI",
+   "Hua H",
+   "Debray TP",
+   "Ensor J",
+   "Look MP",
+   "Moons KG",
+   "Riley RD"
+  ]
  },
  {
   "key": "snell2018scale",
@@ -309,7 +642,14 @@
   "first_author": "Snell",
   "year": 2017,
   "journal": "Statistical Methods in Medical Research",
-  "doi": "10.1177/0962280217705678"
+  "doi": "10.1177/0962280217705678",
+  "authors": [
+   "Snell KI",
+   "Ensor J",
+   "Debray TP",
+   "Moons KG",
+   "Riley RD"
+  ]
  },
  {
   "key": "riley2016external",
@@ -317,7 +657,16 @@
   "first_author": "Riley",
   "year": 2016,
   "journal": "BMJ",
-  "doi": "10.1136/bmj.i3140"
+  "doi": "10.1136/bmj.i3140",
+  "authors": [
+   "Riley RD",
+   "Ensor J",
+   "Snell KIE",
+   "Debray TPA",
+   "Altman DG",
+   "Moons KGM",
+   "Collins GS"
+  ]
  },
  {
   "key": "steyerberg2019heterogeneity",
@@ -325,6 +674,12 @@
   "first_author": "Steyerberg",
   "year": 2019,
   "journal": "Statistics in Medicine",
-  "doi": "10.1002/sim.8296"
+  "doi": "10.1002/sim.8296",
+  "authors": [
+   "Steyerberg EW",
+   "Nieboer D",
+   "Debray TP",
+   "van Houwelingen HC"
+  ]
  }
 ]

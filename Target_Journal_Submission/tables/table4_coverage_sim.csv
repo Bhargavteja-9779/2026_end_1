@@ -20,13 +20,13 @@ Naive t prediction interval,moderate+prevalence,0.9218,0.932,0.93,0.936
 Naive t prediction interval,"moderate, heavy-tailed effects",0.926,0.928,0.924,0.95
 Naive t prediction interval,"moderate, two-subpopulation effects",0.898,0.928,0.936,0.968
 Naive t prediction interval,strong,0.892,0.932,0.932,0.936
-Next-cohort PI (proposed),homogeneous,1.0,0.986,0.966,0.934
-Next-cohort PI (proposed),mild,1.0,0.99,0.96,0.946
-Next-cohort PI (proposed),moderate,1.0,0.99,0.948,0.952
-Next-cohort PI (proposed),moderate+prevalence,1.0,0.98,0.958,0.944
-Next-cohort PI (proposed),"moderate, heavy-tailed effects",1.0,0.976,0.942,0.952
-Next-cohort PI (proposed),"moderate, two-subpopulation effects",1.0,0.992,0.962,0.958
-Next-cohort PI (proposed),strong,1.0,0.988,0.956,0.938
+Next-cohort PI (assembled; not recommended),homogeneous,1.0,0.986,0.966,0.934
+Next-cohort PI (assembled; not recommended),mild,1.0,0.99,0.96,0.946
+Next-cohort PI (assembled; not recommended),moderate,1.0,0.99,0.948,0.952
+Next-cohort PI (assembled; not recommended),moderate+prevalence,1.0,0.98,0.958,0.944
+Next-cohort PI (assembled; not recommended),"moderate, heavy-tailed effects",1.0,0.976,0.942,0.952
+Next-cohort PI (assembled; not recommended),"moderate, two-subpopulation effects",1.0,0.992,0.962,0.958
+Next-cohort PI (assembled; not recommended),strong,1.0,0.988,0.956,0.938
 Random-effects PI,homogeneous,1.0,0.814,0.684,0.602
 Random-effects PI,mild,1.0,0.816,0.636,0.596
 Random-effects PI,moderate,1.0,0.832,0.704,0.682
