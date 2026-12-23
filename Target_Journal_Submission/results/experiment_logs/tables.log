@@ -78,3 +78,13 @@ KeyError: "Label(s) ['unweighted_mean'] do not exist"
 2026-12-23 05:26:37,226 tables INFO wrote /home/user/2026_end_1/Target_Journal_Submission/tables/table7_required_cohorts.md
 2026-12-23 05:26:37,235 tables INFO wrote /home/user/2026_end_1/Target_Journal_Submission/tables/table8_efficiency.md
 2026-12-23 05:26:37,239 tables INFO wrote /home/user/2026_end_1/Target_Journal_Submission/tables/table9_deployment_delta.md
+2026-12-23 07:41:09,340 tables INFO wrote /home/user/2026_end_1/Target_Journal_Submission/tables/table1_cohorts.md
+2026-12-23 07:41:09,349 tables INFO wrote /home/user/2026_end_1/Target_Journal_Submission/tables/table2_decomposition.md
+2026-12-23 07:41:09,360 tables INFO wrote /home/user/2026_end_1/Target_Journal_Submission/tables/table3_coverage_real.md
+2026-12-23 07:41:09,368 tables INFO wrote /home/user/2026_end_1/Target_Journal_Submission/tables/table4_coverage_sim.md
+2026-12-23 07:41:09,378 tables INFO wrote /home/user/2026_end_1/Target_Journal_Submission/tables/table5_ablation.md
+2026-12-23 07:41:09,381 tables INFO wrote /home/user/2026_end_1/Target_Journal_Submission/tables/table6_mde.md
+2026-12-23 07:41:09,383 tables INFO wrote /home/user/2026_end_1/Target_Journal_Submission/tables/table7_required_cohorts.md
+2026-12-23 07:41:09,392 tables INFO wrote /home/user/2026_end_1/Target_Journal_Submission/tables/table8_efficiency.md
+2026-12-23 07:41:09,395 tables INFO wrote /home/user/2026_end_1/Target_Journal_Submission/tables/table9_deployment_delta.md
+2026-12-23 07:43:25,796 tables INFO wrote /home/user/2026_end_1/Target_Journal_Submission/tables/table3_coverage_real.md

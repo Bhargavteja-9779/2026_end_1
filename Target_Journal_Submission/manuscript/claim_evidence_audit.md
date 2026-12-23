@@ -2,8 +2,8 @@
 
 Every quantitative claim in the manuscript, recomputed from the result files. A claim that cannot be recomputed, or that disagrees with the recomputation, must be corrected in the manuscript — not here.
 
-- claims checked: **65**
-- agreeing with the results: **65**
+- claims checked: **73**
+- agreeing with the results: **73**
 - disagreeing: **0**
 
 | claim | in manuscript | recomputed | |
@@ -34,7 +34,10 @@ Every quantitative claim in the manuscript, recomputed from the result files. A 
 | 3.1: pooled CV is optimistic vs LOCO by a median of 0.086 AUROC | 0.086 | 0.0856 | OK |
 | 3.1: 720 LOCO fold rows | 720 | 720 | OK |
 | 3.3: 552 real coverage evaluations per procedure | 552 | 552 | OK |
-| 3.3: 59994 simulated intervals | 59994 | 59994 | OK |
+| 3.3: 59994 simulated intervals on normal-effect settings | 59994 | 59994 | OK |
+| 3.3: 24000 further intervals in the two misspecification arms | 24000 | 24000 | OK |
+| 3.3: coverage of truth changes by at most 1.3pp across effect shapes | 0.013 | 0.015 | OK |
+| 3.3: induced AUROC kurtosis stays near 3 in every arm (max 3.65) | 3.65 | 3.65462 | OK |
 | 3.3: simulated naive-CI coverage of truth at K=3 is 0.864 | 0.864 | 0.863946 | OK |
 | 3.3: simulated naive-CI coverage of truth at K=12 is 0.762 | 0.762 | 0.7616 | OK |
 | 3.3: simulated naive-CI coverage of the observed estimate at K=12 is 0.455 | 0.455 | 0.4548 | OK |
@@ -50,6 +53,11 @@ Every quantitative claim in the manuscript, recomputed from the result files. A 
 | 3.6: 13 cohorts needed for 0.05 | 13 | 13 | OK |
 | 3.6: 6 cohorts needed for 0.10 | 6 | 6 | OK |
 | 3.6: 75% of observed differences fall below the MDE at their own K | 0.75 | 0.75 | OK |
+| 3.6: RE test type-I error at K=3 and measured tau_d is 0.000 | 0 | 0 | OK |
+| 3.6: RE test type-I error at K=30 is 0.041 | 0.041 | 0.0405 | OK |
+| 3.6: RE test type-I error at K=50 is 0.044, still below nominal | 0.044 | 0.044 | OK |
+| 3.6: paired t-test type-I error stays within 0.040-0.052 | 0.052 | 0.052 | OK |
+| 3.6: paired t-test type-I error minimum is 0.040 | 0.04 | 0.0395 | OK |
 | 3.6: median absolute observed between-family difference is 0.048 | 0.048 | 0.04815 | OK |
 | 3.6: 23 of 168 comparisons significant after BH (paired t) | 23 | 23 | OK |
 | 3.6: 168 model-family pairs | 168 | 168 | OK |

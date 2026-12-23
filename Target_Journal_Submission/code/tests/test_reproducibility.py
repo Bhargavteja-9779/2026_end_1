@@ -179,3 +179,45 @@ def test_seeds_for_restricts_only_deterministic_models():
 
 if __name__ == "__main__":
     sys.exit(pytest.main([os.path.abspath(__file__), "-q"]))
+
+
+def test_simulator_effect_distributions_are_variance_matched():
+    """All three between-cohort effect shapes must have (approximately) unit variance.
+
+    The misspecification arms in E4 exist to show whether interval coverage depends on the
+    SHAPE of the between-cohort distribution. That comparison is only meaningful if the
+    spread is held fixed, so a drift in variance here would silently turn a shape
+    experiment into a magnitude experiment.
+    """
+    from src.simulation.generator import CohortSimulator, SimConfig
+    for kind, lo, hi in (("normal", 0.97, 1.03), ("t3", 0.85, 1.15), ("mixture", 0.97, 1.03)):
+        sim = CohortSimulator(SimConfig(effect_dist=kind, seed=0))
+        v = sim._draw_effects(np.random.default_rng(1), 200_000)
+        assert lo < float(v.var()) < hi, f"{kind}: variance {v.var():.4f} outside [{lo}, {hi}]"
+        assert abs(float(v.mean())) < 0.02, f"{kind}: mean {v.mean():.4f} not centred"
+
+
+def test_simulator_rejects_unknown_effect_distribution():
+    from src.simulation.generator import CohortSimulator, SimConfig
+    sim = CohortSimulator(SimConfig(effect_dist="not_a_distribution", seed=0))
+    with pytest.raises(ValueError, match="unknown effect_dist"):
+        sim._draw_effects(np.random.default_rng(0), 10)
+
+
+def test_series_identity_is_not_carried_by_colour_alone():
+    """Every categorical slot must have a matching marker and line style.
+
+    Two palette entries (#0072B2 blue and #8C6D1F olive) are only 0.014 apart in relative
+    luminance, so they merge when the article is printed in black and white. That is
+    acceptable only because every multi-series plot also varies marker and line style, so
+    identity never rests on colour alone. Adding a seventh colour without a seventh marker
+    and line style would silently break that, and the figures would stop being
+    greyscale-readable, so the three lists are pinned to the same length here.
+    """
+    from src.visualization.figures import PALETTE, MARKERS, LINESTYLES
+    assert len(PALETTE) == len(MARKERS) == len(LINESTYLES), (
+        f"palette {len(PALETTE)}, markers {len(MARKERS)}, linestyles {len(LINESTYLES)} "
+        f"must match so colour is never the only encoding")
+    assert len(set(PALETTE)) == len(PALETTE), "duplicate colour in the palette"
+    assert len(set(MARKERS)) == len(MARKERS), "duplicate marker"
+    assert len(set(map(str, LINESTYLES))) == len(LINESTYLES), "duplicate line style"

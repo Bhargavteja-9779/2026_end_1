@@ -33,13 +33,19 @@ INK = "#1A1A1A"
 GRID = "#D9D9D9"
 MUTED = "#7A7A7A"
 
+# The accent colour marks what the paper RECOMMENDS. That is the naive t prediction
+# interval, not the assembled procedure: the assembled one is 27% wider for 0.7pp more
+# coverage and is reported as a procedure that failed to improve on the simple one.
+# Accenting "ncpi" would make every coverage figure argue against the paper's conclusion.
+RECOMMENDED_PROCEDURE = "naive_pi"
+
 PROCEDURE_LABELS = {
     "naive_ci": "Naive CI (mean ± t·SD/√k)",
     "naive_pi": "Naive t prediction interval",
     "re_pi": "Random-effects PI",
     "re_pi_hksj": "Random-effects PI (HKSJ)",
     "bootstrap_pi": "Cohort percentile bootstrap",
-    "ncpi": "Next-cohort PI (proposed)",
+    "ncpi": "Next-cohort PI (assembled; not recommended)",
 }
 TASK_LABELS = {
     "crc_16s": "CRC (16S)", "ob_16s": "Obesity (16S)", "ibd_16s": "Crohn's (16S)",
@@ -341,23 +347,24 @@ def fig_coverage_real() -> list[str]:
     fig, axes = plt.subplots(1, 2, figsize=(7.2, 3.1), gridspec_kw={"width_ratios": [1.25, 1]})
     y = np.arange(len(g))
     for i, row in g.iterrows():
-        col = PALETTE[2] if row["procedure"] == "ncpi" else PALETTE[0]
+        col = PALETTE[2] if row["procedure"] == RECOMMENDED_PROCEDURE else PALETTE[0]
         axes[0].plot([row["lo"], row["hi"]], [i, i], color=col, lw=2.4,
                      solid_capstyle="butt", zorder=3)
         axes[0].plot([row["cov"]], [i], marker=MARKERS[0], color=col, markersize=5,
                      markeredgecolor="white", markeredgewidth=0.7, zorder=4)
         axes[0].text(row["hi"] + 0.02, i, f"{row['cov']*100:.0f}%", va="center", fontsize=7)
     axes[0].axvline(0.95, color=MUTED, lw=1.0, ls="--")
-    axes[0].text(0.95, len(g) - 0.3, " nominal 95%", fontsize=7, color=MUTED)
+    axes[0].text(0.95, -0.85, " nominal 95%", fontsize=7, color=MUTED, va="top")
     axes[0].set_yticks(y)
     axes[0].set_yticklabels([PROCEDURE_LABELS.get(p, p) for p in g["procedure"]])
     axes[0].set_xlim(0, 1.12)
     axes[0].set_xlabel(f"empirical coverage\n(95% cluster bootstrap over {n_cohorts} held-out cohorts)")
     axes[0].grid(axis="y", visible=False)
-    axes[0].set_title("Coverage of the realised next-cohort AUROC", loc="left")
+    axes[0].set_title("Coverage of the realised next-cohort AUROC\n"
+                      "(orange = recommended)", loc="left", fontsize=9)
 
-    axes[1].barh(y, g["width"], color=[PALETTE[2] if p == "ncpi" else PALETTE[0]
-                                       for p in g["procedure"]],
+    axes[1].barh(y, g["width"], color=[PALETTE[2] if p == RECOMMENDED_PROCEDURE
+                                       else PALETTE[0] for p in g["procedure"]],
                  height=0.6, edgecolor="white", linewidth=1.2, zorder=3)
     for i, v in enumerate(g["width"]):
         axes[1].text(v + 0.01, i, f"{v:.2f}", va="center", fontsize=7)
@@ -469,8 +476,13 @@ def fig_power() -> list[str]:
     grid = _read("e6_power_grid")
     if grid is None:
         return []
+    # Use the tau_d MEASURED in this corpus, not an arbitrary grid point. Picking the
+    # median of the grid gave tau_d = 0.050, so the figure illustrated a heterogeneity
+    # level the text never uses, and every number in it disagreed with section 3.6, which
+    # is calibrated throughout to the measured value.
     taus = sorted(grid["tau_d"].unique())
-    tau0 = taus[len(taus) // 2] if len(taus) > 1 else taus[0]
+    measured = 0.0219
+    tau0 = min(taus, key=lambda t: abs(t - measured))
     sub = grid[grid.tau_d == tau0]
     mus = sorted(m for m in sub["mu_d"].unique() if m > 0)
     _style()
@@ -487,7 +499,8 @@ def fig_power() -> list[str]:
     _log_k_axis(axes[0], sub["k"])
     axes[0].set_xlabel("number of cohorts $K$"); axes[0].set_ylabel("power")
     axes[0].set_ylim(0, 1.03)
-    axes[0].set_title(rf"Random-effects test, $\tau_d$ = {tau0:.3f}", loc="left")
+    axes[0].set_title(rf"Power at the measured $\tau_d$ = {tau0:.4f}", loc="left",
+                      fontsize=9)
     axes[0].legend(fontsize=6.5, loc="lower right")
 
     null = grid[(grid.mu_d == 0) & (grid.tau_d == tau0)].sort_values("k")
@@ -506,9 +519,9 @@ def fig_power() -> list[str]:
     # State what the panel shows. The random-effects test is NOT at its nominal level
     # at small K: it is far too conservative, which is why its power is near zero there.
     re_small = float(null.loc[null.k == null.k.min(), "power_random_effects_hksj"].iloc[0])
-    axes[1].set_title("The paired $t$-test holds its level; the random-effects\n"
-                      f"test is far too conservative at small $K$ ({re_small:.3f} at "
-                      f"$K$={int(null.k.min())})", loc="left")
+    axes[1].set_title("Paired $t$-test holds its level; the random-effects\n"
+                      f"test never rejects at small $K$ ({re_small:.3f} at "
+                      f"$K$={int(null.k.min())})", loc="left", fontsize=9)
     axes[1].legend(fontsize=7, loc="lower right")
     return _save(fig, "fig9_power")
 

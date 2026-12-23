@@ -21,7 +21,7 @@ TASK_LABELS = {
 PROC_LABELS = {
     "naive_ci": "Naive CI for the mean", "naive_pi": "Naive t prediction interval",
     "re_pi": "Random-effects PI", "re_pi_hksj": "Random-effects PI (HKSJ)",
-    "bootstrap_pi": "Cohort percentile bootstrap", "ncpi": "Next-cohort PI (proposed)",
+    "bootstrap_pi": "Cohort percentile bootstrap", "ncpi": "Next-cohort PI (assembled; not recommended)",
 }
 
 

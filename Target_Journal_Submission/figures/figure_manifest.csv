@@ -1,0 +1,14 @@
+figure_number,source_file,submission_name
+1,fig1_design.pdf,Figure1.pdf
+2,fig2_cohorts.pdf,Figure2.pdf
+3,fig10_optimism.pdf,Figure3.pdf
+4,fig3_forest.pdf,Figure4.pdf
+5,fig4_decomposition.pdf,Figure5.pdf
+6,fig5_ci_vs_pi.pdf,Figure6.pdf
+7,fig6_coverage_real.pdf,Figure7.pdf
+8,fig7_coverage_sim.pdf,Figure8.pdf
+9,fig8_ablation.pdf,Figure9.pdf
+10,fig9_power.pdf,Figure10.pdf
+11,fig13_learning_curve.pdf,Figure11.pdf
+12,fig11_error_analysis.pdf,Figure12.pdf
+13,fig12_efficiency.pdf,Figure13.pdf

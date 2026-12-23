@@ -1,7 +1,7 @@
 {
  "figures": {
   "status": "ok",
-  "seconds": 6.3,
+  "seconds": 7.4,
   "result": {
    "figures": {
     "made": [
@@ -36,6 +36,6 @@
    }
   }
  },
- "_total_seconds": 6.3,
+ "_total_seconds": 7.4,
  "_mode": "full"
 }

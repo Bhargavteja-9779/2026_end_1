@@ -1,34 +1,46 @@
 **Table 4. Simulated coverage of the observed next-cohort AUROC by number of cohorts (nominal 95%).**
 
-| Procedure                   | Setting             |     3 |     5 |     8 |    12 |
-|:----------------------------|:--------------------|------:|------:|------:|------:|
-| Cohort percentile bootstrap | homogeneous         | 0.464 | 0.622 | 0.774 | 0.820 |
-| Cohort percentile bootstrap | mild                | 0.468 | 0.644 | 0.724 | 0.838 |
-| Cohort percentile bootstrap | moderate            | 0.404 | 0.648 | 0.734 | 0.848 |
-| Cohort percentile bootstrap | moderate+prevalence | 0.407 | 0.618 | 0.736 | 0.820 |
-| Cohort percentile bootstrap | strong              | 0.458 | 0.616 | 0.718 | 0.834 |
-| Naive CI for the mean       | homogeneous         | 0.792 | 0.644 | 0.546 | 0.474 |
-| Naive CI for the mean       | mild                | 0.806 | 0.662 | 0.532 | 0.482 |
-| Naive CI for the mean       | moderate            | 0.776 | 0.660 | 0.486 | 0.460 |
-| Naive CI for the mean       | moderate+prevalence | 0.751 | 0.656 | 0.494 | 0.428 |
-| Naive CI for the mean       | strong              | 0.748 | 0.646 | 0.490 | 0.430 |
-| Naive t prediction interval | homogeneous         | 0.926 | 0.942 | 0.938 | 0.920 |
-| Naive t prediction interval | mild                | 0.946 | 0.936 | 0.912 | 0.934 |
-| Naive t prediction interval | moderate            | 0.920 | 0.946 | 0.930 | 0.940 |
-| Naive t prediction interval | moderate+prevalence | 0.922 | 0.932 | 0.930 | 0.936 |
-| Naive t prediction interval | strong              | 0.892 | 0.932 | 0.932 | 0.936 |
-| Next-cohort PI (proposed)   | homogeneous         | 1.000 | 0.986 | 0.966 | 0.934 |
-| Next-cohort PI (proposed)   | mild                | 1.000 | 0.990 | 0.960 | 0.946 |
-| Next-cohort PI (proposed)   | moderate            | 1.000 | 0.990 | 0.948 | 0.952 |
-| Next-cohort PI (proposed)   | moderate+prevalence | 1.000 | 0.980 | 0.958 | 0.944 |
-| Next-cohort PI (proposed)   | strong              | 1.000 | 0.988 | 0.956 | 0.938 |
-| Random-effects PI           | homogeneous         | 1.000 | 0.814 | 0.684 | 0.602 |
-| Random-effects PI           | mild                | 1.000 | 0.816 | 0.636 | 0.596 |
-| Random-effects PI           | moderate            | 1.000 | 0.832 | 0.704 | 0.682 |
-| Random-effects PI           | moderate+prevalence | 1.000 | 0.800 | 0.678 | 0.648 |
-| Random-effects PI           | strong              | 1.000 | 0.830 | 0.710 | 0.734 |
-| Random-effects PI (HKSJ)    | homogeneous         | 1.000 | 0.814 | 0.684 | 0.602 |
-| Random-effects PI (HKSJ)    | mild                | 1.000 | 0.816 | 0.636 | 0.596 |
-| Random-effects PI (HKSJ)    | moderate            | 1.000 | 0.832 | 0.704 | 0.682 |
-| Random-effects PI (HKSJ)    | moderate+prevalence | 1.000 | 0.800 | 0.678 | 0.648 |
-| Random-effects PI (HKSJ)    | strong              | 1.000 | 0.830 | 0.710 | 0.734 |
+| Procedure                   | Setting                             |     3 |     5 |     8 |    12 |
+|:----------------------------|:------------------------------------|------:|------:|------:|------:|
+| Cohort percentile bootstrap | homogeneous                         | 0.464 | 0.622 | 0.774 | 0.820 |
+| Cohort percentile bootstrap | mild                                | 0.468 | 0.644 | 0.724 | 0.838 |
+| Cohort percentile bootstrap | moderate                            | 0.404 | 0.648 | 0.734 | 0.848 |
+| Cohort percentile bootstrap | moderate+prevalence                 | 0.407 | 0.618 | 0.736 | 0.820 |
+| Cohort percentile bootstrap | moderate, heavy-tailed effects      | 0.430 | 0.668 | 0.752 | 0.844 |
+| Cohort percentile bootstrap | moderate, two-subpopulation effects | 0.386 | 0.600 | 0.738 | 0.874 |
+| Cohort percentile bootstrap | strong                              | 0.458 | 0.616 | 0.718 | 0.834 |
+| Naive CI for the mean       | homogeneous                         | 0.792 | 0.644 | 0.546 | 0.474 |
+| Naive CI for the mean       | mild                                | 0.806 | 0.662 | 0.532 | 0.482 |
+| Naive CI for the mean       | moderate                            | 0.776 | 0.660 | 0.486 | 0.460 |
+| Naive CI for the mean       | moderate+prevalence                 | 0.751 | 0.656 | 0.494 | 0.428 |
+| Naive CI for the mean       | moderate, heavy-tailed effects      | 0.780 | 0.666 | 0.500 | 0.464 |
+| Naive CI for the mean       | moderate, two-subpopulation effects | 0.744 | 0.616 | 0.558 | 0.480 |
+| Naive CI for the mean       | strong                              | 0.748 | 0.646 | 0.490 | 0.430 |
+| Naive t prediction interval | homogeneous                         | 0.926 | 0.942 | 0.938 | 0.920 |
+| Naive t prediction interval | mild                                | 0.946 | 0.936 | 0.912 | 0.934 |
+| Naive t prediction interval | moderate                            | 0.920 | 0.946 | 0.930 | 0.940 |
+| Naive t prediction interval | moderate+prevalence                 | 0.922 | 0.932 | 0.930 | 0.936 |
+| Naive t prediction interval | moderate, heavy-tailed effects      | 0.926 | 0.928 | 0.924 | 0.950 |
+| Naive t prediction interval | moderate, two-subpopulation effects | 0.898 | 0.928 | 0.936 | 0.968 |
+| Naive t prediction interval | strong                              | 0.892 | 0.932 | 0.932 | 0.936 |
+| Next-cohort PI (proposed)   | homogeneous                         | 1.000 | 0.986 | 0.966 | 0.934 |
+| Next-cohort PI (proposed)   | mild                                | 1.000 | 0.990 | 0.960 | 0.946 |
+| Next-cohort PI (proposed)   | moderate                            | 1.000 | 0.990 | 0.948 | 0.952 |
+| Next-cohort PI (proposed)   | moderate+prevalence                 | 1.000 | 0.980 | 0.958 | 0.944 |
+| Next-cohort PI (proposed)   | moderate, heavy-tailed effects      | 1.000 | 0.976 | 0.942 | 0.952 |
+| Next-cohort PI (proposed)   | moderate, two-subpopulation effects | 1.000 | 0.992 | 0.962 | 0.958 |
+| Next-cohort PI (proposed)   | strong                              | 1.000 | 0.988 | 0.956 | 0.938 |
+| Random-effects PI           | homogeneous                         | 1.000 | 0.814 | 0.684 | 0.602 |
+| Random-effects PI           | mild                                | 1.000 | 0.816 | 0.636 | 0.596 |
+| Random-effects PI           | moderate                            | 1.000 | 0.832 | 0.704 | 0.682 |
+| Random-effects PI           | moderate+prevalence                 | 1.000 | 0.800 | 0.678 | 0.648 |
+| Random-effects PI           | moderate, heavy-tailed effects      | 1.000 | 0.802 | 0.688 | 0.682 |
+| Random-effects PI           | moderate, two-subpopulation effects | 1.000 | 0.770 | 0.728 | 0.676 |
+| Random-effects PI           | strong                              | 1.000 | 0.830 | 0.710 | 0.734 |
+| Random-effects PI (HKSJ)    | homogeneous                         | 1.000 | 0.814 | 0.684 | 0.602 |
+| Random-effects PI (HKSJ)    | mild                                | 1.000 | 0.816 | 0.636 | 0.596 |
+| Random-effects PI (HKSJ)    | moderate                            | 1.000 | 0.832 | 0.704 | 0.682 |
+| Random-effects PI (HKSJ)    | moderate+prevalence                 | 1.000 | 0.800 | 0.678 | 0.648 |
+| Random-effects PI (HKSJ)    | moderate, heavy-tailed effects      | 1.000 | 0.802 | 0.688 | 0.682 |
+| Random-effects PI (HKSJ)    | moderate, two-subpopulation effects | 1.000 | 0.770 | 0.728 | 0.676 |
+| Random-effects PI (HKSJ)    | strong                              | 1.000 | 0.830 | 0.710 | 0.734 |

@@ -60,3 +60,9 @@
 2026-12-23 05:26:37,239 run_all INFO stage figures finished in 6.3s
 2026-12-23 05:26:37,239 run_all INFO === stage tables ===
 2026-12-23 05:26:37,239 run_all WARNING unknown stage tables, skipped
+2026-12-23 07:40:33,561 run_all INFO mode=full tasks=['crc_16s', 'ob_16s', 'ibd_16s', 'cdi_16s', 'hiv_16s', 'wirbel_crc_species'] models=['prevalence', 'logreg_l2', 'logreg_l1', 'elasticnet', 'random_forest', 'gradient_boost', 'svm_rbf', 'knn'] seeds=[0, 1, 2, 3, 4]
+2026-12-23 07:40:33,561 run_all INFO stage 0: building cached datasets
+2026-12-23 07:41:01,950 run_all INFO === stage figures ===
+2026-12-23 07:41:09,395 run_all INFO stage figures finished in 7.4s
+2026-12-23 07:41:09,395 run_all INFO === stage tables ===
+2026-12-23 07:41:09,395 run_all WARNING unknown stage tables, skipped

@@ -107,15 +107,26 @@ def frac_below_mde() -> float:
     return float((o["mean_diff"].abs() < o.mde_at_k).mean())
 
 
-def sim_cov(procedure: str, k: int, target: str) -> float:
+def _e4_normal() -> pd.DataFrame:
+    """E4 restricted to the five normal-effect settings.
+
+    The two misspecification arms (heavy-tailed and two-subpopulation between-cohort
+    effects) are a robustness check reported separately in 3.3; pooling them into the
+    headline simulation numbers would confound the main result with the check on it.
+    """
     d = R("e4_coverage_sim")
-    g = d[(d.procedure == procedure) & (d.K == k)]
+    return d[d.effect_dist == "normal"]
+
+
+def sim_cov(procedure: str, k: int, target: str) -> float:
+    g = _e4_normal()
+    g = g[(g.procedure == procedure) & (g.K == k)]
     return float(g[target].mean())
 
 
 def sim_bias(k: int) -> float:
-    d = R("e4_coverage_sim")
-    g = d[d.K == k]
+    g = _e4_normal()
+    g = g[g.K == k]
     return float(g.loco_mean.mean() - g.true_theta.mean())
 
 
@@ -168,6 +179,41 @@ def _e7_nested_diff(col: str):
           & (d["feature_space"] == "union")]
     p = f.pivot_table(index=["task", "model"], columns="nested", values=col)
     return p[1] - p[0]
+
+
+def _e6_null_grid() -> pd.DataFrame:
+    """Null (mu_d = 0) power grid at the tau_d measured in this corpus."""
+    g = R("e6_power_grid")
+    return g[(g.mu_d == 0) & (g.tau_d.round(4) == 0.0219)].sort_values("k")
+
+
+def _e6_null(col: str, k: int) -> float:
+    g = _e6_null_grid()
+    return float(g.loc[g.k == k, col].iloc[0])
+
+
+def _e6_null_range(col: str) -> tuple[float, float]:
+    g = _e6_null_grid()
+    return float(g[col].min()), float(g[col].max())
+
+
+def _e4_shape_max_gap(col: str) -> float:
+    """Largest coverage gap between effect-distribution shapes at matched heterogeneity."""
+    d = R("e4_coverage_sim")
+    m = d[d.setting.str.startswith("moderate")]
+    p = m.pivot_table(index="procedure", columns="effect_dist", values=col, aggfunc="mean")
+    return float((p.max(axis=1) - p.min(axis=1)).max())
+
+
+def _e4_kurtosis_max() -> float:
+    """Kurtosis of the induced true next-cohort AUROC, worst arm."""
+    d = R("e4_coverage_sim")
+    m = d[d.setting.str.startswith("moderate") & (d.procedure == "naive_pi")]
+    out = []
+    for _, g in m.groupby("effect_dist"):
+        v = g.true_theta.dropna().to_numpy()
+        out.append(float(((v - v.mean()) ** 4).mean() / v.var() ** 2))
+    return max(out)
 
 
 def ablation(switch: str, on: int, col: str) -> float:
@@ -230,8 +276,14 @@ CLAIMS: list[tuple[str, float, float, callable]] = [
     ("3.1: 720 LOCO fold rows", 720, 0, lambda: float(len(R("e1_loco_folds")))),
     ("3.3: 552 real coverage evaluations per procedure",
      552, 0, lambda: float(len(_e3()) / _e3().procedure.nunique())),
-    ("3.3: 59994 simulated intervals", 59994, 0,
-     lambda: float(len(R("e4_coverage_sim")))),
+    ("3.3: 59994 simulated intervals on normal-effect settings", 59994, 0,
+     lambda: float(len(_e4_normal()))),
+    ("3.3: 24000 further intervals in the two misspecification arms", 24000, 0,
+     lambda: float((R("e4_coverage_sim").effect_dist != "normal").sum())),
+    ("3.3: coverage of truth changes by at most 1.3pp across effect shapes",
+     0.013, 0.004, lambda: _e4_shape_max_gap("covers_true")),
+    ("3.3: induced AUROC kurtosis stays near 3 in every arm (max 3.65)",
+     3.65, 0.05, lambda: _e4_kurtosis_max()),
     ("3.3: simulated naive-CI coverage of truth at K=3 is 0.864",
      0.864, 0.001, lambda: sim_cov("naive_ci", 3, "covers_true")),
     ("3.3: simulated naive-CI coverage of truth at K=12 is 0.762",
@@ -239,7 +291,7 @@ CLAIMS: list[tuple[str, float, float, callable]] = [
     ("3.3: simulated naive-CI coverage of the observed estimate at K=12 is 0.455",
      0.455, 0.001, lambda: sim_cov("naive_ci", 12, "covers_observed")),
     ("3.3: simulated assembled-procedure width at K=3 is 0.967",
-     0.967, 0.001, lambda: float(R("e4_coverage_sim").query(
+     0.967, 0.001, lambda: float(_e4_normal().query(
          "procedure == 'ncpi' and K == 3").width.mean())),
     ("3.8: simulated deployment bias at K=3 is -0.0245",
      -0.0245, 0.0005, lambda: sim_bias(3)),
@@ -262,6 +314,16 @@ CLAIMS: list[tuple[str, float, float, callable]] = [
     ("3.6: 6 cohorts needed for 0.10", 6, 0, lambda: required_k(0.10)),
     ("3.6: 75% of observed differences fall below the MDE at their own K",
      0.75, 0.005, frac_below_mde),
+    ("3.6: RE test type-I error at K=3 and measured tau_d is 0.000",
+     0.000, 0.0005, lambda: _e6_null("power_random_effects_hksj", 3)),
+    ("3.6: RE test type-I error at K=30 is 0.041",
+     0.041, 0.001, lambda: _e6_null("power_random_effects_hksj", 30)),
+    ("3.6: RE test type-I error at K=50 is 0.044, still below nominal",
+     0.044, 0.001, lambda: _e6_null("power_random_effects_hksj", 50)),
+    ("3.6: paired t-test type-I error stays within 0.040-0.052",
+     0.052, 0.001, lambda: _e6_null_range("power_paired_t")[1]),
+    ("3.6: paired t-test type-I error minimum is 0.040",
+     0.040, 0.001, lambda: _e6_null_range("power_paired_t")[0]),
     ("3.6: median absolute observed between-family difference is 0.048",
      0.048, 0.001, lambda: float(R("e6_observed_effects")["mean_diff"].abs().median())),
     ("3.6: 23 of 168 comparisons significant after BH (paired t)",

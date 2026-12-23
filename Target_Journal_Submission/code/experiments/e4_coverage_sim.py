@@ -43,6 +43,13 @@ SETTINGS = [
     {"tau_beta": 0.25, "shift": 0.4, "prevalence_sd": 0.0, "label": "moderate"},
     {"tau_beta": 0.45, "shift": 0.7, "prevalence_sd": 0.0, "label": "strong"},
     {"tau_beta": 0.25, "shift": 0.4, "prevalence_sd": 0.15, "label": "moderate+prevalence"},
+    # Misspecification arms: the same heterogeneity magnitude as "moderate", but the
+    # between-cohort effects are NOT normal. A random-effects prediction interval assumes
+    # normality, so evaluating it only under a normal draw would be partly self-fulfilling.
+    {"tau_beta": 0.25, "shift": 0.4, "prevalence_sd": 0.0, "effect_dist": "t3",
+     "label": "moderate, heavy-tailed effects"},
+    {"tau_beta": 0.25, "shift": 0.4, "prevalence_sd": 0.0, "effect_dist": "mixture",
+     "label": "moderate, two-subpopulation effects"},
 ]
 K_GRID = [3, 5, 8, 12]
 SIZES = [40, 60, 100, 150, 250]          # realistic cohort sizes (see cohort_summary.csv)
@@ -52,7 +59,9 @@ def _replicate(setting: dict, K: int, rep: int, model: str, cfg: Config,
                use_delta: bool = True):
     seed = 1_000_000 + rep * 977 + K * 13
     sim = CohortSimulator(SimConfig(tau_beta=setting["tau_beta"], shift=setting["shift"],
-                                    prevalence_sd=setting["prevalence_sd"], seed=seed))
+                                    prevalence_sd=setting["prevalence_sd"],
+                                    effect_dist=setting.get("effect_dist", "normal"),
+                                    seed=seed))
     rng = np.random.default_rng(seed)
     sizes = [int(rng.choice(SIZES)) for _ in range(K)]
     cohorts, _lat = sim.draw_task(sizes, rng=rng)
@@ -98,6 +107,7 @@ def _replicate(setting: dict, K: int, rep: int, model: str, cfg: Config,
         iv = fn(theta, s2, **kw)
         rows.append({"setting": setting["label"], "tau_beta": setting["tau_beta"],
                      "shift": setting["shift"], "prevalence_sd": setting["prevalence_sd"],
+                     "effect_dist": setting.get("effect_dist", "normal"),
                      "K": K, "rep": rep, "model": model, "procedure": pname,
                      "nominal_target": iv.target, "lower": iv.lower, "upper": iv.upper,
                      "width": iv.width, "centre": iv.centre,

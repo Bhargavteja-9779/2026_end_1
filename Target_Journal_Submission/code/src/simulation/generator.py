@@ -41,6 +41,7 @@ class SimConfig:
     shift: float = 0.30               # between-cohort covariate shift
     prevalence: float = 0.5
     prevalence_sd: float = 0.0        # between-cohort prevalence heterogeneity
+    effect_dist: str = "normal"       # distribution of the between-cohort effects
     seed: int = 0
 
 
@@ -55,10 +56,41 @@ class CohortSimulator:
         self._rng = rng
 
     # -- internals ---------------------------------------------------------- #
+    def _draw_effects(self, rng, size):
+        """Standardised between-cohort effects, with unit variance in every case.
+
+        The default is normal, which is also what a random-effects prediction interval
+        assumes. Evaluating interval procedures only under that draw makes the comparison
+        partly self-fulfilling, so two misspecified alternatives are available. Both are
+        scaled to unit variance, so a change in coverage is attributable to the SHAPE of
+        the between-cohort distribution and not to its spread:
+
+          * ``t3``      - Student t with 3 degrees of freedom, scaled by sqrt(1/3) so that
+                          its variance is 1. Heavy-tailed: occasional cohorts land far from
+                          the centre, which is what an outlying cohort looks like.
+          * ``mixture`` - a contaminated two-point draw: with probability 0.8 a small
+                          effect, with probability 0.2 a large one of random sign, scaled
+                          to unit variance. Bimodal rather than heavy-tailed, representing
+                          two sub-populations of cohorts (e.g. two assay platforms).
+        """
+        kind = self.cfg.effect_dist
+        if kind == "normal":
+            return rng.standard_normal(size)
+        if kind == "t3":
+            nu = 3.0
+            return rng.standard_t(nu, size) * np.sqrt((nu - 2.0) / nu)
+        if kind == "mixture":
+            # components at +-a (w.p. 0.8) and +-b (w.p. 0.2); variance = .8a^2 + .2b^2 = 1
+            b_over_a = 3.0
+            a = np.sqrt(1.0 / (0.8 + 0.2 * b_over_a ** 2))
+            mag = np.where(rng.random(size) < 0.8, a, a * b_over_a)
+            return mag * rng.choice([-1.0, 1.0], size=size)
+        raise ValueError(f"unknown effect_dist {kind!r}")
+
     def _cohort_params(self, rng):
         cfg = self.cfg
-        beta_g = self.beta + cfg.tau_beta * rng.standard_normal(cfg.p)
-        mu_g = cfg.shift * rng.standard_normal(cfg.p)
+        beta_g = self.beta + cfg.tau_beta * self._draw_effects(rng, cfg.p)
+        mu_g = cfg.shift * self._draw_effects(rng, cfg.p)
         prev = cfg.prevalence
         if cfg.prevalence_sd > 0:
             prev = float(np.clip(rng.normal(cfg.prevalence, cfg.prevalence_sd), 0.1, 0.9))

@@ -1,2 +1,4 @@
 2026-12-22 16:47:27,510 e4_coverage_sim INFO E4: 10000 replicates (5 settings x 4 K x 500 reps)
 2026-12-22 16:55:52,935 e4_coverage_sim INFO E4 wrote /home/user/2026_end_1/Target_Journal_Submission/results/e4_coverage_sim.csv (59994 rows) and /home/user/2026_end_1/Target_Journal_Submission/results/e4_coverage_sim_summary.csv
+2026-12-23 07:30:25,382 e4_coverage_sim INFO E4: 14000 replicates (7 settings x 4 K x 500 reps)
+2026-12-23 07:39:41,908 e4_coverage_sim INFO E4 wrote /home/user/2026_end_1/Target_Journal_Submission/results/e4_coverage_sim.csv (83994 rows) and /home/user/2026_end_1/Target_Journal_Submission/results/e4_coverage_sim_summary.csv

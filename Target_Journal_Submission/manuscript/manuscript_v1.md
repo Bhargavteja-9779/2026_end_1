@@ -247,10 +247,10 @@ the method *difference* measured in our own data.
 720 LOCO folds were evaluated across 6 tasks × 8 model families × seeds, with 720 matching
 pooled cross-validation folds. Cohort-ignorant pooled cross-validation is optimistic
 relative to LOCO by a median of **0.086 AUROC** (interquartile range 0.051–0.165;
-Figure 10), reproducing the motivation for the protocol [bernau2014crossstudy] on this
+Figure 3), reproducing the motivation for the protocol [bernau2014crossstudy] on this
 corpus and confirming that the grouped design is doing real work.
 
-### 3.2 The heterogeneity/noise mix spans the whole range (RQ2; Figure 3, Figure 4, Table 2)
+### 3.2 The heterogeneity/noise mix spans the whole range (RQ2; Figure 4, Figure 5, Table 2)
 
 Decomposing each task–family run with the DeLong within-cohort variances gives a result
 that is more useful than a single headline. Medians over the seven non-trivial families:
@@ -279,9 +279,9 @@ cohort or noise that would vanish with larger cohorts — and at these cohort co
 neither can the analysis.
 
 Honest next-cohort intervals are consequently 1.12 to 3.49 times wider than the
-confidence interval usually reported (median ratio **2.29**).
+confidence interval usually reported (median ratio **2.29**; Figure 6).
 
-### 3.3 The confidence interval is not a next-cohort statement, and gets worse with more cohorts (RQ1, RQ3; Figure 6, Table 3)
+### 3.3 The confidence interval is not a next-cohort statement, and gets worse with more cohorts (RQ1, RQ3; Figure 7, Table 3)
 
 On 552 real nested cohort hold-out evaluations per procedure, at nominal 95%:
 
@@ -318,11 +318,37 @@ the opposite direction and for a structural reason: resampling $K$ cohort estima
 produce an interval outside their observed range, so it is anticonservative exactly where
 $K$ is smallest.
 
-The simulation with known ground truth (59 994 intervals) agrees and extends the trend
-(Figure 7, Table 4). Coverage of the *true* next-cohort performance by the naive CI falls
+The simulation with known ground truth (59 994 intervals across five settings with
+normally distributed between-cohort effects; two further misspecification arms are reported
+below) agrees and extends the trend
+(Figure 8, Table 4). Coverage of the *true* next-cohort performance by the naive CI falls
 from 0.864 at $K=3$ to 0.762 at $K=12$; coverage of the *observed* next-cohort estimate
 falls from 0.775 to **0.455**. It also falls monotonically with heterogeneity: 0.921
 (homogeneous), 0.877 (mild), 0.768 (moderate), 0.706 (strong).
+
+**Is the simulation favourable to the procedures by construction?** It is a fair worry: a
+random-effects prediction interval assumes the between-cohort effects are normal, and the
+simulator draws them that way, so evaluating it only under that draw would be partly
+self-fulfilling. We therefore added two misspecification arms at the same heterogeneity
+magnitude (24 000 further intervals), with the between-cohort effects drawn instead from a
+Student $t_3$ (heavy-tailed; occasional far-out cohorts) or a contaminated two-point mixture
+(bimodal; two sub-populations of cohorts, as two assay platforms would give). All three
+draws are scaled to unit variance, so any change is attributable to the *shape* of the
+distribution rather than its spread. Coverage barely moves: across every procedure, the
+largest difference in coverage of the true next-cohort performance between the three shapes
+is **1.3 percentage points** (naive CI 0.754/0.765/0.769 for mixture/normal/$t_3$; naive $t$
+PI 0.979/0.982/0.982), and widths differ by at most 0.014.
+
+**Why that check is weaker than it looks, stated plainly.** The reason coverage is so
+insensitive is that the heterogeneity is injected at the level of the 50 feature
+coefficients, and the AUROC is a smooth function of their sum, so a central-limit effect
+pulls the *induced* between-cohort AUROC distribution back towards normality whatever the
+feature-level shape: its kurtosis is 3.12, 3.34 and 3.65 in the normal, $t_3$ and mixture
+arms. The arm therefore establishes robustness to non-normal **feature-level** effects, and
+does **not** establish robustness to non-normality in AUROC space itself — which would need
+a generator that injects heterogeneity directly into the per-cohort AUROC, and we have not
+built one. We report the arm for what it shows and not for what a reader might hope it
+shows.
 
 **On informativeness (RQ3).** Calibration is bought with width. At $K=3$ in simulation the
 mean widths are 0.271 (naive CI), 0.499 (naive $t$ PI), 0.797 (random-effects PI) and
@@ -339,7 +365,7 @@ completely overlapping intervals — while being 27% wider (0.589 vs 0.462). We
 therefore do **not** recommend it. The recommendation of this paper is the simple $t$
 prediction interval over the per-cohort estimates, which any group can compute today.
 
-### 3.5 Only one of the four components does any work (Figure 8, Table 5)
+### 3.5 Only one of the four components does any work (Figure 9, Table 5)
 
 The $2^4$ ablation in simulation isolates each switch (coverage of the observed
 next-cohort estimate; coverage of the true next-cohort performance; mean width):
@@ -364,7 +390,7 @@ whereas under DerSimonian–Laird and REML — which do not solve that equation 
 *non-component* rather than as a contribution; on real data the random-effects PI and its
 HKSJ version were identical over all 552 intervals (maximum width difference exactly 0).
 
-### 3.6 Cross-cohort comparisons are badly underpowered (RQ4; Figure 9, Tables 6–7)
+### 3.6 Cross-cohort comparisons are badly underpowered (RQ4; Figure 10, Tables 6–7)
 
 Calibrated to the between-cohort SD of the method difference measured in our own data
 ($\tau_d = 0.0219$, mean within-cohort variance of the difference $0.0029$), the minimum
@@ -384,10 +410,13 @@ reach significance after Benjamini–Hochberg; 71.4% at $K=5$; 53.6% at $K=9$). 
 168 comparisons are significant after correction by the paired $t$-test, and 20 of 168 by
 the random-effects test.
 
-Two tests behave very differently at small $K$. The paired $t$-test holds its nominal
-level throughout (type-I error 0.041–0.059 across $K$). The random-effects test is
-severely conservative where it is most needed: its type-I error is **0.001 at $K=3$**,
-reaching the nominal 5% only at $K \ge 30$, with correspondingly negligible power.
+Two tests behave very differently at small $K$, evaluated at the same measured
+$\tau_d = 0.0219$. The paired $t$-test holds its nominal level throughout (type-I error
+0.040–0.052 across $K$). The random-effects test is severely conservative exactly where it
+is most needed: its type-I error is **0.000 at $K=3$** (0 of 2000 simulated null datasets
+rejected), rising only to 0.013 at $K=8$, 0.041 at $K=30$ and 0.044 at $K=50$ — it does not
+reach the nominal 5% anywhere in the grid, with correspondingly negligible power. A test
+that never rejects is not a conservative choice; it is an uninformative one.
 
 An independent route to the same conclusion costs nothing to check. Changing only the
 random seed moves a fold's AUROC by up to **0.089** for random forest and **0.061** for
@@ -441,7 +470,7 @@ arm was designed to test: the union representation is not manufacturing the hete
 and if anything understates it. $\tau^2$ estimator choice matters in the expected
 direction (median 0.019 DL, 0.032 REML, 0.044 PM).
 
-### 3.8 LOCO is pessimistic about the deployed model, by a small and noisy amount (RQ5; Figure 13, Table 9)
+### 3.8 LOCO is pessimistic about the deployed model, by a small and noisy amount (RQ5; Figure 11, Table 9)
 
 In simulation, where the deployed model's true next-cohort performance is known, the LOCO
 mean sits below it by 0.0245 ($K=3$), 0.0082 ($K=5$), 0.0045 ($K=8$) and 0.0015 ($K=12$).
@@ -456,7 +485,7 @@ deployment gap as real in direction but too noisy at these cohort counts to be w
 correcting for, and we do not recommend applying the correction — consistent with
 component D contributing nothing in the ablation (§3.5).
 
-### 3.9 Which cohorts fall outside, and what it costs (Figure 11, Figure 12, Table 8)
+### 3.9 Which cohorts fall outside, and what it costs (Figure 12, Figure 13, Table 8)
 
 The strongest correlate of a prediction interval missing is how compositionally distant
 the held-out cohort is from the rest: the point-biserial correlation between coverage and
@@ -601,7 +630,11 @@ research-grade, consented and differently case-mixed. The mechanism in §3.9 poi
 way: coverage degrades with compositional distance from the training cohorts
 ($r = -0.309$), so a site unlike the research cohorts is exactly where the interval fails.
 Our interval is therefore a *lower bound* on the uncertainty a deployment faces; a
-confidence interval for the mean is not even that. (x) $\hat\tau = 0$ at small $K$ should never be read as
+confidence interval for the mean is not even that. (x) The simulator injects heterogeneity at the level
+of feature coefficients and covariate means, not directly into the per-cohort AUROC. A
+central-limit effect therefore pulls the induced between-cohort AUROC distribution towards
+normality whatever the feature-level shape (§3.3), so our misspecification arms cannot test
+robustness to a genuinely non-normal distribution of AUROC across cohorts. (xi) $\hat\tau = 0$ at small $K$ should never be read as
 "homogeneous"; the test has little power there, and we have flagged this wherever the
 value appears.
 
