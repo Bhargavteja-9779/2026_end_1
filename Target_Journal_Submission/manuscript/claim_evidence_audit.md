@@ -2,8 +2,8 @@
 
 Every quantitative claim in the manuscript, recomputed from the result files. A claim that cannot be recomputed, or that disagrees with the recomputation, must be corrected in the manuscript — not here.
 
-- claims checked: **81**
-- agreeing with the results: **81**
+- claims checked: **94**
+- agreeing with the results: **94**
 - disagreeing: **0**
 
 | claim | in manuscript | recomputed | |
@@ -39,6 +39,19 @@ Every quantitative claim in the manuscript, recomputed from the result files. A 
 | 3.2 table: crc_16s median noise share 1.000 | 1 | 1 | OK |
 | 3.9: ncpi coverage-vs-Bray-Curtis correlation is -0.309 | -0.309 | -0.3091 | OK |
 | 3.9: naive_pi coverage-vs-Bray-Curtis correlation is -0.266 | -0.266 | -0.2657 | OK |
+| 3.3b: E11 realised AUROC kurtosis, heavy-tailed arm, is 5.32 | 5.32 | 5.3197 | OK |
+| 3.3b: E11 realised AUROC kurtosis, bimodal arm, is 2.54 | 2.54 | 2.5362 | OK |
+| 3.3b: E11 realised AUROC kurtosis, normal arm, is 3.01 | 3.01 | 3.012 | OK |
+| 3.3b: naive_pi coverage varies by at most 0.004 across the three shapes | 0.004 | 0.004 | OK |
+| 3.3b: naive_ci coverage varies by 0.0485 across the three shapes | 0.0485 | 0.0485 | OK |
+| 3.3b: E11 has 36000 interval evaluations | 36000 | 36000 | OK |
+| 3.4b: E12 evaluates 18 procedures | 18 | 18 | OK |
+| 3.4b: E12 has 10368 evaluations over 24 held-out cohorts | 10368 | 10368 | OK |
+| 3.4b: no component combination beats the simple t PI on both criteria | 0 | 0 | OK |
+| 3.4b: six variants are closer to nominal than the simple t PI | 6 | 6 | OK |
+| 3.4b: the closest variant is 43% wider | 43 | 42.5588 | OK |
+| 3.4b: simple t PI coverage in E12 is 0.9705 | 0.9705 | 0.970486 | OK |
+| 3.4b: naive CI coverage in E12 is 0.6267 | 0.6267 | 0.626736 | OK |
 | 3.1: pooled CV is optimistic vs LOCO by a median of 0.086 AUROC | 0.086 | 0.0856 | OK |
 | 3.1: 720 LOCO fold rows | 720 | 720 | OK |
 | 3.3: 552 real coverage evaluations per procedure | 552 | 552 | OK |

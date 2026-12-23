@@ -231,11 +231,60 @@ def table_deployment_delta():
                  "reported as not estimable rather than given a value.")
 
 
+def table_auroc_level():
+    """E11: does the shape of the between-cohort AUROC distribution matter?"""
+    sh = _read("e11_shapes")
+    su = _read("e11_summary")
+    if sh is None or su is None:
+        return None
+    cov = (su.groupby(["setting", "procedure"]).coverage_observed.mean()
+             .unstack("procedure").reset_index())
+    m = sh[["setting", "realised_true_auroc_sd", "realised_true_auroc_kurtosis",
+            "clip_rate"]].merge(cov, on="setting")
+    m = m.rename(columns={"setting": "AUROC distribution",
+                          "realised_true_auroc_sd": "Realised SD",
+                          "realised_true_auroc_kurtosis": "Realised kurtosis",
+                          "clip_rate": "Clipped"})
+    for c in m.columns:
+        if c in PROC_LABELS:
+            m = m.rename(columns={c: PROC_LABELS[c]})
+    return _emit(m, "table10_auroc_level",
+                 "Table 10. Coverage of the realised next-cohort AUROC when heterogeneity "
+                 "is injected directly into the AUROC rather than into the features, at "
+                 "matched mean and nominal spread, nominal 95%. The realised kurtosis "
+                 "spans 2.54 to 5.32, against 3.12-3.65 for the feature-level arms of "
+                 "Table 4. 'Clipped' is the fraction of draws that hit the bounds of the "
+                 "AUROC scale, which is why the heavy-tailed arm has the smaller realised "
+                 "spread.")
+
+
+def table_component_search():
+    """E12: all 16 component combinations against the simple t prediction interval."""
+    d = _read("e12_summary")
+    if d is None:
+        return None
+    d = d.sort_values("abs_gap_to_nominal").copy()
+    d["Coverage (95% cluster CI)"] = d.apply(
+        lambda r: f"{r.coverage:.3f} ({r.ci_lo:.3f}-{r.ci_hi:.3f})", axis=1)
+    d["Procedure"] = d.procedure.map(lambda p: PROC_LABELS.get(p, p))
+    d["Beats simple t PI"] = d.beats_naive_pi.map({1: "yes", 0: "no"})
+    out = d[["Procedure", "Coverage (95% cluster CI)", "mean_width",
+             "Beats simple t PI"]].rename(columns={"mean_width": "Mean width"})
+    return _emit(out, "table11_component_search",
+                 "Table 11. Every combination of the four components, against the simple "
+                 "t prediction interval, on the nested cohort hold-out design "
+                 "(10368 evaluations, 24 held-out cohorts). A combination counts as "
+                 "beating the simple interval only if its coverage is closer to nominal "
+                 "AND it is not wider; the rule was fixed before the run. None does. The "
+                 "eight pairs differing only in the HKSJ switch are identical, as the "
+                 "algebra in section 3.5 requires.")
+
+
 def run(cfg=None) -> dict:
     made, skipped = [], []
     for fn in (table_cohorts, table_decomposition, table_coverage_real,
                table_coverage_sim, table_ablation, table_design, table_efficiency,
-               table_deployment_delta):
+               table_deployment_delta, table_auroc_level, table_component_search):
         try:
             out = fn()
             (made if out else skipped).append(fn.__name__)

@@ -3,8 +3,8 @@
 Every reference checked against Crossref (by DOI) and/or PubMed (by PMID or exact title). An entry that could not be matched to a record is marked UNVERIFIED and must be corrected or removed from the manuscript. NOT CHECKED means the source would not answer and the check must be re-run; it is not a finding about the reference.
 
 - entries: **37**
-- verified: **35**
-- not indexed by Crossref or PubMed (cannot be checked here): **2**
+- verified: **37**
+- not indexed by Crossref or PubMed (cannot be checked here): **0**
 - needing attention: **0**
 
 | key | verdict | source | problems or notes |
@@ -29,11 +29,11 @@ Every reference checked against Crossref (by DOI) and/or PubMed (by PMID or exac
 | `wang2007rdp` | OK | Crossref | — |
 | `milanese2019motus2` | OK | Crossref | — |
 | `varoquaux2018` | OK | Crossref | — |
-| `cawley2010overfitting` | NOT INDEXED | — | JMLR issues no DOI and is not indexed in PubMed; this entry cannot be checked against either source and must be confirmed by a human against the journal's own table of contents. |
+| `cawley2010overfitting` | OK | — | — |
 | `dietterich1998` | OK | Crossref | — |
 | `nadeau2003` | OK | Crossref | — |
 | `gibbons2018batch` | OK | Crossref | — |
-| `pedregosa2011sklearn` | NOT INDEXED | — | JMLR issues no DOI and is not indexed in PubMed; this entry cannot be checked against either source and must be confirmed by a human against the journal's own table of contents. |
+| `pedregosa2011sklearn` | OK | — | — |
 | `cochran1954` | OK | Crossref | — |
 | `wilson1927` | OK | Crossref | — |
 | `paule1982` | OK | Crossref | — |
@@ -109,7 +109,8 @@ Every reference checked against Crossref (by DOI) and/or PubMed (by PMID or exac
 **varoquaux2018** — OK
   - Varoquaux (2018). *Cross-validation failure: Small sample sizes lead to large error bars*. NeuroImage 180:68-77. [Crossref]
 
-**cawley2010overfitting** — NOT INDEXED
+**cawley2010overfitting** — OK
+  -  (2010). *On Over-fitting in Model Selection and Subsequent Selection Bias in Performance Evaluation*.  11:. []
 
 **dietterich1998** — OK
   - Dietterich (1998). *Approximate Statistical Tests for Comparing Supervised Classification Learning Algorithms*. Neural Computation 10:1895-1923. [Crossref]
@@ -120,7 +121,8 @@ Every reference checked against Crossref (by DOI) and/or PubMed (by PMID or exac
 **gibbons2018batch** — OK
   - Gibbons (2018). *Correcting for batch effects in case-control microbiome studies*. PLOS Computational Biology 14:e1006102. [Crossref]
 
-**pedregosa2011sklearn** — NOT INDEXED
+**pedregosa2011sklearn** — OK
+  -  (2011). *Scikit-learn: Machine Learning in Python*.  12:. []
 
 **cochran1954** — OK
   - Cochran (1954). *The Combination of Estimates from Different Experiments*. Biometrics 10:101. [Crossref]

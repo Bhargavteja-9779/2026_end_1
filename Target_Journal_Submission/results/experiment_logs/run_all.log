@@ -96,3 +96,62 @@
 2026-12-23 08:08:13,031 run_all INFO stage figures finished in 6.3s
 2026-12-23 08:08:13,031 run_all INFO === stage tables ===
 2026-12-23 08:08:13,031 run_all WARNING unknown stage tables, skipped
+2026-12-23 11:45:25,098 run_all INFO mode=quick tasks=['cdi_16s', 'crc_16s'] models=['prevalence', 'logreg_l2', 'random_forest'] seeds=[0]
+2026-12-23 11:45:25,196 run_all INFO stage 0: building cached datasets
+2026-12-23 11:46:27,670 run_all INFO === stage e11 ===
+2026-12-23 11:46:28,638 run_all ERROR stage e11 FAILED
+Traceback (most recent call last):
+  File "/home/user/2026_end_1/Target_Journal_Submission/code/run_all.py", line 110, in main
+    out = r(cfg)
+  File "/home/user/2026_end_1/Target_Journal_Submission/code/experiments/e11_auroc_level_sim.py", line 130, in run
+    reps = cfg.sim_reps if cfg.mode == "full" else max(cfg.sim_reps // 10, 20)
+                                                       ^^^^^^^^^^^^
+AttributeError: 'Config' object has no attribute 'sim_reps'
+2026-12-23 11:46:28,640 run_all INFO stage e11 finished in 1.0s
+2026-12-23 11:46:28,641 run_all ERROR stages failed: ['e11']
+2026-12-23 11:46:48,351 run_all INFO mode=quick tasks=['cdi_16s', 'crc_16s'] models=['prevalence', 'logreg_l2', 'random_forest'] seeds=[0]
+2026-12-23 11:46:48,351 run_all INFO stage 0: building cached datasets
+2026-12-23 11:47:38,079 run_all INFO === stage e11 ===
+2026-12-23 11:47:42,543 run_all INFO stage e11 finished in 4.5s
+2026-12-23 11:48:00,665 run_all INFO mode=full tasks=['crc_16s', 'ob_16s', 'ibd_16s', 'cdi_16s', 'hiv_16s', 'wirbel_crc_species'] models=['prevalence', 'logreg_l2', 'logreg_l1', 'elasticnet', 'random_forest', 'gradient_boost', 'svm_rbf', 'knn'] seeds=[0, 1, 2, 3, 4]
+2026-12-23 11:48:00,665 run_all INFO stage 0: building cached datasets
+2026-12-23 11:49:03,349 run_all INFO === stage e11 ===
+2026-12-23 11:50:15,487 run_all INFO mode=full tasks=['crc_16s', 'ob_16s', 'ibd_16s', 'cdi_16s', 'hiv_16s', 'wirbel_crc_species'] models=['prevalence', 'logreg_l2', 'logreg_l1', 'elasticnet', 'random_forest', 'gradient_boost', 'svm_rbf', 'knn'] seeds=[0, 1, 2, 3, 4]
+2026-12-23 11:50:15,487 run_all INFO stage 0: building cached datasets
+2026-12-23 11:51:37,510 run_all INFO === stage e12 ===
+2026-12-23 11:51:38,101 run_all ERROR stage e12 FAILED
+Traceback (most recent call last):
+  File "/home/user/2026_end_1/Target_Journal_Submission/code/run_all.py", line 104, in main
+    from experiments.e12_component_search import run as r
+  File "/home/user/2026_end_1/Target_Journal_Submission/code/experiments/e12_component_search.py", line 44, in <module>
+    from src.training.runner import (Config, get_logger, load_task_cohorts, save_table,
+                                     seeds_for, ensure_dirs)
+ImportError: cannot import name 'seeds_for' from 'src.training.runner' (/home/user/2026_end_1/Target_Journal_Submission/code/src/training/runner.py)
+2026-12-23 11:51:38,102 run_all INFO stage e12 finished in 0.6s
+2026-12-23 11:51:38,103 run_all ERROR stages failed: ['e12']
+2026-12-23 11:52:35,707 run_all INFO mode=full tasks=['crc_16s', 'ob_16s', 'ibd_16s', 'cdi_16s', 'hiv_16s', 'wirbel_crc_species'] models=['prevalence', 'logreg_l2', 'logreg_l1', 'elasticnet', 'random_forest', 'gradient_boost', 'svm_rbf', 'knn'] seeds=[0, 1, 2, 3, 4]
+2026-12-23 11:52:35,708 run_all INFO stage 0: building cached datasets
+2026-12-23 11:53:34,855 run_all INFO === stage e12 ===
+2026-12-23 12:03:31,386 run_all INFO stage e11 finished in 868.0s
+2026-12-23 12:15:46,206 run_all ERROR stage e12 FAILED
+Traceback (most recent call last):
+  File "/home/user/2026_end_1/Target_Journal_Submission/code/run_all.py", line 113, in main
+    out = r(cfg)
+  File "/home/user/2026_end_1/Target_Journal_Submission/code/experiments/e12_component_search.py", line 144, in run
+    "coverage": cc["coverage"], "ci_lo": cc["lo"], "ci_hi": cc["hi"],
+                                         ~~^^^^^^
+KeyError: 'lo'
+2026-12-23 12:15:46,212 run_all INFO stage e12 finished in 1331.4s
+2026-12-23 12:15:46,213 run_all ERROR stages failed: ['e12']
+2026-12-23 12:19:50,257 run_all INFO mode=full tasks=['crc_16s', 'ob_16s', 'ibd_16s', 'cdi_16s', 'hiv_16s', 'wirbel_crc_species'] models=['prevalence', 'logreg_l2', 'logreg_l1', 'elasticnet', 'random_forest', 'gradient_boost', 'svm_rbf', 'knn'] seeds=[0, 1, 2, 3, 4]
+2026-12-23 12:19:50,257 run_all INFO stage 0: building cached datasets
+2026-12-23 12:20:37,540 run_all INFO === stage figures ===
+2026-12-23 12:20:47,036 run_all INFO stage figures finished in 9.5s
+2026-12-23 12:30:09,208 run_all INFO mode=quick tasks=['cdi_16s', 'crc_16s'] models=['prevalence', 'logreg_l2', 'random_forest'] seeds=[0]
+2026-12-23 12:30:09,208 run_all INFO stage 0: building cached datasets
+2026-12-23 12:31:08,319 run_all INFO === stage e1 ===
+2026-12-23 12:31:21,451 run_all INFO stage e1 finished in 13.1s
+2026-12-23 12:35:15,377 run_all INFO mode=full tasks=['crc_16s', 'ob_16s', 'ibd_16s', 'cdi_16s', 'hiv_16s', 'wirbel_crc_species'] models=['prevalence', 'logreg_l2', 'logreg_l1', 'elasticnet', 'random_forest', 'gradient_boost', 'svm_rbf', 'knn'] seeds=[0, 1, 2, 3, 4]
+2026-12-23 12:35:15,377 run_all INFO stage 0: building cached datasets
+2026-12-23 12:36:15,801 run_all INFO === stage figures ===
+2026-12-23 12:36:27,565 run_all INFO stage figures finished in 11.8s

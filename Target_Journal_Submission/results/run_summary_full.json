@@ -1,7 +1,7 @@
 {
  "figures": {
   "status": "ok",
-  "seconds": 6.3,
+  "seconds": 11.8,
   "result": {
    "figures": {
     "made": [
@@ -30,12 +30,14 @@
      "table_ablation",
      "table_design",
      "table_efficiency",
-     "table_deployment_delta"
+     "table_deployment_delta",
+     "table_auroc_level",
+     "table_component_search"
     ],
     "skipped": []
    }
   }
  },
- "_total_seconds": 6.3,
+ "_total_seconds": 11.8,
  "_mode": "full"
 }

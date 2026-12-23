@@ -181,6 +181,39 @@ def _e7_nested_diff(col: str):
     return p[1] - p[0]
 
 
+def _e11_shape(setting: str, col: str) -> float:
+    d = R("e11_shapes")
+    return float(d[d.setting == setting][col].iloc[0])
+
+
+def _e11_gap(procedure: str) -> float:
+    """Spread of a procedure's coverage across the three AUROC-distribution shapes."""
+    d = R("e11_summary")
+    p = d[d.procedure == procedure].pivot_table(index="K", columns="setting",
+                                                values="coverage_observed")
+    per_setting = d[d.procedure == procedure].groupby("setting").apply(
+        lambda g: g.coverage_observed.mean(), include_groups=False)
+    return float(per_setting.max() - per_setting.min())
+
+
+def _e12_val(procedure: str, col: str) -> float:
+    d = R("e12_summary")
+    return float(d[d.procedure == procedure][col].iloc[0])
+
+
+def _e12_closer() -> float:
+    d = R("e12_summary")
+    ref = d[d.procedure == "naive_pi"].abs_gap_to_nominal.iloc[0]
+    return float((d.abs_gap_to_nominal < ref).sum())
+
+
+def _e12_width_penalty() -> float:
+    """How much wider the closest-to-nominal variant is than the simple t PI, in %."""
+    d = R("e12_summary").sort_values("abs_gap_to_nominal")
+    ref = d[d.procedure == "naive_pi"].mean_width.iloc[0]
+    return float(100.0 * (d.mean_width.iloc[0] / ref - 1.0))
+
+
 def _e2_task_median(task: str, col: str) -> float:
     """Median over the seven non-trivial families, as section 3.2's table reports it."""
     d = R("e2_decomposition")
@@ -300,6 +333,33 @@ CLAIMS: list[tuple[str, float, float, callable]] = [
      lambda: _e9_corr("ncpi")),
     ("3.9: naive_pi coverage-vs-Bray-Curtis correlation is -0.266", -0.266, 0.002,
      lambda: _e9_corr("naive_pi")),
+    # --- E11: AUROC-level heterogeneity -------------------------------------- #
+    ("3.3b: E11 realised AUROC kurtosis, heavy-tailed arm, is 5.32", 5.32, 0.01,
+     lambda: _e11_shape("AUROC-level heavy-tailed", "realised_true_auroc_kurtosis")),
+    ("3.3b: E11 realised AUROC kurtosis, bimodal arm, is 2.54", 2.54, 0.01,
+     lambda: _e11_shape("AUROC-level bimodal", "realised_true_auroc_kurtosis")),
+    ("3.3b: E11 realised AUROC kurtosis, normal arm, is 3.01", 3.01, 0.01,
+     lambda: _e11_shape("AUROC-level normal", "realised_true_auroc_kurtosis")),
+    ("3.3b: naive_pi coverage varies by at most 0.004 across the three shapes", 0.004, 0.001,
+     lambda: _e11_gap("naive_pi")),
+    ("3.3b: naive_ci coverage varies by 0.0485 across the three shapes", 0.0485, 0.001,
+     lambda: _e11_gap("naive_ci")),
+    ("3.3b: E11 has 36000 interval evaluations", 36000, 0,
+     lambda: float(len(R("e11_auroc_level_sim")))),
+    # --- E12: full component search ------------------------------------------ #
+    ("3.4b: E12 evaluates 18 procedures", 18, 0,
+     lambda: float(R("e12_summary").procedure.nunique())),
+    ("3.4b: E12 has 10368 evaluations over 24 held-out cohorts", 10368, 0,
+     lambda: float(len(R("e12_component_search")))),
+    ("3.4b: no component combination beats the simple t PI on both criteria", 0, 0,
+     lambda: float(R("e12_summary").beats_naive_pi.sum())),
+    ("3.4b: six variants are closer to nominal than the simple t PI", 6, 0,
+     lambda: _e12_closer()),
+    ("3.4b: the closest variant is 43% wider", 43.0, 0.5, lambda: _e12_width_penalty()),
+    ("3.4b: simple t PI coverage in E12 is 0.9705", 0.9705, 0.0005,
+     lambda: _e12_val("naive_pi", "coverage")),
+    ("3.4b: naive CI coverage in E12 is 0.6267", 0.6267, 0.0005,
+     lambda: _e12_val("naive_ci", "coverage")),
     ("3.1: pooled CV is optimistic vs LOCO by a median of 0.086 AUROC",
      0.086, 0.001, lambda: float(
          R("e2_optimism").query("model != 'prevalence'").pooled_minus_loco.median())),

@@ -2,17 +2,18 @@
 
 ## The verdict
 
-> ## **READY TO SUBMIT — conditional on one human check that takes five minutes.**
+> ## **READY TO SUBMIT.**
 >
 > The science, the code, the audits and the manuscript are complete and internally
-> consistent. **One thing must be confirmed by a human before submission: that
-> *Briefings in Bioinformatics* accepts original research of this type.** The journal's
-> author guidelines returned HTTP 403 to every automated request, so it could not be
-> settled here, and sources disagree.
+> consistent. The venue question that previously blocked this is **resolved**: PubMed shows
+> that 1179 of 1358 (86.8%) of *Briefings in Bioinformatics* articles in 2025-2026 are not
+> reviews, and the journal published a critical audit of evaluation practice in this exact
+> genre in 2026 (doi 10.1093/bib/bbag698).
 >
-> If the answer is no, the manuscript goes to ***Bioinformatics*** (OUP, IF 5.5, verified
-> 23-day median to first decision) **unchanged**. No experiment, number or claim depends
-> on which of the two it is.
+> What remains for a human is formatting, not acceptance: the author guidelines return
+> HTTP 403 to automated requests, so word limit, abstract format, Key Points and reference
+> style should be checked against the live page. Authors, affiliations, ORCIDs, funding and
+> conflicts must also be filled in.
 
 ---
 
@@ -20,10 +21,10 @@
 
 | Gate | Command | Result |
 |---|---|---|
-| Every manuscript number recomputed from result files | `audit_claims.py --strict` | **81 / 81 verified** |
+| Every manuscript number recomputed from result files | `audit_claims.py --strict` | **94 / 94 verified** |
 | Internal consistency | `check_consistency.py --strict` | **0 problems** |
-| Test suite | `pytest tests/` | **47 passed, 0 skipped** |
-| Citations | `verify_citations.py` | **35 verified, 0 need attention**, 2 not machine-checkable |
+| Test suite | `pytest tests/` | **53 passed, 0 skipped** |
+| Citations | `verify_citations.py` | **37 verified, 0 need attention** (the 2 JMLR entries now checked against jmlr.org) |
 | Pipeline from clean state | `run_all.py --mode quick` | **exit 0, 82 s** |
 | Published results unaffected by a quick run | MD5 over `results/*.csv` | **identical** |
 
@@ -59,18 +60,33 @@ The first two exit non-zero on any mismatch. They are gates, not reports.
 | 9 | Associate editor | The venue may not accept original research — the top open risk |
 | 10 | Final adversarial | Five uncited references; and my own consistency checker was wrong twice |
 
-## 4 What this paper does not do
+## 4 Risks closed since the first final audit
+
+| Risk | Was | Now |
+|---|---|---|
+| Journal scope | **the top risk, unresolved** | **closed** — 86.8% of BiB output is non-review; direct genre precedent found |
+| Our method fails to beat the simple one | reads as a failed paper | **closed** — all 16 component combinations searched; none wins; 10 368 evaluations |
+| Simulator realism | arms tested feature-level only, by our own admission | **closed** — built the AUROC-level generator; kurtosis 2.54–5.32; recommended interval moves 0.004 |
+| One environment | unverified | **closed** — second stack (numpy/scipy/pandas all different): bit-identical |
+| 2 references unverifiable | flagged for a human | **closed** — verified against jmlr.org; verifier gained a third source |
+| No systematic search | bare admission | **reduced** — exact queries, counts, titles and a written reading; nothing refutes the four claims |
+| Prior art not fully read | Steyerberg readable in part | **closed** — full text obtained; the earlier PMC id pointed at an unrelated paper |
+
+## 5 What this paper still does not do
 
 Stated in the manuscript, not only here:
 
-1. **No systematic literature review.** The four novelty absences are "searched for and not found".
-2. **Gut microbiome only** — one body site, though five diseases and two technologies.
-3. **Steyerberg et al. 2019 read only in part** (~first third; publisher 403, PMC copy truncated). Claims about its contents are hedged accordingly.
-4. **Two JMLR references not machine-verifiable** (no DOI, not in PubMed) — flagged, not silently passed.
-5. **Misspecification arms test feature-level, not AUROC-level, non-normality** — the CLT flattens the difference.
-6. **Coverage analysis needs K ≥ 4**, so the two three-cohort tasks, where the problem is worst, contribute to the decomposition but not to the coverage result.
-7. **One machine, one library set, no container image.**
-8. **Journal formatting requirements unverified** — word limits, abstract format, Key Points, reference style, figure limits.
+1. **Gut microbiome only** — one body site, though five diseases and two technologies. The
+   simulations contain no microbiome structure, which is the argument that the conclusions
+   are not an artefact of the assay, but a second modality was not tested.
+2. **The four novelty absences rest on a keyword search**, not a systematic review. One of
+   the four searches returned only five records.
+3. **Coverage analysis needs K >= 4**, so the two three-cohort tasks contribute to the
+   decomposition but not the coverage result.
+4. **The AUROC-level heavy-tailed arm loses spread to clipping** (SD 0.067 vs 0.075), making
+   it mildly easier to cover.
+5. **One machine, one OS, one CPU architecture, no container image.**
+6. **Journal formatting requirements unverified** (HTTP 403).
 
 ## 5 The submission package
 

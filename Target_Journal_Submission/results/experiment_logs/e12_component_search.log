@@ -1,0 +1,4 @@
+2026-12-23 11:53:35,390 e12_component_search INFO E12: deployment shift fixed at delta=0.00300
+2026-12-23 11:53:35,420 e12_component_search INFO E12: cdi_16s has 3 cohorts, needs >=4 - skipped
+2026-12-23 11:53:35,424 e12_component_search INFO E12: hiv_16s has 3 cohorts, needs >=4 - skipped
+2026-12-23 11:53:35,558 e12_component_search INFO E12: 576 fold evaluations x 18 procedures

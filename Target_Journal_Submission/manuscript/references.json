@@ -394,7 +394,14 @@
   "year": 2010,
   "journal": "Journal of Machine Learning Research",
   "volume": "11",
-  "not_indexed": "JMLR issues no DOI and is not indexed in PubMed; this entry cannot be checked against either source and must be confirmed by a human against the journal's own table of contents."
+  "authors": [
+   "Cawley GC",
+   "Talbot NLC"
+  ],
+  "issue": "70",
+  "pages": "2079-2107",
+  "url": "https://www.jmlr.org/papers/v11/cawley10a.html",
+  "verified_against": "the journal's own table of contents at jmlr.org (JMLR issues no DOI and is not in PubMed)"
  },
  {
   "key": "dietterich1998",
@@ -442,7 +449,21 @@
   "year": 2011,
   "journal": "Journal of Machine Learning Research",
   "volume": "12",
-  "not_indexed": "JMLR issues no DOI and is not indexed in PubMed; this entry cannot be checked against either source and must be confirmed by a human against the journal's own table of contents."
+  "authors": [
+   "Pedregosa F",
+   "Varoquaux G",
+   "Gramfort A",
+   "Michel V",
+   "Thirion B",
+   "Grisel O",
+   "Blondel M",
+   "Prettenhofer P",
+   "Weiss R"
+  ],
+  "issue": "85",
+  "pages": "2825-2830",
+  "url": "https://www.jmlr.org/papers/v12/pedregosa11a.html",
+  "verified_against": "the journal's own table of contents at jmlr.org (JMLR issues no DOI and is not in PubMed)"
  },
  {
   "key": "cochran1954",

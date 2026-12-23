@@ -92,3 +92,31 @@
 2026-12-23 08:08:12,660 figures INFO wrote /home/user/2026_end_1/Target_Journal_Submission/figures/fig11_error_analysis.pdf
 2026-12-23 08:08:12,967 figures INFO wrote /home/user/2026_end_1/Target_Journal_Submission/figures/fig12_efficiency.pdf
 2026-12-23 08:08:12,967 figures INFO figures made=['fig_design', 'fig_cohorts', 'fig_forest', 'fig_decomposition', 'fig_ci_vs_pi', 'fig_coverage_real', 'fig_coverage_sim', 'fig_ablation', 'fig_power', 'fig_optimism', 'fig_learning_curve', 'fig_error_analysis', 'fig_efficiency'] skipped=[]
+2026-12-23 12:20:39,094 figures INFO wrote /home/user/2026_end_1/Target_Journal_Submission/figures/fig1_design.pdf
+2026-12-23 12:20:39,785 figures INFO wrote /home/user/2026_end_1/Target_Journal_Submission/figures/fig2_cohorts.pdf
+2026-12-23 12:20:40,765 figures INFO wrote /home/user/2026_end_1/Target_Journal_Submission/figures/fig3_forest.pdf
+2026-12-23 12:20:41,418 figures INFO wrote /home/user/2026_end_1/Target_Journal_Submission/figures/fig4_decomposition.pdf
+2026-12-23 12:20:41,728 figures INFO wrote /home/user/2026_end_1/Target_Journal_Submission/figures/fig5_ci_vs_pi.pdf
+2026-12-23 12:20:42,220 figures INFO wrote /home/user/2026_end_1/Target_Journal_Submission/figures/fig6_coverage_real.pdf
+2026-12-23 12:20:43,647 figures INFO wrote /home/user/2026_end_1/Target_Journal_Submission/figures/fig7_coverage_sim.pdf
+2026-12-23 12:20:44,082 figures INFO wrote /home/user/2026_end_1/Target_Journal_Submission/figures/fig8_ablation.pdf
+2026-12-23 12:20:44,952 figures INFO wrote /home/user/2026_end_1/Target_Journal_Submission/figures/fig9_power.pdf
+2026-12-23 12:20:45,359 figures INFO wrote /home/user/2026_end_1/Target_Journal_Submission/figures/fig10_optimism.pdf
+2026-12-23 12:20:45,846 figures INFO wrote /home/user/2026_end_1/Target_Journal_Submission/figures/fig13_learning_curve.pdf
+2026-12-23 12:20:46,521 figures INFO wrote /home/user/2026_end_1/Target_Journal_Submission/figures/fig11_error_analysis.pdf
+2026-12-23 12:20:46,939 figures INFO wrote /home/user/2026_end_1/Target_Journal_Submission/figures/fig12_efficiency.pdf
+2026-12-23 12:20:46,939 figures INFO figures made=['fig_design', 'fig_cohorts', 'fig_forest', 'fig_decomposition', 'fig_ci_vs_pi', 'fig_coverage_real', 'fig_coverage_sim', 'fig_ablation', 'fig_power', 'fig_optimism', 'fig_learning_curve', 'fig_error_analysis', 'fig_efficiency'] skipped=[]
+2026-12-23 12:36:17,162 figures INFO wrote /home/user/2026_end_1/Target_Journal_Submission/figures/fig1_design.pdf
+2026-12-23 12:36:18,307 figures INFO wrote /home/user/2026_end_1/Target_Journal_Submission/figures/fig2_cohorts.pdf
+2026-12-23 12:36:20,031 figures INFO wrote /home/user/2026_end_1/Target_Journal_Submission/figures/fig3_forest.pdf
+2026-12-23 12:36:20,763 figures INFO wrote /home/user/2026_end_1/Target_Journal_Submission/figures/fig4_decomposition.pdf
+2026-12-23 12:36:21,166 figures INFO wrote /home/user/2026_end_1/Target_Journal_Submission/figures/fig5_ci_vs_pi.pdf
+2026-12-23 12:36:21,661 figures INFO wrote /home/user/2026_end_1/Target_Journal_Submission/figures/fig6_coverage_real.pdf
+2026-12-23 12:36:23,782 figures INFO wrote /home/user/2026_end_1/Target_Journal_Submission/figures/fig7_coverage_sim.pdf
+2026-12-23 12:36:24,220 figures INFO wrote /home/user/2026_end_1/Target_Journal_Submission/figures/fig8_ablation.pdf
+2026-12-23 12:36:25,191 figures INFO wrote /home/user/2026_end_1/Target_Journal_Submission/figures/fig9_power.pdf
+2026-12-23 12:36:25,742 figures INFO wrote /home/user/2026_end_1/Target_Journal_Submission/figures/fig10_optimism.pdf
+2026-12-23 12:36:26,272 figures INFO wrote /home/user/2026_end_1/Target_Journal_Submission/figures/fig13_learning_curve.pdf
+2026-12-23 12:36:26,987 figures INFO wrote /home/user/2026_end_1/Target_Journal_Submission/figures/fig11_error_analysis.pdf
+2026-12-23 12:36:27,441 figures INFO wrote /home/user/2026_end_1/Target_Journal_Submission/figures/fig12_efficiency.pdf
+2026-12-23 12:36:27,441 figures INFO figures made=['fig_design', 'fig_cohorts', 'fig_forest', 'fig_decomposition', 'fig_ci_vs_pi', 'fig_coverage_real', 'fig_coverage_sim', 'fig_ablation', 'fig_power', 'fig_optimism', 'fig_learning_curve', 'fig_error_analysis', 'fig_efficiency'] skipped=[]

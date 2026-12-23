@@ -1,0 +1,19 @@
+Procedure,Coverage (95% cluster CI),Mean width,Beats simple t PI
+variant[hksj+s2new+delta],0.939 (0.901-0.958),0.630618923611111,no
+variant[s2new+delta],0.939 (0.901-0.958),0.630618923611111,no
+variant[delta],0.938 (0.898-0.958),0.5536428819444444,no
+variant[hksj+delta],0.938 (0.898-0.958),0.5536428819444444,no
+variant[noise+s2new+delta],0.936 (0.896-0.958),0.5632753472222222,no
+variant[noise+hksj+s2new+delta],0.936 (0.896-0.958),0.5632753472222222,no
+Naive t prediction interval,0.970 (0.924-1.000),0.4423571180555555,no
+variant[hksj],0.977 (0.938-1.000),0.5548232638888888,no
+variant[none],0.977 (0.938-1.000),0.5548232638888888,no
+variant[noise+hksj+s2new],0.977 (0.938-1.000),0.5642144097222223,no
+variant[noise+s2new],0.977 (0.938-1.000),0.5642144097222223,no
+variant[hksj+s2new],0.981 (0.943-1.000),0.632189236111111,no
+variant[s2new],0.981 (0.943-1.000),0.632189236111111,no
+variant[noise+hksj],0.892 (0.809-0.962),0.4183678819444444,no
+variant[noise],0.892 (0.809-0.962),0.4183678819444444,no
+variant[noise+delta],0.861 (0.780-0.927),0.4176965277777777,no
+variant[noise+hksj+delta],0.861 (0.780-0.927),0.4176965277777777,no
+Naive CI for the mean,0.627 (0.505-0.741),0.1866121527777777,no

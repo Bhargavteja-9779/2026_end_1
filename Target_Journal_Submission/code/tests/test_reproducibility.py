@@ -221,3 +221,90 @@ def test_series_identity_is_not_carried_by_colour_alone():
     assert len(set(PALETTE)) == len(PALETTE), "duplicate colour in the palette"
     assert len(set(MARKERS)) == len(MARKERS), "duplicate marker"
     assert len(set(map(str, LINESTYLES))) == len(LINESTYLES), "duplicate line style"
+
+
+# --------------------------------------------------------------------------- #
+# AUROC-level simulator (E11)
+# --------------------------------------------------------------------------- #
+def test_auroc_target_simulator_hits_the_requested_auroc():
+    """The whole point of this generator is that theta_g is set, not hoped for."""
+    from src.simulation.generator import AurocTargetSimulator, AurocSimConfig
+    from src.evaluation.metrics import auroc
+    for target in (0.60, 0.75, 0.90):
+        sim = AurocTargetSimulator(AurocSimConfig(auroc_mean=target, auroc_sd=0.0, seed=3))
+        co, lat = sim.draw_cohort(60000, "t")
+        realised = auroc(co.y, co.X @ sim.u)
+        assert abs(realised - target) < 0.01, (target, realised)
+        assert abs(lat["theta_g"] - target) < 1e-9
+
+
+def test_auroc_target_shapes_are_matched_in_mean_but_differ_in_kurtosis():
+    """Matched first two moments, different shape - otherwise the arm is confounded."""
+    import numpy as np
+    from scipy import stats
+    from src.simulation.generator import AurocTargetSimulator, AurocSimConfig
+    out = {}
+    for dist in ("normal", "t3", "mixture"):
+        sim = AurocTargetSimulator(AurocSimConfig(auroc_dist=dist, auroc_mean=0.75,
+                                                  auroc_sd=0.08, seed=11))
+        rng = np.random.default_rng(11)
+        th = np.array([sim._draw_theta(rng) for _ in range(20000)])
+        out[dist] = (th.mean(), th.std(ddof=1), stats.kurtosis(th, fisher=False))
+    means = [v[0] for v in out.values()]
+    assert max(means) - min(means) < 0.005, out
+    # and the shapes must actually differ, or the misspecification arm tests nothing
+    assert out["t3"][2] > 4.5, out
+    assert out["mixture"][2] < 2.8, out
+    assert 2.8 < out["normal"][2] < 3.2, out
+
+
+def test_auroc_target_rejects_unknown_distribution():
+    import numpy as np
+    import pytest
+    from src.simulation.generator import AurocTargetSimulator, AurocSimConfig
+    sim = AurocTargetSimulator(AurocSimConfig(auroc_dist="lognormal"))
+    with pytest.raises(ValueError):
+        sim._draw_theta(np.random.default_rng(0))
+
+
+def test_separation_for_auroc_is_the_binormal_inverse():
+    """d = sqrt(2) Phi^-1(theta) is the identity the construction rests on."""
+    import numpy as np
+    from scipy import stats
+    from src.simulation.generator import AurocTargetSimulator
+    for theta in (0.55, 0.7, 0.85, 0.95):
+        d = AurocTargetSimulator.separation_for_auroc(theta)
+        assert abs(stats.norm.cdf(d / np.sqrt(2.0)) - theta) < 1e-12
+
+
+# --------------------------------------------------------------------------- #
+# Component search (E12)
+# --------------------------------------------------------------------------- #
+def test_hksj_switch_is_inert_under_paule_mandel():
+    """Confirms algebraically what E12 observes in all 8 pairs: HKSJ changes nothing.
+
+    If this ever fails, the claim in section 3.4 that the eight pairs are identical is
+    no longer safe and the table must be re-read, not the test relaxed.
+    """
+    import numpy as np
+    from src.statistics.intervals import ncpi_variant
+    rng = np.random.default_rng(0)
+    for _ in range(25):
+        k = int(rng.integers(3, 10))
+        theta = rng.uniform(0.5, 0.95, k)
+        s2 = rng.uniform(1e-4, 5e-3, k)
+        for noise in (True, False):
+            for s2new in (True, False):
+                a = ncpi_variant(theta, s2, hksj=True, noise_separated=noise,
+                                 include_s2_new=s2new, method="paule_mandel")
+                b = ncpi_variant(theta, s2, hksj=False, noise_separated=noise,
+                                 include_s2_new=s2new, method="paule_mandel")
+                assert abs(a.width - b.width) < 1e-12
+                assert abs(a.lower - b.lower) < 1e-12
+
+
+def test_component_search_covers_all_sixteen_combinations():
+    from experiments.e12_component_search import _combos
+    labels = [lab for _bits, lab in _combos()]
+    assert len(labels) == 16 and len(set(labels)) == 16
+    assert "none" in labels and "noise+hksj+s2new+delta" in labels

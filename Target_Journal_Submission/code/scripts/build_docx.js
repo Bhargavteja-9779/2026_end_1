@@ -52,6 +52,13 @@ const SYM = {
   "\\lesssim":"\u2272", "\\sim":"~", "\\pm":"\u00b1", "\\cdot":"\u00b7",
   "\\times":"\u00d7", "\\sum":"\u2211", "\\dots":"\u2026", "\\approx":"\u2248",
   "\\log":"log", "\\sqrt":"\u221a",
+  // Greek letters the manuscript uses or could use. A missing entry leaves the raw
+  // command on the page, which is why check_rendered_docx.py scans for "\\word".
+  "\\Phi":"\u03a6", "\\Sigma":"\u03a3", "\\Omega":"\u03a9", "\\Lambda":"\u039b",
+  "\\Gamma":"\u0393", "\\Theta":"\u0398", "\\beta":"\u03b2", "\\sigma":"\u03c3",
+  "\\epsilon":"\u03b5", "\\rho":"\u03c1", "\\nu":"\u03bd", "\\lambda":"\u03bb",
+  "\\gamma":"\u03b3", "\\delta":"\u03b4", "\\pi":"\u03c0", "\\phi":"\u03c6",
+  "\\neq":"\u2260", "\\to":"\u2192", "\\infty":"\u221e", "\\propto":"\u221d",
 };
 
 function tex2uni(src) {
@@ -84,11 +91,13 @@ function runs(text, base = {}) {
   while ((m = re.exec(text)) !== null) {
     push(text.slice(last, m.index), {});
     const tok = m[0];
-    if (tok.startsWith("**")) push(tok.slice(2, -2), { bold: true });
+    // Emphasis can wrap maths ("**Naive $t$ prediction interval**"). Matching the bold
+    // span first would otherwise emit the "$t$" literally, so recurse into it.
+    if (tok.startsWith("**")) out.push(...runs(tok.slice(2, -2), { ...base, bold: true }));
     else if (tok.startsWith("`")) push(tok.slice(1, -1), { font: "Consolas", size: 20 });
     else if (tok.startsWith("$$")) push(tex2uni(tok.slice(2, -2)), { italics: true });
     else if (tok.startsWith("$")) push(tex2uni(tok.slice(1, -1)), { italics: true });
-    else push(tok.slice(1, -1), { italics: true });
+    else out.push(...runs(tok.slice(1, -1), { ...base, italics: true }));
     last = m.index + tok.length;
   }
   push(text.slice(last), {});
@@ -193,10 +202,20 @@ while (i < lines.length) {
   }
 
   if (ln.trim().startsWith("$$")) {                     // display math
+    // A one-line "$$ ... $$" closes on the same line. Treating it as the OPENING of a
+    // multi-line block swallows every following paragraph up to the next display
+    // equation and renders it as one centred italic blob - which is what happened, and
+    // which the schema validator and a word count both pass happily. Hence this check.
+    const t = ln.trim();
     const block = [];
-    block.push(lines[i++].trim().replace(/^\$\$/, ""));
-    while (i < lines.length && !lines[i].includes("$$")) block.push(lines[i++].trim());
-    if (i < lines.length) block.push(lines[i++].replace(/\$\$/, "").trim());
+    if (t.length > 4 && t.endsWith("$$")) {
+      block.push(t.slice(2, -2));
+      i++;
+    } else {
+      block.push(lines[i++].trim().replace(/^\$\$/, ""));
+      while (i < lines.length && !lines[i].includes("$$")) block.push(lines[i++].trim());
+      if (i < lines.length) block.push(lines[i++].replace(/\$\$/, "").trim());
+    }
     children.push(new Paragraph({
       alignment: AlignmentType.CENTER,
       spacing: { before: 160, after: 160, line: 276 },

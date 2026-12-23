@@ -163,11 +163,40 @@ def pubmed_by_pmid(pmid: str) -> dict | None:
     }
 
 
+def jmlr(url: str) -> dict | None:
+    """Read a reference straight off the journal's own abstract page.
+
+    JMLR issues no DOI and is not indexed in PubMed, so the other two sources cannot
+    confirm its papers. Its abstract pages are plain static HTML and are the
+    authoritative record, which makes this a real check rather than an exemption: the
+    two entries that used to be reported as unverifiable are now verified here.
+    """
+    import html as _html
+    raw = _get(url)
+    if not raw:
+        return None
+    txt = raw.decode("utf-8", "replace") if isinstance(raw, bytes) else raw
+    txt = re.sub(r"<script.*?</script>", "", txt, flags=re.S | re.I)
+    strip = lambda h: _html.unescape(re.sub(r"<[^>]+>", "", h)).strip()
+    t = re.search(r"<h2>(.*?)</h2>", txt, re.S)
+    a = re.search(r"<i>(.*?)</i>", txt, re.S)
+    v = re.search(r"(\d+)\((\d+)\):(\d+)[^,]*,\s*(\d{4})", txt)
+    if not t:
+        return None
+    out = {"title": strip(t.group(1))}
+    if a:
+        out["authors"] = [x.strip() for x in strip(a.group(1)).split(",") if x.strip()]
+    if v:
+        out["volume"], out["year"] = v.group(1), int(v.group(4))
+    return out
+
+
 def check(entry: dict) -> dict:
     """Verify one entry; return the stored values, what was found, and the verdict."""
     found, blocked = None, None
     for source, fn in (("doi", lambda: crossref(entry["doi"])),
                        ("pmid", lambda: pubmed_by_pmid(str(entry["pmid"]))),
+                       ("url", lambda: jmlr(entry["url"])),
                        ("title", lambda: pubmed_by_title(entry["title"]))):
         if found is not None or not entry.get(source):
             continue
