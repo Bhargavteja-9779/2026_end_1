@@ -2,8 +2,8 @@
 
 Every quantitative claim in the manuscript, recomputed from the result files. A claim that cannot be recomputed, or that disagrees with the recomputation, must be corrected in the manuscript — not here.
 
-- claims checked: **58**
-- agreeing with the results: **58**
+- claims checked: **65**
+- agreeing with the results: **65**
 - disagreeing: **0**
 
 | claim | in manuscript | recomputed | |
@@ -55,6 +55,13 @@ Every quantitative claim in the manuscript, recomputed from the result files. A 
 | 3.6: 168 model-family pairs | 168 | 168 | OK |
 | 3.10: HIV LOCO AUROC, worst family mean, is 0.345 | 0.345 | 0.345407 | OK |
 | 3.10: HIV LOCO AUROC, best family mean, is 0.446 | 0.446 | 0.445533 | OK |
+| 3.7: Spearman between I2 on the AUROC and logit scales is 0.992 | 0.992 | 0.992481 | OK |
+| 3.10: median cross-cohort CV of AUROC is 0.125 | 0.125 | 0.124953 | OK |
+| 3.10: median cross-cohort CV of Brier is 0.234 | 0.234 | 0.234172 | OK |
+| 3.10: Brier CV exceeds AUROC CV in 27 of 36 combinations | 27 | 27 | OK |
+| 3.10: there are 36 task-family combinations with a Brier CV | 36 | 36 | OK |
+| 3.10: Spearman(AUROC, Brier) across folds is -0.778 | -0.778 | -0.778401 | OK |
+| 3.10: Brier is missing for 29 of 690 folds (all RBF-SVM) | 29 | 29 | OK |
 | 3.7: tau identical in 7 of 12 tuned-vs-untuned combinations | 7 | 7 | OK |
 | 3.7: max paired change in tau from tuning is 0.0107 | 0.0107 | 0.0107 | OK |
 | 3.7: max paired change in mean AUROC from tuning is 0.048 | 0.048 | 0.0482 | OK |

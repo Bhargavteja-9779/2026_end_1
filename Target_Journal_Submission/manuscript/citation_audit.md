@@ -1,9 +1,9 @@
 # Citation audit
 
-Every reference checked against Crossref (by DOI) and/or PubMed (by PMID or exact title). An entry that could not be matched to a record is marked UNVERIFIED and must be corrected or removed from the manuscript.
+Every reference checked against Crossref (by DOI) and/or PubMed (by PMID or exact title). An entry that could not be matched to a record is marked UNVERIFIED and must be corrected or removed from the manuscript. NOT CHECKED means the source would not answer and the check must be re-run; it is not a finding about the reference.
 
-- entries: **33**
-- verified: **31**
+- entries: **37**
+- verified: **35**
 - not indexed by Crossref or PubMed (cannot be checked here): **2**
 - needing attention: **0**
 
@@ -42,6 +42,10 @@ Every reference checked against Crossref (by DOI) and/or PubMed (by PMID or exac
 | `zeller2014crc` | OK | Crossref | — |
 | `gevers2014crohn` | OK | Crossref | — |
 | `goodrich2014` | OK | Crossref | — |
+| `snell2016multivariate` | OK | Crossref | — |
+| `snell2018scale` | OK | Crossref | — |
+| `riley2016external` | OK | Crossref | — |
+| `steyerberg2019heterogeneity` | OK | Crossref | — |
 
 ## Records as returned by the source
 
@@ -141,4 +145,18 @@ Every reference checked against Crossref (by DOI) and/or PubMed (by PMID or exac
 
 **goodrich2014** — OK
   - Goodrich (2014). *Human Genetics Shape the Gut Microbiome*. Cell 159:789-799. [Crossref]
+
+**snell2016multivariate** — OK
+  - Snell (2016). *Multivariate meta-analysis of individual participant data helped externally validate the performance and implementation of a prediction model*. Journal of Clinical Epidemiology 69:40-50. [Crossref]
+
+**snell2018scale** — OK
+  - Snell (2017). *Meta-analysis of prediction model performance across multiple studies: Which scale helps ensure between-study normality for the
+                    <i>C</i>
+                    -statistic and calibration measures?*. Statistical Methods in Medical Research 27:3505-3522. [Crossref]
+
+**riley2016external** — OK
+  - Riley (2016). *External validation of clinical prediction models using big datasets from e-health records or IPD meta-analysis: opportunities and challenges*. BMJ :i3140. [Crossref]
+
+**steyerberg2019heterogeneity** — OK
+  - Steyerberg (2019). *Assessment of heterogeneity in an individual participant data meta‐analysis of prediction models: An overview and illustration*. Statistics in Medicine 38:4290-4309. [Crossref]
 

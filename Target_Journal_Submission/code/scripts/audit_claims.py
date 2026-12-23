@@ -127,6 +127,38 @@ def _e7_fs(space: str) -> pd.DataFrame:
              & (d["transform"] == "log") & (d["feature_space"] == space)]
 
 
+def _logit_scale_spearman() -> float:
+    from scipy.stats import spearmanr
+    d = R("e7_robustness")
+    f = d[(d["variance_estimator"] == "delong") & (d["subsample"] == 0)
+          & (d["nested"] == 0) & (d["min_prevalence"] == 0.05)
+          & (d["transform"] == "log") & (d["feature_space"] == "union")]
+    p = f.pivot_table(index=["task", "model"], columns="scale", values="i2").dropna()
+    return float(spearmanr(p["auroc"], p["logit"]).statistic)
+
+
+def _cv() -> pd.DataFrame:
+    """Cross-cohort coefficient of variation of AUROC and Brier, per task and family."""
+    d = R("e1_loco_folds")
+    f = d[d.model != "prevalence"].dropna(subset=["brier", "auroc"])
+    rows = []
+    for (t, m), g in f.groupby(["task", "model"]):
+        gg = g.groupby("held_out").agg(a=("auroc", "mean"), b=("brier", "mean"))
+        if len(gg) < 3:
+            continue
+        rows.append({"task": t, "model": m,
+                     "cv_auroc": gg.a.std(ddof=1) / gg.a.mean(),
+                     "cv_brier": gg.b.std(ddof=1) / gg.b.mean()})
+    return pd.DataFrame(rows)
+
+
+def _spear_auroc_brier() -> float:
+    from scipy.stats import spearmanr
+    d = R("e1_loco_folds")
+    f = d[d.model != "prevalence"].dropna(subset=["brier", "auroc"])
+    return float(spearmanr(f.auroc, f.brier).statistic)
+
+
 def _e7_nested_diff(col: str):
     """Paired tuned-minus-untuned difference, by task and model."""
     d = R("e7_robustness")
@@ -244,6 +276,21 @@ CLAIMS: list[tuple[str, float, float, callable]] = [
      0.446, 0.002, lambda: float(R("e1_loco_folds").query(
          "task == 'hiv_16s' and model != 'prevalence'")
          .groupby("model").auroc.mean().max())),
+    ("3.7: Spearman between I2 on the AUROC and logit scales is 0.992",
+     0.992, 0.002, lambda: _logit_scale_spearman()),
+    ("3.10: median cross-cohort CV of AUROC is 0.125",
+     0.125, 0.002, lambda: float(_cv()["cv_auroc"].median())),
+    ("3.10: median cross-cohort CV of Brier is 0.234",
+     0.234, 0.002, lambda: float(_cv()["cv_brier"].median())),
+    ("3.10: Brier CV exceeds AUROC CV in 27 of 36 combinations",
+     27, 0, lambda: float((_cv()["cv_brier"] > _cv()["cv_auroc"]).sum())),
+    ("3.10: there are 36 task-family combinations with a Brier CV",
+     36, 0, lambda: float(len(_cv()))),
+    ("3.10: Spearman(AUROC, Brier) across folds is -0.778",
+     -0.778, 0.002, lambda: float(_spear_auroc_brier())),
+    ("3.10: Brier is missing for 29 of 690 folds (all RBF-SVM)",
+     29, 0, lambda: float(R("e1_loco_folds").query(
+         "model != 'prevalence'").brier.isna().sum())),
     ("3.7: tau identical in 7 of 12 tuned-vs-untuned combinations",
      7, 0, lambda: float((_e7_nested_diff("tau").abs() < 1e-9).sum())),
     ("3.7: max paired change in tau from tuning is 0.0107",

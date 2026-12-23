@@ -14,7 +14,10 @@ one and testing on the cohort held out — has become the recommended evaluation
 multi-cohort omics. Its output is a set of per-cohort performance estimates, and these are
 summarised using the statistics of ordinary cross-validation: a mean, a standard
 deviation, a confidence interval, a paired test. Those statistics answer a different
-question from the one readers ask of them.
+question from the one readers ask of them. The clinical-prediction-model literature has
+made this point for a decade and prescribes a prediction interval instead; what is missing
+is not the prescription but evidence about how these procedures behave at the cohort counts
+that actually occur.
 
 **Results.** We audit the protocol on 30 public cohorts spanning five diseases and two
 sequencing technologies, and in a hierarchical simulator with known ground truth. A
@@ -50,8 +53,10 @@ with the paper; both datasets are public and DOI-versioned.
 ## Key Points
 
 - LOCO cross-validation is the recommended multi-cohort omics protocol, but its output is
-  summarised with statistics borrowed from i.i.d. cross-validation that target a
-  different estimand.
+  summarised with statistics borrowed from i.i.d. cross-validation that target a different
+  estimand. The prediction-interval remedy is established in clinical prediction modelling
+  and has not transferred to omics benchmarking; this paper supplies the missing empirical
+  evidence rather than a new estimator.
 - A confidence interval for the mean covers the next cohort 61.1% of the time at nominal
   95%, and gets **worse** as cohorts accumulate (84.8% at $K$=3 → 48.8% at $K$=8).
 - The split between genuine between-cohort heterogeneity and within-cohort sampling noise
@@ -110,20 +115,57 @@ matters here: folds are *cohorts*, each fold estimate carries both a heterogenei
 within-cohort sampling component, and $K$ is small and fixed by nature rather than chosen.
 Those results do not transfer, and their authors do not claim they do.
 
-Every ingredient needed to repair the situation exists already. Random-effects
-meta-analysis supplies heterogeneity estimation [dersimonian1986; paule1982],
-Cochran's $Q$ [cochran1954], $I^2$ [higgins2002quantifying], small-sample standard errors
-[hartung2001; sidik2002] and prediction intervals for a new study
-[higgins2009reevaluation]. DeLong's estimator supplies the within-cohort sampling variance
-of an AUROC and the covariance of two AUROCs on the same samples [delong1988;
-sun2014fastdelong]. The second is the key: a LOCO run already contains per-sample scores
-for every held-out cohort, so the within-cohort variance a decomposition needs is
-available at no cost and is simply discarded.
+**One field has already solved this, and we are not claiming otherwise.** The
+clinical-prediction-model literature, working from individual participant data
+meta-analysis, states the confidence-interval/prediction-interval distinction explicitly
+and has done so for a decade. Snell and colleagues report a prediction interval for the
+c-statistic alongside the confidence interval for its average and define it as indicating
+"the performance expected in a new (external validation) study, similar to those included
+in the meta-analysis" [snell2016multivariate]; Riley and colleagues give the approximate
+construction on the logit scale [riley2016external]; Snell and colleagues examine which
+scale keeps the between-study distribution of the c-statistic approximately normal
+[snell2018scale]; and Steyerberg and colleagues combine leave-one-study-out
+("internal–external") validation with a random-effects meta-analysis reporting $\tau$,
+$I^2$ and prediction intervals across 15 traumatic-brain-injury studies
+[steyerberg2019heterogeneity]. **The recommendation to prefer a prediction interval is
+therefore not new, and any reader who knows that literature should see us say so on the
+first page rather than in a rebuttal letter.**
 
-We claim no novelty in these estimators or in the LOCO protocol. The contribution is an
+What has not happened is the transfer. The multi-cohort omics machine-learning literature
+that popularised LOCO — the meta-analyses this paper's corpus is drawn from included
+[pasolli2016; duvallet2017; wirbel2019; thomas2019] — reports a mean across held-out
+cohorts with a standard deviation or a confidence interval, not a prediction interval, and
+not a heterogeneity estimate. Two communities analyse the same experimental design and only
+one of them has the inferential apparatus for it.
+
+That gap is a reason to write, but it would only justify a tutorial. The questions this
+paper answers are the ones the prediction-interval literature leaves open, and they are
+empirical rather than methodological: nobody has measured how these procedures actually
+behave at the cohort counts that occur in practice. Specifically, we are not aware of prior
+work that (i) **evaluates the empirical coverage** of competing next-cohort procedures by
+holding out whole cohorts and checking whether the interval contained the held-out cohort's
+realised performance, (ii) shows that the confidence interval's coverage of the next cohort
+**degrades as cohorts accumulate**, (iii) **decomposes** the observed cross-cohort spread
+into heterogeneity and within-cohort sampling noise using the per-sample scores a grouped
+run already stores, or (iv) quantifies the **statistical power** of cross-cohort method
+comparison — the cohort count needed to detect a given difference. We state these as
+absences we searched for and did not find, not as proofs of absence; the search was not a
+systematic review, and §4 records its limits.
+
+The machinery is all pre-existing. Random-effects meta-analysis supplies heterogeneity
+estimation [dersimonian1986; paule1982], Cochran's $Q$ [cochran1954], $I^2$
+[higgins2002quantifying], small-sample standard errors [hartung2001; sidik2002] and
+prediction intervals for a new study [higgins2009reevaluation]. DeLong's estimator supplies
+the within-cohort sampling variance of an AUROC and the covariance of two AUROCs on the same
+samples [delong1988; sun2014fastdelong]. The second is the key to (iii): a LOCO run already
+contains per-sample scores for every held-out cohort, so the within-cohort variance a
+decomposition needs is available at no cost and is simply discarded.
+
+We claim no novelty in these estimators, in the LOCO protocol, or in the
+confidence-versus-prediction-interval distinction itself. The contribution is an
 inferential audit of the protocol as practised, organised around five questions (RQ1–RQ5,
 §2.7), each bound to a pre-specified experiment. Two of our own pre-registered
-expectations were falsified by the data and are reported as such (§3.8).
+expectations were falsified by the data and are reported as such (§3.12).
 
 ## 2 Methods
 
@@ -361,7 +403,14 @@ transform yields a higher median $\hat\tau$ (0.058) than log (0.029) or CLR (0.0
 the prevalence filter has a large effect — median $\hat\tau$ is 0.087 ($I^2=0.72$) with no
 filter, 0.031 at 5%, and 0.000 at 20%. Subsampling every cohort to $n=50$ drives the noise
 share to 0.987 and $\hat\tau$ to 0.011, illustrating directly that heterogeneity becomes
-undetectable when cohorts are small.
+undetectable when cohorts are small. The decomposition is also computed on the
+variance-stabilised logit scale, which [snell2018scale] established as keeping the
+between-study distribution of the c-statistic closest to normal; we adopt their result
+rather than re-deriving it. The conclusions are unchanged there: $I^2$, which is scale-free,
+agrees almost exactly between the two scales (Spearman 0.992 over the 12 task–family
+combinations, e.g. 0.867 vs 0.872 for *C. difficile* with logistic regression, 0.000 vs
+0.000 for Crohn's). $\hat\tau$ itself is *not* comparable across scales, being in AUROC
+units in one case and logit units in the other, so we do not compare it.
 
 **Does untuned-model coverage transfer to tuned models?** E3 measures coverage with
 hyperparameters left at their defaults, while E1 reports tuned models; if tuning changed the
@@ -421,7 +470,32 @@ All of this is computationally free. Building one interval takes 0.1–0.2 ms fo
 procedure except the bootstrap (24 ms), which is 0.0008%–0.004% of the model-fitting time
 it annotates (bootstrap 0.40%).
 
-### 3.10 A finding that constrains how these cohorts should be used
+### 3.10 Calibration transfers worse than discrimination
+
+Everything above concerns AUROC, which is a statement about *ranking*. A clinical decision
+depends on calibrated risk, so the obvious question is whether the problem is better or
+worse for calibration. It is worse. Taking the Brier score recorded for every fold
+alongside the AUROC, and comparing the cross-cohort coefficient of variation of each,
+paired within task–family (36 combinations; AUROC and Brier are strongly inversely related
+across folds, Spearman −0.778, $p < 10^{-100}$):
+
+| | median cross-cohort coefficient of variation |
+|---|---|
+| AUROC | 0.125 |
+| Brier score | **0.234** |
+
+The relative cross-cohort spread in calibration is about **1.9 times** that in
+discrimination, and the Brier coefficient of variation exceeds the AUROC one in **27 of 36**
+combinations. A next-cohort interval on AUROC is already close to uninformative at three
+cohorts (§3.3); for calibration the same exercise would be worse still. We report this as a
+direction rather than developing it, because the decomposition machinery used here depends
+on DeLong's closed-form within-cohort variance, which exists for AUROC and not for the Brier
+score — building the equivalent for calibration is a separate piece of work and we do not
+claim to have done it. (Brier is missing for the RBF-SVM folds — 29 of 690 — because that
+estimator provides a decision function rather than calibrated probabilities under the
+scikit-learn version pinned here; AUROC, being rank-based, is unaffected.)
+
+### 3.11 A finding that constrains how these cohorts should be used
 
 Every model family transfers **below chance** on the HIV task: LOCO AUROC 0.345–0.446
 averaged over folds, with individual folds as low as 0.222 and only 4 of 69 fold
@@ -437,7 +511,7 @@ sharpest possible illustration of the paper's point: no interval centred on the 
 the other cohorts would have anticipated it, and a reported "mean ± SD" conveys none of
 it.
 
-### 3.11 Two pre-registered expectations that the data refuted
+### 3.12 Two pre-registered expectations that the data refuted
 
 Recorded here rather than removed. **(i)** We expected naive LOCO prediction intervals to
 *under*-cover, because they ignore between-cohort heterogeneity. They do not: in the pilot
@@ -451,9 +525,14 @@ too noisy to correct for (§3.8).
 
 ## 4 Discussion
 
-**What we are and are not claiming.** We claim no new estimator. Random-effects
-meta-analysis, DeLong variances, prediction intervals for a new study and the LOCO
-protocol itself all predate this work and are cited as such. The contribution is the
+**What we are and are not claiming.** We claim no new estimator, and no credit for the
+confidence-versus-prediction-interval distinction: random-effects meta-analysis, DeLong
+variances, prediction intervals for a new study, the LOCO protocol, and the explicit
+recommendation to report a prediction interval for performance in a new study
+[snell2016multivariate; riley2016external; snell2018scale; steyerberg2019heterogeneity] all
+predate this work and are cited as such. Our assembled procedure did not improve on the
+simple interval that literature already implies (§3.4), which is itself an argument for
+adopting the established recommendation rather than a new one. The contribution is the
 audit: what the reported statistics estimate, what the spread is made of, how the
 procedures behave at the cohort counts that actually occur, how underpowered the
 comparisons are, and what it costs to do better (almost nothing).
@@ -468,6 +547,22 @@ microseconds, and the inputs are already computed. Third, treat a cross-cohort p
 comparison at $K \lesssim 10$ as underpowered unless a power calculation says otherwise;
 at the heterogeneity measured here, differences below roughly 0.07 AUROC are not
 detectable at nine cohorts.
+
+**The recipe, in full.** The recommendation is small enough to state completely. Given
+per-cohort estimates $\hat\theta_1,\dots,\hat\theta_K$ from a LOCO run, with
+$\bar\theta$ their mean and $s$ their sample standard deviation, report
+
+$$\bar\theta \;\pm\; t_{K-1,\,1-\alpha/2}\; s\sqrt{1 + 1/K}$$
+
+as the interval for the next cohort, instead of (or beside) the confidence interval
+$\bar\theta \pm t_{K-1,1-\alpha/2}\, s/\sqrt{K}$. The two differ only by
+$\sqrt{K+1}$, so no new quantity is needed and nothing has to be re-run. Alongside it,
+report $\hat\tau^2$ and the mean within-cohort sampling variance
+$\bar s^2 = K^{-1}\sum_g s_g^2$, taking $s_g^2$ from DeLong on the held-out cohort's
+stored scores, and state the noise share $\bar s^2/(\hat\tau^2 + \bar s^2)$. State $K$
+next to both, and where $\hat\tau^2 = 0$ say "not distinguishable from zero at $K$ = …"
+rather than "homogeneous". That is the whole of it; our implementation is released, but the
+formula above is the contribution a reader needs.
 
 **Why a negative result about our own procedure is the useful one.** We assembled a
 next-cohort interval from published components expecting it to beat the naive one. It did
@@ -493,9 +588,20 @@ cross-cohort differences include their processing decisions — representative o
 re-analysis practice, but not a controlled variable. (vi) Subject-level overlap between
 cohorts can be checked only at the level of the identifiers the sources publish.
 (vii) Within-cohort batch structure cannot be assessed because sequencing-run identifiers
-are not published consistently. (viii) We did not perform a systematic literature review;
-several publisher sites were unreachable from our environment, and we state this rather
-than imply exhaustive coverage. (ix) $\hat\tau = 0$ at small $K$ should never be read as
+are not published consistently. (viii) We did not perform a systematic literature review.
+Several publisher sites were unreachable from our environment — including the full text of
+[steyerberg2019heterogeneity], of which we could read only the first third, so our
+characterisation of what that paper does and does not contain is incomplete and we have
+confined ourselves to what we verified. The four absences listed in §1 are therefore
+"searched for and not found", not proofs of absence, and a referee who knows of prior work
+answering any of them should expect us to cite it and narrow the claim accordingly. (ix) "The next cohort" is a draw from the same population of
+cohorts as the $K$ observed. A clinician wants performance at *their* institution, which is
+not an exchangeable draw from a set of published research cohorts — those are typically
+research-grade, consented and differently case-mixed. The mechanism in §3.9 points the same
+way: coverage degrades with compositional distance from the training cohorts
+($r = -0.309$), so a site unlike the research cohorts is exactly where the interval fails.
+Our interval is therefore a *lower bound* on the uncertainty a deployment faces; a
+confidence interval for the mean is not even that. (x) $\hat\tau = 0$ at small $K$ should never be read as
 "homogeneous"; the test has little power there, and we have flagged this wherever the
 value appears.
 

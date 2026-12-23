@@ -38,7 +38,17 @@ CROSSREF = "https://api.crossref.org/works"
 UA = "citation-verifier/1.0 (automated bibliography check)"
 
 
-def _get(url: str, timeout: int = 30, attempts: int = 4) -> bytes | None:
+class RateLimited(Exception):
+    """The source refused the request often enough that nothing was learned.
+
+    Raised instead of returning None so a transient 429 can never be recorded as
+    "no record found". The two are opposite findings: one says the reference is wrong,
+    the other says the check did not happen, and a verifier that conflates them will
+    sooner or later get a correct reference deleted from a manuscript.
+    """
+
+
+def _get(url: str, timeout: int = 30, attempts: int = 6) -> bytes | None:
     """Fetch with backoff.
 
     Crossref and E-utilities both rate-limit, and a 429 or a transient network error is
@@ -56,17 +66,19 @@ def _get(url: str, timeout: int = 30, attempts: int = 4) -> bytes | None:
                 return None                      # a genuine "no such record"
             if exc.code in (429, 500, 502, 503, 504) and attempt < attempts:
                 time.sleep(delay)
-                delay *= 2
+                delay = min(delay * 2, 60.0)
                 continue
             print(f"    fetch failed: HTTP {exc.code}", file=sys.stderr)
+            if exc.code in (429, 500, 502, 503, 504):
+                raise RateLimited(f"HTTP {exc.code} after {attempts} attempts") from exc
             return None
         except Exception as exc:  # noqa: BLE001 - transient network problem
             if attempt < attempts:
                 time.sleep(delay)
-                delay *= 2
+                delay = min(delay * 2, 60.0)
                 continue
             print(f"    fetch failed: {type(exc).__name__}: {exc}", file=sys.stderr)
-            return None
+            raise RateLimited(f"{type(exc).__name__} after {attempts} attempts") from exc
     return None
 
 
@@ -153,16 +165,26 @@ def pubmed_by_pmid(pmid: str) -> dict | None:
 
 def check(entry: dict) -> dict:
     """Verify one entry; return the stored values, what was found, and the verdict."""
-    found = None
-    if entry.get("doi"):
-        found = crossref(entry["doi"])
-        time.sleep(1.2)
-    if found is None and entry.get("pmid"):
-        found = pubmed_by_pmid(str(entry["pmid"]))
-        time.sleep(1.2)
-    if found is None and entry.get("title"):
-        found = pubmed_by_title(entry["title"])
-        time.sleep(1.2)
+    found, blocked = None, None
+    for source, fn in (("doi", lambda: crossref(entry["doi"])),
+                       ("pmid", lambda: pubmed_by_pmid(str(entry["pmid"]))),
+                       ("title", lambda: pubmed_by_title(entry["title"]))):
+        if found is not None or not entry.get(source):
+            continue
+        try:
+            found = fn()
+        except RateLimited as exc:
+            blocked = f"{source}: {exc}"
+        time.sleep(2.0)
+
+    if found is None and blocked is not None:
+        # The sources would not answer. Saying "no record found" here would be a false
+        # negative, so it is reported as a check that did not happen.
+        return {"key": entry["key"], "verdict": "NOT CHECKED",
+                "problems": [],
+                "notes": [f"source refused the request ({blocked}); re-run the verifier, "
+                          f"this is not evidence the reference is wrong"],
+                "found": {}}
 
     if found is None:
         # Some venues issue no DOI and are not indexed in PubMed (JMLR, for one).
@@ -229,7 +251,9 @@ def main() -> int:
     lines = ["# Citation audit", "",
              "Every reference checked against Crossref (by DOI) and/or PubMed (by PMID or "
              "exact title). An entry that could not be matched to a record is marked "
-             "UNVERIFIED and must be corrected or removed from the manuscript.", "",
+             "UNVERIFIED and must be corrected or removed from the manuscript. "
+             "NOT CHECKED means the source would not answer and the check must be "
+             "re-run; it is not a finding about the reference.", "",
              f"- entries: **{len(results)}**",
              f"- verified: **{len(ok)}**",
              f"- not indexed by Crossref or PubMed (cannot be checked here): "
