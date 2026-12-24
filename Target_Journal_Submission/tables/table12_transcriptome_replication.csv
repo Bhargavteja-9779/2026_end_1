@@ -1,0 +1,7 @@
+Procedure,Target,Coverage (95% cluster CI),Mean width
+Next-cohort PI (assembled; not recommended),observed,0.964 (0.906-1.000),0.493475084
+Naive t prediction interval,observed,0.906 (0.804-1.000),0.4507286285
+Random-effects PI (HKSJ),true,0.870 (0.696-1.000),0.4622183822
+Random-effects PI,true,0.870 (0.696-1.000),0.4622183822
+Naive CI for the mean,observed,0.783 (0.601-0.920),0.2103423459
+Cohort percentile bootstrap,observed,0.667 (0.449-0.870),0.2084268019

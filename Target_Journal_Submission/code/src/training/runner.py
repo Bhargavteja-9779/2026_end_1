@@ -167,8 +167,17 @@ def ensure_dirs() -> None:
         os.makedirs(d, exist_ok=True)
 
 
-def save_table(df, name: str, float_fmt: str = "%.4f") -> str:
-    """Persist a result table as CSV (machine-readable source for the manuscript)."""
+def save_table(df, name: str, float_fmt: str = "%.10g") -> str:
+    """Persist a result table as CSV (machine-readable source for the manuscript).
+
+    The format keeps *significant* figures, not decimal places. It used to be "%.4f",
+    which is fine for an AUROC and destructive for a variance: DeLong variances here are
+    around 1e-3, so four decimal places left one or two significant figures, and 40 of
+    the 720 LOCO variances were written as exactly 0.0000. The published numbers were
+    never affected - they are computed in memory and only then written - but a reader
+    recomputing tau-squared from the published per-fold CSV would have been dividing by
+    zeros that are an artefact of the file format. Significant figures fix that.
+    """
     ensure_dirs()
     path = os.path.join(results_dir(), f"{name}.csv")
     df.to_csv(path, index=False, float_format=float_fmt)

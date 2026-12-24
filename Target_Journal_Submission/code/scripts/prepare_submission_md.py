@@ -29,6 +29,8 @@ PKG = os.path.dirname(HERE)
 SRC = os.path.join(PKG, "manuscript", "manuscript_v1.md")
 REFS = os.path.join(PKG, "manuscript", "references.json")
 OUT = os.path.join(PKG, "manuscript", "manuscript_submission.md")
+SUP_SRC = os.path.join(PKG, "manuscript", "supplementary.md")
+SUP_OUT = os.path.join(PKG, "manuscript", "supplementary_submission.md")
 
 KEY = re.compile(r"^[a-zA-Z][a-zA-Z0-9]*\d{4}[a-zA-Z0-9]*$")
 SCAFFOLD = [
@@ -96,6 +98,15 @@ def main() -> int:
                   lambda m: "[" + re.sub(r"\s+", " ", m.group(1)) + "]", text)
     text = re.sub(r"\[([^\]\[]+)\]", renumber, text)
 
+    # The supplement is numbered against the SAME order, so [12] means the same work in
+    # both documents. Its citations are appended only if the main text never used them.
+    sup = None
+    if os.path.exists(SUP_SRC):
+        sup = open(SUP_SRC, encoding="utf-8").read()
+        sup = re.sub(r"\[([^\]\[]+)\]",
+                     lambda m: "[" + re.sub(r"\s+", " ", m.group(1)) + "]", sup)
+        sup = re.sub(r"\[([^\]\[]+)\]", renumber, sup)
+
     uncited = sorted(set(refs) - set(order))
     if uncited:
         raise SystemExit(f"references defined but never cited: {uncited}")
@@ -107,6 +118,11 @@ def main() -> int:
     with open(OUT, "w", encoding="utf-8") as fh:
         fh.write(text)
     print(f"wrote {OUT}: {len(order)} references numbered in citation order")
+
+    if sup is not None:
+        with open(SUP_OUT, "w", encoding="utf-8") as fh:
+            fh.write(sup.rstrip() + "\n")
+        print(f"wrote {SUP_OUT}")
     return 0
 
 

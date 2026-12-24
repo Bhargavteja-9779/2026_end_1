@@ -662,12 +662,65 @@ def fig_efficiency() -> list[str]:
 
 
 # --------------------------------------------------------------------------- #
+# --------------------------------------------------------------------------- #
+# F14 - the same comparison on a different assay
+# --------------------------------------------------------------------------- #
+def fig_transcriptome_replication() -> list[str]:
+    """Coverage on 16S microbiome against coverage on blood microarrays.
+
+    Two series, so both are direct-labelled and given different markers as well as
+    different hues: the figure has to survive greyscale printing and colour-vision
+    deficiency, and hue alone would carry the identity otherwise.
+    """
+    mb = _read("e3_coverage_summary")
+    tx = _read("e13_tb_summary")
+    if mb is None or tx is None:
+        return []
+    mb = mb.rename(columns={"cluster_lo": "lo", "cluster_hi": "hi"})
+    tx = tx.rename(columns={"coverage_lo": "lo", "coverage_hi": "hi"})
+    order = ["naive_ci", "bootstrap_pi", "re_pi", "re_pi_hksj", "naive_pi", "ncpi"]
+    order = [o for o in order if o in set(mb["procedure"]) and o in set(tx["procedure"])]
+    mb = mb.set_index("procedure").reindex(order)
+    tx = tx.set_index("procedure").reindex(order)
+
+    _style()
+    fig, ax = plt.subplots(figsize=(7.2, 3.2))
+    y = np.arange(len(order))
+    series = [("Gut microbiome (16S), 24 cohorts", mb, PALETTE[0], MARKERS[0], -0.16),
+              ("Blood transcriptome (array), 6 cohorts", tx, PALETTE[2], "s", 0.16)]
+    for label, d, col, mk, off in series:
+        for i, proc in enumerate(order):
+            r = d.loc[proc]
+            ax.plot([r["lo"], r["hi"]], [i + off] * 2, color=col, lw=2.2,
+                    solid_capstyle="butt", zorder=3)
+            ax.plot([r["coverage"]], [i + off], marker=mk, color=col, markersize=5,
+                    markeredgecolor="white", markeredgewidth=0.7, zorder=4)
+        ax.plot([], [], marker=mk, color=col, lw=2.2, label=label)
+    ax.axvline(0.95, color=MUTED, lw=1.0, ls="--")
+    # Below the lowest row and above the axis, where no interval reaches.
+    ax.text(0.95, -0.72, " nominal 95%", fontsize=7, color=MUTED, va="center")
+    ax.set_yticks(y)
+    ax.set_yticklabels([PROCEDURE_LABELS.get(p, p) for p in order])
+    ax.set_xlim(0.35, 1.06)
+    ax.set_ylim(-1.0, len(order) - 0.4)
+    ax.set_xlabel("empirical coverage of the realised next-cohort AUROC\n"
+                  "(95% cluster bootstrap over held-out cohorts)")
+    ax.grid(axis="y", visible=False)
+    ax.set_title("The ordering of the procedures does not depend on the assay",
+                 loc="left", fontsize=9)
+    # Upper left: the only region no interval occupies, since every procedure covers
+    # at least 60% and the top rows start near 0.8.
+    ax.legend(loc="upper left", frameon=False, fontsize=7.5)
+    return _save(fig, "fig14_transcriptome_replication")
+
+
 def run(cfg=None) -> dict:
     ensure_dirs()
     made, skipped = [], []
     for fn in (fig_design, fig_cohorts, fig_forest, fig_decomposition, fig_ci_vs_pi,
                fig_coverage_real, fig_coverage_sim, fig_ablation, fig_power,
-               fig_optimism, fig_learning_curve, fig_error_analysis, fig_efficiency):
+               fig_optimism, fig_learning_curve, fig_error_analysis, fig_efficiency,
+               fig_transcriptome_replication):
         try:
             out = fn()
             (made if out else skipped).append(fn.__name__)

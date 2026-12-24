@@ -114,3 +114,76 @@ is the better of the two failure modes.
 5. **The cross-environment check covered E1 (quick) and E2**, not all twelve experiments.
    Those two exercise both layers - model fitting and the interval statistics - but a
    difference confined to another experiment would not have been caught.
+
+---
+
+## 8 A third environment, a second interpreter, and a defect in the published files
+
+### 8.1 Python 3.12 as well as 3.13
+
+The second-environment test in §6 varied the libraries but not the interpreter. A third
+environment was therefore built on **Python 3.12.3** with the exact pinned stack
+(numpy 2.5.3, scipy 1.18.1, pandas 3.0.5, scikit-learn 1.10.0, joblib 1.6.0). The
+decomposition and the model-fitting layer were recomputed there.
+
+### 8.2 What that attempt found: the pin has an unstated Python floor
+
+The first attempt was on **Python 3.11**, and it failed outright: numpy 2.5.3 publishes
+no wheel for 3.11, so `pip install -r requirements.txt` cannot resolve. A reader on 3.11
+would have met a resolver error with nothing in the file to explain it. `requirements.txt`
+now states **requires Python >= 3.12**, and the floor is a fact about the pins rather than
+about the code.
+
+### 8.3 What it found next: four decimal places is not enough for a variance
+
+Recomputing τ̂ on 3.12 from the published per-fold CSV disagreed with the published τ̂ by
+up to **1.17 × 10⁻²** — far too large for a floating-point difference. The cause was not
+the interpreter. `save_table` wrote every result file with `float_format="%.4f"`, which is
+ample for an AUROC and destructive for a DeLong variance of order 10⁻³:
+
+| file | variances with ≤ 2 significant figures | written as exactly 0.0000 |
+|---|---|---|
+| `e1_loco_folds.csv` (n = 720) | 97.1% | **40** |
+| `e13_tb_folds.csv` (n = 144) | 100% | **6** |
+
+This is worse than an inconvenience for readers, and an earlier draft of this section
+said it was not — that claim was wrong and is corrected here. Quantities computed and
+written **within** one experiment were unaffected, because they never round-trip. But
+experiments that read another experiment's CSV **did** consume the rounded values. The
+power analysis of §3.6 is one: recomputed at full precision, the measured between-cohort
+SD of the method difference moves from 0.0219 to **0.0178**, and every quantity derived
+from it moves with it. Those numbers were wrong in the earlier draft, and §3.6, the
+abstract and the Key Points have been corrected.
+
+A reader recomputing the decomposition from the released per-fold files would also have
+been dividing by zeros that are an artefact of the file format — in a paper whose entire
+argument is that people should recompute these quantities for themselves.
+
+`save_table` now writes `%.10g`, which keeps *significant* figures rather than decimal
+places, and **every experiment was re-run from scratch** so that the released files carry
+the precision the analysis actually used.
+
+### 8.3.1 A second, larger defect the re-run exposed
+
+Re-running everything also revealed that the published §3.6 had been computed from
+**seed 0 alone**. E6 reads whatever prediction files E1 has left in `results/predictions/`,
+and at the time it was last run only the seed-0 files existed. It did not fail, warn, or
+record that it had seen a third of the corpus: it simply analysed 168 model-family pairs
+instead of 312 and reported the result as the whole analysis.
+
+Corrected, with all five seeds and full precision, the conclusion is **stronger**, not
+weaker: the share of observed between-family differences falling below the difference
+detectable at their own cohort count rises from 75% to **86%**, and the median absolute
+difference falls from 0.048 to 0.031. We report it because it was wrong, not because the
+correction is favourable.
+
+E6 now counts the prediction files that E1 should have written and **aborts** if any is
+missing, rather than quietly analysing what it finds. A stale, partial input that produces
+a plausible number is precisely the failure this paper is about, and the code had it.
+
+### 8.4 Containers
+
+A container recipe was considered and not shipped. The Docker daemon is unavailable in
+this environment, so an image definition could be written but not built or tested, and an
+untested Dockerfile in a reproducibility package is a liability rather than an asset. Two
+interpreters and two library sets, all verified, are offered instead.

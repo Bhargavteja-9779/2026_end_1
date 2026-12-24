@@ -15,9 +15,11 @@ import pytest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
+from src.data.microbiomehd import Cohort
 from src.evaluation.loco import run_loco
 from src.models.zoo import ALL_MODELS, STOCHASTIC_MODELS, seeds_for, build_pipeline
-from src.preprocessing.transforms import PrevalenceFilter, CLRTransform, LogTransform
+from src.preprocessing.transforms import (PrevalenceFilter, CLRTransform, LogTransform,
+                                          VarianceTopK)
 from src.training.runner import PROCESSED, load_task_cohorts
 
 HAVE_DATA = bool(glob.glob(os.path.join(PROCESSED, "*.npz")))
@@ -168,7 +170,59 @@ def test_pipeline_contains_all_fitted_steps():
     """Every step with fitted state must sit inside the pipeline that gets cloned."""
     pipe = build_pipeline("logreg_l2")
     names = [n for n, _ in pipe.steps]
-    assert names == ["filter", "transform", "scale", "clf"]
+    assert names == ["filter", "topk", "transform", "scale", "clf"]
+
+
+def test_nested_selection_accepts_the_variance_argument():
+    """run_loco(nested=True) must forward top_k_variance to the inner selection.
+
+    It did not: the keyword was threaded into run_loco and into build_pipeline but the
+    inner-selection signature was left alone, so every nested experiment died with a
+    TypeError the moment the argument existed. The tests at the time all used
+    nested=False and passed. This exercises the path that broke.
+    """
+    rng = np.random.default_rng(3)
+    cohorts = []
+    for i in range(3):
+        n = 40
+        X = rng.random((n, 30)) + i * 0.05
+        y = (rng.random(n) < 0.5).astype(int)
+        cohorts.append(Cohort(name=f"c{i}", task="t", X=X, y=y,
+                              features=[f"f{j}" for j in range(X.shape[1])],
+                              sample_ids=[f"s{i}_{k}" for k in range(n)],
+                              depth=np.full(n, 1000.0)))
+    res, _ = run_loco(cohorts, "logreg_l2", transform="none", seed=0, nested=True,
+                      min_prevalence=0.0, store_predictions=False, top_k_variance=10)
+    assert len(res) == 3
+
+
+def test_variance_selection_is_inert_by_default():
+    """The microbiome pipelines must be unchanged by the transcriptomic addition.
+
+    VarianceTopK sits in every pipeline but selects nothing unless k is given, so the
+    published 16S and shotgun results are produced by the same computation as before.
+    """
+    rng = np.random.default_rng(0)
+    X = rng.random((30, 40))
+    sel = VarianceTopK(None).fit(X)
+    assert sel.idx_.size == 40
+    assert np.array_equal(sel.transform(X), X)
+
+
+def test_variance_selection_sees_only_training_rows():
+    """The feature ranking must come from the rows it was fitted on, not the test rows.
+
+    This is the cohort-leakage guard for the transcriptomic corpus: if the selector
+    were fitted on everything, the held-out cohort would help choose the features.
+    """
+    rng = np.random.default_rng(1)
+    train = rng.normal(size=(40, 20))
+    train[:, 3] *= 30                      # high variance in train only
+    test = rng.normal(size=(40, 20))
+    test[:, 7] *= 30                       # high variance in test only
+    sel = VarianceTopK(2).fit(train)
+    assert 3 in sel.idx_
+    assert 7 not in sel.idx_
 
 
 def test_seeds_for_restricts_only_deterministic_models():

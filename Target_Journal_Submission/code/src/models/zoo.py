@@ -26,7 +26,7 @@ from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
 from sklearn.svm import SVC
 
-from ..preprocessing.transforms import PrevalenceFilter, build_transform
+from ..preprocessing.transforms import PrevalenceFilter, VarianceTopK, build_transform
 
 #: hyperparameter grids searched by nested leave-one-cohort-out CV
 GRIDS: dict[str, dict[str, list]] = {
@@ -84,7 +84,7 @@ def _classifier(name: str, seed: int):
 
 
 def build_pipeline(name: str, transform: str = "log", seed: int = 0,
-                   min_prevalence: float = 0.05) -> Pipeline:
+                   min_prevalence: float = 0.05, top_k_variance: int | None = None) -> Pipeline:
     """Full pipeline: prevalence filter -> compositional transform -> scaler -> clf.
 
     Every step with fitted state sits inside the pipeline, so cloning and fitting it
@@ -92,6 +92,7 @@ def build_pipeline(name: str, transform: str = "log", seed: int = 0,
     """
     steps = [
         ("filter", PrevalenceFilter(min_prevalence=min_prevalence)),
+        ("topk", VarianceTopK(top_k_variance)),
         ("transform", build_transform(transform)),
         ("scale", StandardScaler()),
         ("clf", _classifier(name, seed)),

@@ -61,7 +61,8 @@ MAX_INNER_FOLDS = 4
 
 
 def _inner_select(model: str, transform: str, train_cohorts: list[Cohort],
-                  seed: int, min_prevalence: float) -> dict:
+                  seed: int, min_prevalence: float,
+                  top_k_variance: int | None = None) -> dict:
     """Choose hyperparameters by inner leave-one-cohort-out over training cohorts only.
 
     With fewer than three training cohorts an inner cohort split is not possible; the
@@ -89,7 +90,7 @@ def _inner_select(model: str, transform: str, train_cohorts: list[Cohort],
             Xtr = np.vstack([c.X for c in tr]); ytr = np.concatenate([c.y for c in tr])
             if len(np.unique(ytr)) < 2 or len(np.unique(held.y)) < 2:
                 continue
-            pipe = build_pipeline(model, transform, seed, min_prevalence).set_params(**params)
+            pipe = build_pipeline(model, transform, seed, min_prevalence, top_k_variance).set_params(**params)
             try:
                 pipe.fit(Xtr, ytr)
                 scores.append(auroc(held.y, predict_scores(pipe, held.X)))
@@ -102,7 +103,8 @@ def _inner_select(model: str, transform: str, train_cohorts: list[Cohort],
 
 def run_loco(cohorts: list[Cohort], model: str, transform: str = "log",
              seed: int = 0, nested: bool = True, min_prevalence: float = 0.05,
-             store_predictions: bool = True) -> tuple[list[FoldResult], dict]:
+             store_predictions: bool = True,
+             top_k_variance: int | None = None) -> tuple[list[FoldResult], dict]:
     """Full LOCO pass for one task and one model."""
     task = cohorts[0].task
     results, preds = [], {}
@@ -112,8 +114,9 @@ def run_loco(cohorts: list[Cohort], model: str, transform: str = "log",
         Xtr = np.vstack([c.X for c in train]); ytr = np.concatenate([c.y for c in train])
         if len(np.unique(ytr)) < 2 or len(np.unique(held.y)) < 2:
             continue
-        params = _inner_select(model, transform, train, seed, min_prevalence) if nested else {}
-        pipe = build_pipeline(model, transform, seed, min_prevalence)
+        params = _inner_select(model, transform, train, seed, min_prevalence,
+                               top_k_variance) if nested else {}
+        pipe = build_pipeline(model, transform, seed, min_prevalence, top_k_variance)
         if params:
             pipe.set_params(**params)
         pipe.fit(Xtr, ytr)

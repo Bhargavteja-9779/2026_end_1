@@ -1,13 +1,13 @@
 task,model,K,delta,slope,mu_K_minus_2,mu_K_minus_1,n_fits,note
-crc_16s,logreg_l2,5,0.0235,0.1051,0.6635,0.6937,25,
-crc_16s,random_forest,5,0.0122,0.0546,0.7345,0.7502,25,
-ob_16s,logreg_l2,6,0.0170,0.0930,0.6221,0.6428,36,
-ob_16s,random_forest,6,-0.0139,-0.0762,0.6614,0.6444,36,
-ibd_16s,logreg_l2,4,0.0417,0.1448,0.6893,0.7480,16,
-ibd_16s,random_forest,4,0.0113,0.0393,0.7067,0.7226,16,
-cdi_16s,logreg_l2,3,0.0000,,,,0,K<4: not estimable
-cdi_16s,random_forest,3,0.0000,,,,0,K<4: not estimable
-hiv_16s,logreg_l2,3,0.0000,,,,0,K<4: not estimable
-hiv_16s,random_forest,3,0.0000,,,,0,K<4: not estimable
-wirbel_crc_species,logreg_l2,9,-0.0010,-0.0088,0.7346,0.7334,63,
-wirbel_crc_species,random_forest,9,0.0060,0.0506,0.8041,0.8109,63,
+crc_16s,logreg_l2,5,0.02345670623,0.1051193552,0.663457663,0.6936986169,25,
+crc_16s,random_forest,5,0.01218376619,0.05460057491,0.7345417757,0.7502493822,25,
+ob_16s,logreg_l2,6,0.01696153256,0.09303086734,0.6220783156,0.6428375537,36,
+ob_16s,random_forest,6,-0.01388771442,-0.07617154366,0.6614161021,0.6444189133,36,
+ibd_16s,logreg_l2,4,0.04166841445,0.1448418878,0.6893139947,0.7480423264,16,
+ibd_16s,random_forest,4,0.01131970182,0.039347957,0.7066942943,0.7226485179,16,
+cdi_16s,logreg_l2,3,0,,,,0,K<4: not estimable
+cdi_16s,random_forest,3,0,,,,0,K<4: not estimable
+hiv_16s,logreg_l2,3,0,,,,0,K<4: not estimable
+hiv_16s,random_forest,3,0,,,,0,K<4: not estimable
+wirbel_crc_species,logreg_l2,9,-0.001040256762,-0.008831974458,0.7345560926,0.7333767467,63,
+wirbel_crc_species,random_forest,9,0.005963513337,0.0506313435,0.8041185867,0.8108794605,63,

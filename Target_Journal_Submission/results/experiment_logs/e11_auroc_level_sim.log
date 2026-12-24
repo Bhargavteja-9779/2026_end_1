@@ -1,2 +1,6 @@
 2026-12-23 11:49:03,895 e11_auroc_level_sim INFO E11: 6000 replicates (3 settings x 4 K x 500 reps)
 2026-12-23 12:03:31,360 e11_auroc_level_sim INFO E11: 36000 interval evaluations
+2026-12-23 21:33:43,266 e11_auroc_level_sim INFO E11: 6000 replicates (3 settings x 4 K x 500 reps)
+2026-12-23 21:40:12,474 e11_auroc_level_sim INFO E11: 36000 interval evaluations
+2026-12-23 23:44:38,761 e11_auroc_level_sim INFO E11: 6000 replicates (3 settings x 4 K x 500 reps)
+2026-12-23 23:49:29,300 e11_auroc_level_sim INFO E11: 36000 interval evaluations

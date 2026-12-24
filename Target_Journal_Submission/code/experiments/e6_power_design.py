@@ -35,6 +35,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from src.statistics.comparison import build_paired_data, compare_all, benjamini_hochberg
 from src.statistics.decomposition import fit_random_effects
 from src.statistics.power import simulate_power, cohorts_required, minimum_detectable_effect
+from src.models.zoo import seeds_for
 from src.training.runner import Config, results_dir, get_logger, save_table, ensure_dirs
 
 LOG = get_logger("e6_power_design")
@@ -43,6 +44,13 @@ LOG = get_logger("e6_power_design")
 def _observed_effects(cfg: Config) -> pd.DataFrame:
     """tau_d and s2_d for every pair of models within every task, from real predictions."""
     rows = []
+    # This experiment consumes whatever prediction files E1 left on disk. That is
+    # convenient and was, for a while, wrong: the published version of this analysis was
+    # computed when only seed-0 predictions existed, so every power number came from one
+    # seed instead of five and nothing complained. Missing files are now counted and
+    # reported, and a run that finds none for a (task, seed) that E1 should have written
+    # is a failure rather than a smaller analysis.
+    missing: list[str] = []
     for task in cfg.tasks:
         for seed in cfg.seeds:
             preds = {}
@@ -50,6 +58,8 @@ def _observed_effects(cfg: Config) -> pd.DataFrame:
                 f = f"{results_dir()}/predictions/{task}__{m}__seed{seed}.json"
                 if os.path.exists(f):
                     preds[m] = json.load(open(f))
+                elif seed in seeds_for(m, cfg.seeds):
+                    missing.append(os.path.basename(f))
             for a, b in itertools.combinations(sorted(preds), 2):
                 d = build_paired_data(preds[a], preds[b])
                 if d.k < 3:
@@ -75,6 +85,11 @@ def _observed_effects(cfg: Config) -> pd.DataFrame:
                     "re_ci_hi": tests["random_effects_hksj"]["ci_hi"],
                 })
     df = pd.DataFrame(rows)
+    if missing:
+        raise SystemExit(
+            f"E6: {len(missing)} prediction files that E1 should have written are "
+            f"absent, e.g. {missing[:3]}. Re-run stage e1 before e6; continuing would "
+            "silently compute the power analysis from a partial corpus.")
     if len(df):
         for col in ["p_paired_t", "p_random_effects"]:
             adj, _ = benjamini_hochberg(df[col].tolist(), alpha=cfg.alpha)

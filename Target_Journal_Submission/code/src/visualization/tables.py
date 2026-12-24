@@ -280,11 +280,36 @@ def table_component_search():
                  "algebra in section 3.5 requires.")
 
 
+def table_transcriptome_replication():
+    """E13: the coverage comparison repeated on a different assay entirely."""
+    d = _read("e13_tb_summary")
+    if d is None:
+        return None
+    d = d.sort_values("abs_gap_to_nominal").copy()
+    d["Coverage (95% cluster CI)"] = d.apply(
+        lambda r: f"{r.coverage:.3f} ({r.coverage_lo:.3f}-{r.coverage_hi:.3f})", axis=1)
+    d["Procedure"] = d.procedure.map(lambda p: PROC_LABELS.get(p, p))
+    d["Target"] = d.target.str.lower()
+    out = d[["Procedure", "Target", "Coverage (95% cluster CI)",
+             "mean_width"]].rename(columns={"mean_width": "Mean width"})
+    return _emit(out, "table12_transcriptome_replication",
+                 "Table 12. The coverage comparison of Table 3, repeated on six "
+                 "whole-blood tuberculosis microarray cohorts (GPL10558, 47231 probes, "
+                 "n = 157-300, four countries; 138 evaluations). Dense continuous "
+                 "expression replaces sparse compositional counts and country replaces "
+                 "sequencing protocol as the reason cohorts differ. The ordering of the "
+                 "procedures is unchanged, the confidence interval again under-covers, "
+                 "and the random-effects interval is again identical with and without "
+                 "HKSJ. The finding is a property of multi-cohort evaluation, not of 16S "
+                 "data.")
+
+
 def run(cfg=None) -> dict:
     made, skipped = [], []
     for fn in (table_cohorts, table_decomposition, table_coverage_real,
                table_coverage_sim, table_ablation, table_design, table_efficiency,
-               table_deployment_delta, table_auroc_level, table_component_search):
+               table_deployment_delta, table_auroc_level, table_component_search,
+               table_transcriptome_replication):
         try:
             out = fn()
             (made if out else skipped).append(fn.__name__)

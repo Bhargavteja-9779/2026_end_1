@@ -1,7 +1,7 @@
 Procedure,Median time (ms),% of model fitting
-Naive t prediction interval,0.0,0.0008
-Naive CI for the mean,0.1,0.001
-Next-cohort PI (assembled; not recommended),0.2,0.0035
-Random-effects PI,0.2,0.0032
-Random-effects PI (HKSJ),0.2,0.00315
-Cohort percentile bootstrap,23.85,0.40395
+Naive t prediction interval,0.05543067505,0.0008456696441499999
+Naive CI for the mean,0.06769767497,0.00098551439745
+Random-effects PI (HKSJ),0.23477085,0.0031894151265
+Random-effects PI,0.24367965,0.0032750831625000002
+Next-cohort PI (assembled; not recommended),0.261579175,0.003580836698
+Cohort percentile bootstrap,27.933072925,0.4162512507

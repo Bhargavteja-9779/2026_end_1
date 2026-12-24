@@ -1,4 +1,4 @@
 setting,realised_true_auroc_mean,realised_true_auroc_sd,realised_true_auroc_kurtosis,oracle_sd_mean,clip_rate,n_replicates
-AUROC-level bimodal,0.7096,0.0776,2.5362,0.0777,0.0000,2000
-AUROC-level heavy-tailed,0.7093,0.0672,5.3197,0.0634,0.0142,2000
-AUROC-level normal,0.7096,0.0751,3.0120,0.0756,0.0022,2000
+AUROC-level bimodal,0.7096205156,0.07760060089,2.536189456,0.07766249465,0,2000
+AUROC-level heavy-tailed,0.7093479442,0.06724661055,5.319691063,0.06336560313,0.01417948718,2000
+AUROC-level normal,0.7096304564,0.07508284495,3.011995754,0.075627157,0.00222542735,2000

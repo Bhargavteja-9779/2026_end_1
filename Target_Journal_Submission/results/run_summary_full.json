@@ -1,7 +1,125 @@
 {
+ "e1": {
+  "status": "ok",
+  "seconds": 1534.3,
+  "result": {
+   "loco_rows": 720,
+   "pooled_rows": 720,
+   "paths": [
+    "/home/user/2026_end_1/Target_Journal_Submission/results/e1_loco_folds.csv",
+    "/home/user/2026_end_1/Target_Journal_Submission/results/e1_pooled_folds.csv"
+   ]
+  }
+ },
+ "e2": {
+  "status": "ok",
+  "seconds": 0.7,
+  "result": {
+   "decomposition_rows": 432,
+   "optimism_rows": 144
+  }
+ },
+ "e3": {
+  "status": "ok",
+  "seconds": 603.3,
+  "result": {
+   "rows": 3456,
+   "summary_rows": 6
+  }
+ },
+ "e4": {
+  "status": "ok",
+  "seconds": 807.8,
+  "result": {
+   "rows": 83994
+  }
+ },
+ "e5": {
+  "status": "ok",
+  "seconds": 165.8,
+  "result": {
+   "rows": 48000
+  }
+ },
+ "e6": {
+  "status": "ok",
+  "seconds": 362.2,
+  "result": {
+   "pairs": 312,
+   "power_points": 320,
+   "tau_d_real": 0.017836644997740063,
+   "s2_d_real": 0.0023230430671962463
+  }
+ },
+ "e7": {
+  "status": "ok",
+  "seconds": 320.8,
+  "result": {
+   "rows": 1116
+  }
+ },
+ "e8": {
+  "status": "ok",
+  "seconds": 523.3,
+  "result": {
+   "curve_rows": 1820,
+   "delta_rows": 12,
+   "paths": [
+    "/home/user/2026_end_1/Target_Journal_Submission/results/e8_learning_curve.csv",
+    "/home/user/2026_end_1/Target_Journal_Submission/results/e8_deployment_delta.csv"
+   ]
+  }
+ },
+ "e9": {
+  "status": "ok",
+  "seconds": 0.3,
+  "result": {
+   "rows": 3456
+  }
+ },
+ "e10": {
+  "status": "ok",
+  "seconds": 113.0,
+  "result": {
+   "rows": 72
+  }
+ },
+ "e11": {
+  "status": "ok",
+  "seconds": 290.6,
+  "result": {
+   "rows": 36000,
+   "settings": 3,
+   "Ks": [
+    3,
+    5,
+    8,
+    12
+   ],
+   "reps": 500
+  }
+ },
+ "e12": {
+  "status": "ok",
+  "seconds": 510.7,
+  "result": {
+   "procedures": 18,
+   "evaluations": 10368,
+   "beat_naive_pi": [],
+   "delta_used": 0.0029817566685
+  }
+ },
+ "e13": {
+  "status": "ok",
+  "seconds": 1554.6,
+  "result": {
+   "table": "/home/user/2026_end_1/Target_Journal_Submission/results/e13_tb_summary.csv",
+   "n_eval": 864
+  }
+ },
  "figures": {
   "status": "ok",
-  "seconds": 11.8,
+  "seconds": 8.1,
   "result": {
    "figures": {
     "made": [
@@ -17,7 +135,8 @@
      "fig_optimism",
      "fig_learning_curve",
      "fig_error_analysis",
-     "fig_efficiency"
+     "fig_efficiency",
+     "fig_transcriptome_replication"
     ],
     "skipped": []
    },
@@ -32,12 +151,13 @@
      "table_efficiency",
      "table_deployment_delta",
      "table_auroc_level",
-     "table_component_search"
+     "table_component_search",
+     "table_transcriptome_replication"
     ],
     "skipped": []
    }
   }
  },
- "_total_seconds": 11.8,
+ "_total_seconds": 6795.4,
  "_mode": "full"
 }

@@ -2,8 +2,8 @@
 
 Every reference checked against Crossref (by DOI) and/or PubMed (by PMID or exact title). An entry that could not be matched to a record is marked UNVERIFIED and must be corrected or removed from the manuscript. NOT CHECKED means the source would not answer and the check must be re-run; it is not a finding about the reference.
 
-- entries: **37**
-- verified: **37**
+- entries: **41**
+- verified: **41**
 - not indexed by Crossref or PubMed (cannot be checked here): **0**
 - needing attention: **0**
 
@@ -46,6 +46,10 @@ Every reference checked against Crossref (by DOI) and/or PubMed (by PMID or exac
 | `snell2018scale` | OK | Crossref | — |
 | `riley2016external` | OK | Crossref | — |
 | `steyerberg2019heterogeneity` | OK | Crossref | — |
+| `kaforou2013tb` | OK | Crossref | — |
+| `anderson2014childhood` | OK | Crossref | — |
+| `blankley2016signature` | OK | Crossref | — |
+| `barrett2013geo` | OK | Crossref | — |
 
 ## Records as returned by the source
 
@@ -161,4 +165,16 @@ Every reference checked against Crossref (by DOI) and/or PubMed (by PMID or exac
 
 **steyerberg2019heterogeneity** — OK
   - Steyerberg (2019). *Assessment of heterogeneity in an individual participant data meta‐analysis of prediction models: An overview and illustration*. Statistics in Medicine 38:4290-4309. [Crossref]
+
+**kaforou2013tb** — OK
+  - Kaforou (2013). *Detection of Tuberculosis in HIV-Infected and -Uninfected African Adults Using Whole Blood RNA Expression Signatures: A Case-Control Study*. PLoS Medicine 10:e1001538. [Crossref]
+
+**anderson2014childhood** — OK
+  - Anderson (2014). *Diagnosis of Childhood Tuberculosis and Host RNA Expression in Africa*. New England Journal of Medicine 370:1712-1723. [Crossref]
+
+**blankley2016signature** — OK
+  - Blankley (2016). *The Transcriptional Signature of Active Tuberculosis Reflects Symptom Status in Extra-Pulmonary and Pulmonary Tuberculosis*. PLOS ONE 11:e0162220. [Crossref]
+
+**barrett2013geo** — OK
+  - Barrett (2012). *NCBI GEO: archive for functional genomics data sets—update*. Nucleic Acids Research 41:D991-D995. [Crossref]
 

@@ -155,3 +155,166 @@ KeyError: 'lo'
 2026-12-23 12:35:15,377 run_all INFO stage 0: building cached datasets
 2026-12-23 12:36:15,801 run_all INFO === stage figures ===
 2026-12-23 12:36:27,565 run_all INFO stage figures finished in 11.8s
+2026-12-23 20:43:06,841 run_all INFO mode=full tasks=['crc_16s', 'ob_16s', 'ibd_16s', 'cdi_16s', 'hiv_16s', 'wirbel_crc_species'] models=['prevalence', 'logreg_l2', 'logreg_l1', 'elasticnet', 'random_forest', 'gradient_boost', 'svm_rbf', 'knn'] seeds=[0, 1, 2, 3, 4]
+2026-12-23 20:43:06,842 run_all INFO stage 0: building cached datasets
+2026-12-23 20:43:58,167 run_all INFO === stage e1 ===
+2026-12-23 20:44:01,034 run_all ERROR stage e1 FAILED
+joblib.externals.loky.process_executor._RemoteTraceback: 
+"""
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.13/site-packages/joblib/externals/loky/process_executor.py", line 490, in _process_worker
+    r = call_item()
+  File "/usr/local/lib/python3.13/site-packages/joblib/externals/loky/process_executor.py", line 291, in __call__
+    return self.fn(*self.args, **self.kwargs)
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/joblib/parallel.py", line 607, in __call__
+    return [func(*args, **kwargs) for func, args, kwargs in self.items]
+            ~~~~^^^^^^^^^^^^^^^^^
+  File "/home/user/2026_end_1/Target_Journal_Submission/code/experiments/e1_loco_main.py", line 36, in _one
+    loco, preds = run_loco(cohorts, model, transform=cfg.transform, seed=seed,
+                  ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                           nested=cfg.nested_selection,
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                           min_prevalence=cfg.min_prevalence)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/2026_end_1/Target_Journal_Submission/code/src/evaluation/loco.py", line 116, in run_loco
+    params = _inner_select(model, transform, train, seed, min_prevalence,
+             ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                           top_k_variance) if nested else {}
+                           ^^^^^^^^^^^^^^^
+TypeError: _inner_select() takes 5 positional arguments but 6 were given
+"""
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/user/2026_end_1/Target_Journal_Submission/code/run_all.py", line 115, in main
+    out = r(cfg)
+  File "/home/user/2026_end_1/Target_Journal_Submission/code/experiments/e1_loco_main.py", line 51, in run
+    out = Parallel(n_jobs=cfg.n_jobs, verbose=5)(
+        delayed(_one)(t, m, s, cfg) for t, m, s in jobs)
+  File "/usr/local/lib/python3.13/site-packages/joblib/parallel.py", line 2098, in __call__
+    return output if self.return_generator else list(output)
+                                                ~~~~^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/joblib/parallel.py", line 1704, in _get_outputs
+    yield from self._retrieve()
+  File "/usr/local/lib/python3.13/site-packages/joblib/parallel.py", line 1806, in _retrieve
+    self._raise_error_fast()
+    ~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/site-packages/joblib/parallel.py", line 1885, in _raise_error_fast
+    error_job.get_result(self.timeout)
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/joblib/parallel.py", line 780, in get_result
+    return self._return_or_raise()
+           ~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/site-packages/joblib/parallel.py", line 795, in _return_or_raise
+    raise self._result
+TypeError: _inner_select() takes 5 positional arguments but 6 were given
+2026-12-23 20:44:01,036 run_all INFO stage e1 finished in 2.9s
+2026-12-23 20:44:01,036 run_all INFO === stage e2 ===
+2026-12-23 20:44:01,717 run_all INFO stage e2 finished in 0.7s
+2026-12-23 20:44:01,717 run_all INFO === stage e3 ===
+2026-12-23 20:55:04,613 run_all INFO stage e3 finished in 662.9s
+2026-12-23 20:55:04,613 run_all INFO === stage e4 ===
+2026-12-23 21:10:10,806 run_all INFO stage e4 finished in 906.2s
+2026-12-23 21:10:10,807 run_all INFO === stage e5 ===
+2026-12-23 21:13:06,933 run_all INFO stage e5 finished in 176.1s
+2026-12-23 21:13:06,934 run_all INFO === stage e6 ===
+2026-12-23 21:20:44,875 run_all INFO stage e6 finished in 457.9s
+2026-12-23 21:20:44,875 run_all INFO === stage e7 ===
+2026-12-23 21:21:07,194 run_all ERROR stage e7 FAILED
+joblib.externals.loky.process_executor._RemoteTraceback: 
+"""
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.13/site-packages/joblib/externals/loky/process_executor.py", line 490, in _process_worker
+    r = call_item()
+  File "/usr/local/lib/python3.13/site-packages/joblib/externals/loky/process_executor.py", line 291, in __call__
+    return self.fn(*self.args, **self.kwargs)
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/joblib/parallel.py", line 607, in __call__
+    return [func(*args, **kwargs) for func, args, kwargs in self.items]
+            ~~~~^^^^^^^^^^^^^^^^^
+  File "/home/user/2026_end_1/Target_Journal_Submission/code/experiments/e7_robustness.py", line 96, in _one
+    res, preds = run_loco(cohorts, model, transform=transform, seed=seed, nested=nested,
+                 ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                          min_prevalence=min_prev, store_predictions=True)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/2026_end_1/Target_Journal_Submission/code/src/evaluation/loco.py", line 116, in run_loco
+    params = _inner_select(model, transform, train, seed, min_prevalence,
+             ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                           top_k_variance) if nested else {}
+                           ^^^^^^^^^^^^^^^
+TypeError: _inner_select() takes 5 positional arguments but 6 were given
+"""
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/user/2026_end_1/Target_Journal_Submission/code/run_all.py", line 115, in main
+    out = r(cfg)
+  File "/home/user/2026_end_1/Target_Journal_Submission/code/experiments/e7_robustness.py", line 184, in run
+    out = Parallel(n_jobs=cfg.n_jobs, verbose=5)(
+        delayed(_one)(*j[:-1], cfg, j[-1]) for j in jobs)
+  File "/usr/local/lib/python3.13/site-packages/joblib/parallel.py", line 2098, in __call__
+    return output if self.return_generator else list(output)
+                                                ~~~~^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/joblib/parallel.py", line 1704, in _get_outputs
+    yield from self._retrieve()
+  File "/usr/local/lib/python3.13/site-packages/joblib/parallel.py", line 1806, in _retrieve
+    self._raise_error_fast()
+    ~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/site-packages/joblib/parallel.py", line 1885, in _raise_error_fast
+    error_job.get_result(self.timeout)
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/joblib/parallel.py", line 780, in get_result
+    return self._return_or_raise()
+           ~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/site-packages/joblib/parallel.py", line 795, in _return_or_raise
+    raise self._result
+TypeError: _inner_select() takes 5 positional arguments but 6 were given
+2026-12-23 21:21:07,195 run_all INFO stage e7 finished in 22.3s
+2026-12-23 21:21:07,195 run_all INFO === stage e8 ===
+2026-12-23 21:31:05,870 run_all INFO stage e8 finished in 598.7s
+2026-12-23 21:31:05,870 run_all INFO === stage e9 ===
+2026-12-23 21:31:06,175 run_all INFO stage e9 finished in 0.3s
+2026-12-23 21:31:06,175 run_all INFO === stage e10 ===
+2026-12-23 21:33:43,262 run_all INFO stage e10 finished in 157.1s
+2026-12-23 21:33:43,262 run_all INFO === stage e11 ===
+2026-12-23 21:40:12,487 run_all INFO stage e11 finished in 389.2s
+2026-12-23 21:40:12,488 run_all INFO === stage e12 ===
+2026-12-23 21:52:08,614 run_all INFO stage e12 finished in 716.1s
+2026-12-23 21:52:08,614 run_all INFO === stage e13 ===
+2026-12-23 22:26:37,265 run_all INFO stage e13 finished in 2068.7s
+2026-12-23 22:26:37,266 run_all INFO === stage figures ===
+2026-12-23 22:26:46,263 run_all INFO stage figures finished in 9.0s
+2026-12-23 22:26:46,264 run_all ERROR stages failed: ['e1', 'e7']
+2026-12-23 22:30:05,529 run_all INFO mode=full tasks=['crc_16s', 'ob_16s', 'ibd_16s', 'cdi_16s', 'hiv_16s', 'wirbel_crc_species'] models=['prevalence', 'logreg_l2', 'logreg_l1', 'elasticnet', 'random_forest', 'gradient_boost', 'svm_rbf', 'knn'] seeds=[0, 1, 2, 3, 4]
+2026-12-23 22:30:05,530 run_all INFO stage 0: building cached datasets
+2026-12-23 22:30:47,401 run_all INFO === stage e1 ===
+2026-12-23 22:56:21,656 run_all INFO stage e1 finished in 1534.3s
+2026-12-23 22:56:21,656 run_all INFO === stage e2 ===
+2026-12-23 22:56:22,381 run_all INFO stage e2 finished in 0.7s
+2026-12-23 22:56:22,381 run_all INFO === stage e3 ===
+2026-12-23 23:06:25,631 run_all INFO stage e3 finished in 603.3s
+2026-12-23 23:06:25,631 run_all INFO === stage e4 ===
+2026-12-23 23:19:53,449 run_all INFO stage e4 finished in 807.8s
+2026-12-23 23:19:53,449 run_all INFO === stage e5 ===
+2026-12-23 23:22:39,203 run_all INFO stage e5 finished in 165.8s
+2026-12-23 23:22:39,203 run_all INFO === stage e6 ===
+2026-12-23 23:28:41,375 run_all INFO stage e6 finished in 362.2s
+2026-12-23 23:28:41,375 run_all INFO === stage e7 ===
+2026-12-23 23:34:02,197 run_all INFO stage e7 finished in 320.8s
+2026-12-23 23:34:02,197 run_all INFO === stage e8 ===
+2026-12-23 23:42:45,502 run_all INFO stage e8 finished in 523.3s
+2026-12-23 23:42:45,503 run_all INFO === stage e9 ===
+2026-12-23 23:42:45,791 run_all INFO stage e9 finished in 0.3s
+2026-12-23 23:42:45,791 run_all INFO === stage e10 ===
+2026-12-23 23:44:38,758 run_all INFO stage e10 finished in 113.0s
+2026-12-23 23:44:38,758 run_all INFO === stage e11 ===
+2026-12-23 23:49:29,313 run_all INFO stage e11 finished in 290.6s
+2026-12-23 23:49:29,313 run_all INFO === stage e12 ===
+2026-12-23 23:58:00,027 run_all INFO stage e12 finished in 510.7s
+2026-12-23 23:58:00,027 run_all INFO === stage e13 ===
+2026-12-24 00:23:54,674 run_all INFO stage e13 finished in 1554.6s
+2026-12-24 00:23:54,674 run_all INFO === stage figures ===
+2026-12-24 00:24:02,816 run_all INFO stage figures finished in 8.1s

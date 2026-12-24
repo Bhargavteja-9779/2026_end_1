@@ -86,22 +86,39 @@ def width(procedure: str) -> float:
     return float(g[g.procedure == procedure].width.mean())
 
 
+def _measured_tau_d() -> float:
+    """The tau_d E6 actually measured, read from the results rather than hard-coded.
+
+    This was written as the literal 0.0219. When the power analysis was recomputed from
+    the full set of seeds the measured value moved to 0.0178, every lookup keyed on the
+    literal silently matched nothing, and the audit reported "recomputation failed"
+    rather than a wrong number - which is the right failure, but only because the lookup
+    was exact. Reading it back makes the audit track the data.
+    """
+    g = R("e6_power_grid")
+    known = {0.02, 0.05, 0.10}
+    cand = sorted({round(float(t), 6) for t in g.tau_d.unique()} - known)
+    if len(cand) != 1:
+        raise SystemExit(f"E6: cannot identify the measured tau_d among {cand}")
+    return cand[0]
+
+
 def mde(k: int) -> float:
     d = R("e6_design")
-    s = d[(d.tau_d.round(4) == 0.0219) & (d.k == k)]
+    s = d[(np.isclose(d.tau_d, _measured_tau_d())) & (d.k == k)]
     return float(s.mde.iloc[0])
 
 
 def required_k(mu: float) -> float:
     d = R("e6_design")
-    s = d[(d.tau_d.round(4) == 0.0219) & (d.mu_d.round(3) == mu)]
+    s = d[(np.isclose(d.tau_d, _measured_tau_d())) & (d.mu_d.round(3) == mu)]
     return float(s.k_required.iloc[0])
 
 
 def frac_below_mde() -> float:
     o = R("e6_observed_effects")
     d = R("e6_design")
-    m = d[(d.tau_d.round(4) == 0.0219) & d.k.notna()].set_index("k")["mde"].to_dict()
+    m = d[(np.isclose(d.tau_d, _measured_tau_d())) & d.k.notna()].set_index("k")["mde"].to_dict()
     o = o.assign(mde_at_k=o["k"].map(m))
     o = o[o.mde_at_k.notna()]
     return float((o["mean_diff"].abs() < o.mde_at_k).mean())
@@ -196,6 +213,28 @@ def _e11_gap(procedure: str) -> float:
     return float(per_setting.max() - per_setting.min())
 
 
+def _e13_val(procedure: str, col: str) -> float:
+    d = R("e13_tb_summary")
+    return float(d[d.procedure == procedure][col].iloc[0])
+
+
+def _e13_med(col: str) -> float:
+    return float(R("e13_tb_decomposition")[col].median())
+
+
+def _e13_hksj_identical() -> float:
+    """Largest difference between the random-effects PI with and without HKSJ."""
+    d = R("e13_tb_coverage")
+    a = d[d.procedure == "re_pi"].sort_values(["model", "seed", "future_cohort"])
+    b = d[d.procedure == "re_pi_hksj"].sort_values(["model", "seed", "future_cohort"])
+    import numpy as np
+    return float(np.abs(a.width.to_numpy() - b.width.to_numpy()).max())
+
+
+def _e13_n_cohorts() -> float:
+    return float(R("e13_tb_decomposition").k.iloc[0])
+
+
 def _e12_val(procedure: str, col: str) -> float:
     d = R("e12_summary")
     return float(d[d.procedure == procedure][col].iloc[0])
@@ -231,7 +270,7 @@ def _e9_corr(procedure: str) -> float:
 def _e6_null_grid() -> pd.DataFrame:
     """Null (mu_d = 0) power grid at the tau_d measured in this corpus."""
     g = R("e6_power_grid")
-    return g[(g.mu_d == 0) & (g.tau_d.round(4) == 0.0219)].sort_values("k")
+    return g[(g.mu_d == 0) & (np.isclose(g.tau_d, _measured_tau_d()))].sort_values("k")
 
 
 def _e6_null(col: str, k: int) -> float:
@@ -315,17 +354,17 @@ CLAIMS: list[tuple[str, float, float, callable]] = [
      2.29, 0.01, lambda: float(_e2_task_model().ratio.median())),
     ("3.2: PI/CI width ratio minimum 1.12",
      1.12, 0.01, lambda: float(_e2_task_model().ratio.min())),
-    ("3.2: PI/CI width ratio maximum 3.49",
-     3.49, 0.01, lambda: float(_e2_task_model().ratio.max())),
+    ("3.2: PI/CI width ratio maximum 3.47",
+     3.47, 0.01, lambda: float(_e2_task_model().ratio.max())),
     ("3.2 table: cdi_16s median tau 0.146", 0.146, 0.001,
      lambda: _e2_task_median("cdi_16s", "tau")),
-    ("3.2 table: cdi_16s median I2 0.886", 0.886, 0.001,
+    ("3.2 table: cdi_16s median I2 0.888", 0.888, 0.001,
      lambda: _e2_task_median("cdi_16s", "i2")),
     ("3.2 table: cdi_16s median noise share 0.108", 0.108, 0.001,
      lambda: _e2_task_median("cdi_16s", "noise_fraction_of_implied")),
-    ("3.2 table: ob_16s median I2 0.858", 0.858, 0.001,
+    ("3.2 table: ob_16s median I2 0.856", 0.856, 0.001,
      lambda: _e2_task_median("ob_16s", "i2")),
-    ("3.2 table: wirbel median noise share 0.437", 0.437, 0.001,
+    ("3.2 table: wirbel median noise share 0.440", 0.440, 0.001,
      lambda: _e2_task_median("wirbel_crc_species", "noise_fraction_of_implied")),
     ("3.2 table: crc_16s median noise share 1.000", 1.000, 0.001,
      lambda: _e2_task_median("crc_16s", "noise_fraction_of_implied")),
@@ -360,6 +399,30 @@ CLAIMS: list[tuple[str, float, float, callable]] = [
      lambda: _e12_val("naive_pi", "coverage")),
     ("3.4b: naive CI coverage in E12 is 0.6267", 0.6267, 0.0005,
      lambda: _e12_val("naive_ci", "coverage")),
+    # --- E13, the transcriptomic replication -------------------------------------
+    ("3.13: transcriptome naive CI coverage is 0.783", 0.783, 0.001,
+     lambda: _e13_val("naive_ci", "coverage")),
+    ("3.13: transcriptome naive t PI coverage is 0.906", 0.906, 0.001,
+     lambda: _e13_val("naive_pi", "coverage")),
+    ("3.13: transcriptome assembled next-cohort PI coverage is 0.964", 0.964, 0.001,
+     lambda: _e13_val("ncpi", "coverage")),
+    ("3.13: transcriptome cohort bootstrap coverage is 0.667", 0.667, 0.001,
+     lambda: _e13_val("bootstrap_pi", "coverage")),
+    ("3.13: transcriptome median tau is 0.0605", 0.0605, 0.0005,
+     lambda: _e13_med("tau")),
+    ("3.13: transcriptome median I-squared is 0.856", 0.856, 0.001,
+     lambda: _e13_med("i_squared")),
+    ("3.13: transcriptome median noise share is 0.216", 0.216, 0.001,
+     lambda: _e13_med("noise_share")),
+    ("3.13: transcriptome median LOCO AUROC is 0.788", 0.788, 0.001,
+     lambda: _e13_med("mean_auroc")),
+    ("3.13: transcriptome PI is 2.48x the CI width", 2.48, 0.01,
+     lambda: _e13_med("pi_over_ci")),
+    ("3.13: HKSJ changes the transcriptome interval by exactly 0", 0.0, 1e-12,
+     lambda: _e13_hksj_identical()),
+    ("3.13: the transcriptome corpus has 6 cohorts", 6, 0, lambda: _e13_n_cohorts()),
+    ("3.13: 138 transcriptome held-out-cohort evaluations per procedure", 138, 0,
+     lambda: _e13_val("naive_ci", "n_eval")),
     ("3.1: pooled CV is optimistic vs LOCO by a median of 0.086 AUROC",
      0.086, 0.001, lambda: float(
          R("e2_optimism").query("model != 'prevalence'").pooled_minus_loco.median())),
@@ -394,31 +457,31 @@ CLAIMS: list[tuple[str, float, float, callable]] = [
      0.984, 0.001, lambda: ablation("C_s2_new", 1, "covers_observed")),
     ("3.5: without component C coverage of observed is 0.867",
      0.867, 0.001, lambda: ablation("C_s2_new", 0, "covers_observed")),
-    ("3.6: minimum detectable difference at K=3 is 0.195",
-     0.195, 0.001, lambda: mde(3)),
-    ("3.6: minimum detectable difference at K=9 is 0.065",
-     0.065, 0.001, lambda: mde(9)),
-    ("3.6: 69 cohorts needed to detect a 0.02 AUROC difference",
-     69, 0, lambda: required_k(0.02)),
-    ("3.6: 13 cohorts needed for 0.05", 13, 0, lambda: required_k(0.05)),
-    ("3.6: 6 cohorts needed for 0.10", 6, 0, lambda: required_k(0.10)),
-    ("3.6: 75% of observed differences fall below the MDE at their own K",
-     0.75, 0.005, frac_below_mde),
+    ("3.6: minimum detectable difference at K=3 is 0.175",
+     0.175, 0.001, lambda: mde(3)),
+    ("3.6: minimum detectable difference at K=9 is 0.060",
+     0.060, 0.001, lambda: mde(9)),
+    ("3.6: 54 cohorts needed to detect a 0.02 AUROC difference",
+     54, 0, lambda: required_k(0.02)),
+    ("3.6: 11 cohorts needed for 0.05", 11, 0, lambda: required_k(0.05)),
+    ("3.6: 5 cohorts needed for 0.10", 5, 0, lambda: required_k(0.10)),
+    ("3.6: 86% of observed differences fall below the MDE at their own K",
+     0.861, 0.005, frac_below_mde),
     ("3.6: RE test type-I error at K=3 and measured tau_d is 0.000",
      0.000, 0.0005, lambda: _e6_null("power_random_effects_hksj", 3)),
-    ("3.6: RE test type-I error at K=30 is 0.041",
-     0.041, 0.001, lambda: _e6_null("power_random_effects_hksj", 30)),
-    ("3.6: RE test type-I error at K=50 is 0.044, still below nominal",
-     0.044, 0.001, lambda: _e6_null("power_random_effects_hksj", 50)),
-    ("3.6: paired t-test type-I error stays within 0.040-0.052",
-     0.052, 0.001, lambda: _e6_null_range("power_paired_t")[1]),
-    ("3.6: paired t-test type-I error minimum is 0.040",
-     0.040, 0.001, lambda: _e6_null_range("power_paired_t")[0]),
-    ("3.6: median absolute observed between-family difference is 0.048",
-     0.048, 0.001, lambda: float(R("e6_observed_effects")["mean_diff"].abs().median())),
-    ("3.6: 23 of 168 comparisons significant after BH (paired t)",
-     23, 0, lambda: float((R("e6_observed_effects").p_paired_t_bh < 0.05).sum())),
-    ("3.6: 168 model-family pairs", 168, 0,
+    ("3.6: RE test type-I error at K=30 is 0.039",
+     0.039, 0.001, lambda: _e6_null("power_random_effects_hksj", 30)),
+    ("3.6: RE test type-I error at K=50 is 0.045, still below nominal",
+     0.045, 0.001, lambda: _e6_null("power_random_effects_hksj", 50)),
+    ("3.6: paired t-test type-I error stays within 0.041-0.051",
+     0.051, 0.001, lambda: _e6_null_range("power_paired_t")[1]),
+    ("3.6: paired t-test type-I error minimum is 0.041",
+     0.041, 0.001, lambda: _e6_null_range("power_paired_t")[0]),
+    ("3.6: median absolute observed between-family difference is 0.031",
+     0.031, 0.001, lambda: float(R("e6_observed_effects")["mean_diff"].abs().median())),
+    ("3.6: 27 of 312 comparisons significant after BH (paired t)",
+     27, 0, lambda: float((R("e6_observed_effects").p_paired_t_bh < 0.05).sum())),
+    ("3.6: 312 model-family pairs", 312, 0,
      lambda: float(len(R("e6_observed_effects")))),
     ("3.10: HIV LOCO AUROC, worst family mean, is 0.345",
      0.345, 0.002, lambda: float(R("e1_loco_folds").query(

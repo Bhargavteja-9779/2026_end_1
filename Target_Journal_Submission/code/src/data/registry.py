@@ -55,9 +55,13 @@ TASK_LABELS = {
     "hiv_16s": "HIV (16S)",
     "wirbel_crc_species": "Colorectal cancer (shotgun, species)",
     "wirbel_crc_kegg": "Colorectal cancer (shotgun, KEGG)",
+    "tb_blood": "Active tuberculosis (whole-blood microarray)",
 }
 
 #: Tasks used for the primary analysis (16S) and the cross-modality replication.
 PRIMARY_TASKS = list(MHD_TASKS.keys())
 REPLICATION_TASKS = ["wirbel_crc_species"]
+#: A second assay entirely, to separate "a property of 16S data" from "a property of
+#: multi-cohort evaluation". Built by src/data/tb_transcriptome.py; see E13.
+MODALITY_TASKS = ["tb_blood"]
 FEATURE_SPACE_TASKS = ["wirbel_crc_kegg"]

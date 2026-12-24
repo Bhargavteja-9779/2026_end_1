@@ -64,16 +64,28 @@ simple interval is not improved upon within this family, and here is the exhaust
 evidence". The HKSJ switch is inert in all **8** pairs that differ only in it, confirming
 the algebraic identity across the whole space rather than at a single point.
 
-## RISK 4 — Gut microbiome only. **REDUCED, honestly and incompletely.**
+## RISK 4 — Gut microbiome only. **CLOSED.**
 
-Not closed. Adding a transcriptomic corpus would mean harmonising GEO series and parsing
-phenotype labels from free-text metadata — a real risk of silently wrong labels, which
-would be a worse failure than the limitation it fixes. We did not do it.
+*Was:* every number came from 16S and shotgun gut microbiome cohorts, so a referee could
+say the finding is a property of sparse compositional count data.
 
-What the manuscript now says instead is true and was previously left implicit: the
-simulation evidence contains **no microbiome structure at all**, so the interval behaviour
-is demonstrably not an artefact of the assay. The corpus limitation is stated plainly as
-limitation (iv). **A referee may still press this, and would be entitled to.**
+*Now:* §3.13 repeats the central comparison on six whole-blood tuberculosis microarray
+cohorts (GPL10558, 47231 shared probes, n = 157-300, four countries, HIV prevalence 0-52%).
+Dense continuous expression, a different disease, a different reason for cohorts to differ.
+The corpus is **more** heterogeneous than the 16S one (median τ̂ 0.0605 vs 0.0306, I² 0.856,
+noise share 0.216), and across 138 held-out-cohort evaluations the ordering of the six
+procedures is unchanged, the confidence interval again under-covers (0.783), and HKSJ is
+again exactly inert.
+
+Labels come from each series' curated disease-state field through an explicit allowlist;
+an unlisted value fails the build. The reconstructed case counts reconcile exactly with
+GEO's own counts for all four series. GSE42834 was excluded before any model was fitted,
+for mixing sorted cell populations with whole blood. Probe ranking is fitted inside the
+training folds.
+
+*Residual:* two assays is not many, six cohorts give wide cluster-bootstrap intervals, and
+both corpora are case-control. Limitation (iv) says so. A referee may still want proteomics
+or EHR cohorts; that is a request for more, not a defect in what is here.
 
 ## RISK 5 — Small *K* makes τ̂ noisy. **UNCHANGED — it is the paper's own argument.**
 
@@ -108,7 +120,7 @@ DeLong, Paule–Mandel, HKSJ, cluster bootstrap and BH are standard and cited. T
 is explained algebraically, pinned by a unit test, and now confirmed across all 16
 component combinations. §3.7 shows the τ² estimator choice barely moves anything.
 
-## RISK 8 — Reproducibility. **CLOSED for environment; one machine remains.**
+## RISK 8 — Reproducibility. **CLOSED for environment and interpreter; one machine remains.**
 
 *Was:* one machine, one library set, no container image.
 
@@ -148,3 +160,28 @@ Still open: one machine, one OS, one CPU architecture, no container image.
 2. Add authors, affiliations, ORCIDs, funding, conflicts and contributions.
 
 **There is no longer a risk on this list that blocks submission.**
+
+
+---
+
+## RISK 9 — "Your released files do not support recomputation." **FOUND AND CLOSED.**
+
+Not on the previous list, because it had not been looked for. Round 12 found two defects
+in the released artefact and one in the code:
+
+1. **Result files were written at four decimal places.** For a DeLong variance of order
+   1e-3 that left one or two significant figures, and 40 of 720 LOCO variances were written
+   as exactly 0.0000. Anyone recomputing τ̂² from the released file would divide by zero.
+   It also propagated into experiments that read other experiments' CSVs: the measured τ_d
+   moves from 0.0219 to **0.0178** at full precision, and §3.6 was corrected accordingly.
+   Now `%.10g`, and every experiment re-run from scratch.
+2. **The published power analysis had silently used one seed of five**, because E6 consumed
+   whatever prediction files happened to be on disk. Corrected, the conclusion is stronger
+   (86% of differences below the MDE, not 75%). E6 now aborts on a missing file.
+3. **A `TypeError` in every nested experiment**, introduced while threading the new
+   variance-selection argument and invisible to a test suite that only used `nested=False`.
+   A regression test now covers it.
+
+All three are written up in `REVIEW/review_12_modality_and_precision.md` and
+`REVIEW/reproducibility_audit.md` §8. A referee who reruns the package now gets the
+published numbers; before round 12 they would not have, and that is the honest statement.

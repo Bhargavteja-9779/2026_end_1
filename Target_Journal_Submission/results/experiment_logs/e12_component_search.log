@@ -2,3 +2,13 @@
 2026-12-23 11:53:35,420 e12_component_search INFO E12: cdi_16s has 3 cohorts, needs >=4 - skipped
 2026-12-23 11:53:35,424 e12_component_search INFO E12: hiv_16s has 3 cohorts, needs >=4 - skipped
 2026-12-23 11:53:35,558 e12_component_search INFO E12: 576 fold evaluations x 18 procedures
+2026-12-23 21:40:12,493 e12_component_search INFO E12: deployment shift fixed at delta=0.00298
+2026-12-23 21:40:12,524 e12_component_search INFO E12: cdi_16s has 3 cohorts, needs >=4 - skipped
+2026-12-23 21:40:12,528 e12_component_search INFO E12: hiv_16s has 3 cohorts, needs >=4 - skipped
+2026-12-23 21:40:12,635 e12_component_search INFO E12: 576 fold evaluations x 18 procedures
+2026-12-23 21:52:08,602 e12_component_search INFO E12: 0 of 17 procedures beat the simple t PI on both criteria: none
+2026-12-23 23:49:29,316 e12_component_search INFO E12: deployment shift fixed at delta=0.00298
+2026-12-23 23:49:29,342 e12_component_search INFO E12: cdi_16s has 3 cohorts, needs >=4 - skipped
+2026-12-23 23:49:29,346 e12_component_search INFO E12: hiv_16s has 3 cohorts, needs >=4 - skipped
+2026-12-23 23:49:29,434 e12_component_search INFO E12: 576 fold evaluations x 18 procedures
+2026-12-23 23:58:00,021 e12_component_search INFO E12: 0 of 17 procedures beat the simple t PI on both criteria: none

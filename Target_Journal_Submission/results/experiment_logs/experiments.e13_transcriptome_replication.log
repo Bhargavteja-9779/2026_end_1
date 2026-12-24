@@ -1,0 +1,30 @@
+2026-12-23 19:59:38,280 experiments.e13_transcriptome_replication INFO E13: tb_blood, K=6 cohorts, 47231 probes
+2026-12-23 19:59:38,280 experiments.e13_transcriptome_replication INFO E13: 24 LOCO passes for the decomposition
+2026-12-23 20:05:37,809 experiments.e13_transcriptome_replication INFO E13: 144 held-out-cohort evaluations
+2026-12-23 20:33:04,506 experiments.e13_transcriptome_replication INFO E13: median tau=0.0605, median noise share=0.216, median I2=0.856
+2026-12-23 20:33:04,507 experiments.e13_transcriptome_replication INFO E13: ncpi           coverage 0.964 [0.906-1.000] width 0.493
+2026-12-23 20:33:04,507 experiments.e13_transcriptome_replication INFO E13: naive_pi       coverage 0.906 [0.804-1.000] width 0.451
+2026-12-23 20:33:04,507 experiments.e13_transcriptome_replication INFO E13: re_pi_hksj     coverage 0.870 [0.696-1.000] width 0.462
+2026-12-23 20:33:04,508 experiments.e13_transcriptome_replication INFO E13: re_pi          coverage 0.870 [0.696-1.000] width 0.462
+2026-12-23 20:33:04,508 experiments.e13_transcriptome_replication INFO E13: naive_ci       coverage 0.783 [0.601-0.920] width 0.210
+2026-12-23 20:33:04,508 experiments.e13_transcriptome_replication INFO E13: bootstrap_pi   coverage 0.667 [0.449-0.870] width 0.208
+2026-12-23 21:52:10,569 experiments.e13_transcriptome_replication INFO E13: tb_blood, K=6 cohorts, 47231 probes
+2026-12-23 21:52:10,571 experiments.e13_transcriptome_replication INFO E13: 24 LOCO passes for the decomposition
+2026-12-23 21:57:59,790 experiments.e13_transcriptome_replication INFO E13: 144 held-out-cohort evaluations
+2026-12-23 22:26:37,254 experiments.e13_transcriptome_replication INFO E13: median tau=0.0605, median noise share=0.216, median I2=0.856
+2026-12-23 22:26:37,255 experiments.e13_transcriptome_replication INFO E13: ncpi           coverage 0.964 [0.906-1.000] width 0.493
+2026-12-23 22:26:37,255 experiments.e13_transcriptome_replication INFO E13: naive_pi       coverage 0.906 [0.804-1.000] width 0.451
+2026-12-23 22:26:37,255 experiments.e13_transcriptome_replication INFO E13: re_pi_hksj     coverage 0.870 [0.696-1.000] width 0.462
+2026-12-23 22:26:37,255 experiments.e13_transcriptome_replication INFO E13: re_pi          coverage 0.870 [0.696-1.000] width 0.462
+2026-12-23 22:26:37,256 experiments.e13_transcriptome_replication INFO E13: naive_ci       coverage 0.783 [0.601-0.920] width 0.210
+2026-12-23 22:26:37,256 experiments.e13_transcriptome_replication INFO E13: bootstrap_pi   coverage 0.667 [0.449-0.870] width 0.208
+2026-12-23 23:58:02,044 experiments.e13_transcriptome_replication INFO E13: tb_blood, K=6 cohorts, 47231 probes
+2026-12-23 23:58:02,045 experiments.e13_transcriptome_replication INFO E13: 24 LOCO passes for the decomposition
+2026-12-24 00:02:15,479 experiments.e13_transcriptome_replication INFO E13: 144 held-out-cohort evaluations
+2026-12-24 00:23:54,666 experiments.e13_transcriptome_replication INFO E13: median tau=0.0605, median noise share=0.216, median I2=0.856
+2026-12-24 00:23:54,666 experiments.e13_transcriptome_replication INFO E13: ncpi           coverage 0.964 [0.906-1.000] width 0.493
+2026-12-24 00:23:54,667 experiments.e13_transcriptome_replication INFO E13: naive_pi       coverage 0.906 [0.804-1.000] width 0.451
+2026-12-24 00:23:54,667 experiments.e13_transcriptome_replication INFO E13: re_pi_hksj     coverage 0.870 [0.696-1.000] width 0.462
+2026-12-24 00:23:54,667 experiments.e13_transcriptome_replication INFO E13: re_pi          coverage 0.870 [0.696-1.000] width 0.462
+2026-12-24 00:23:54,667 experiments.e13_transcriptome_replication INFO E13: naive_ci       coverage 0.783 [0.601-0.920] width 0.210
+2026-12-24 00:23:54,667 experiments.e13_transcriptome_replication INFO E13: bootstrap_pi   coverage 0.667 [0.449-0.870] width 0.208

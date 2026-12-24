@@ -39,7 +39,7 @@ from src.training.runner import (Config, results_dir, ensure_dirs, get_logger,
                                  hardware_info, save_json)
 
 LOG = get_logger("run_all")
-STAGES = ["e1", "e2", "e3", "e4", "e5", "e6", "e7", "e8", "e9", "e10", "e11", "e12", "figures"]
+STAGES = ["e1", "e2", "e3", "e4", "e5", "e6", "e7", "e8", "e9", "e10", "e11", "e12", "e13", "figures"]
 
 
 def _build_datasets() -> None:
@@ -102,6 +102,8 @@ def main() -> None:
                 from experiments.e11_auroc_level_sim import run as r
             elif stage == "e12":
                 from experiments.e12_component_search import run as r
+            elif stage == "e13":
+                from experiments.e13_transcriptome_replication import run as r
             elif stage == "figures":
                 from src.visualization.figures import run as _rf
                 from src.visualization.tables import run as _rt

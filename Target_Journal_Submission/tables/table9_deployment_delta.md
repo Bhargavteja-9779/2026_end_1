@@ -2,7 +2,7 @@
 
 | task                         | model                  |   K |   mu_K_minus_2 |   mu_K_minus_1 |   slope |   delta | note               |
 |:-----------------------------|:-----------------------|----:|---------------:|---------------:|--------:|--------:|:-------------------|
-| Colorectal cancer (16S)      | L2 logistic regression |   5 |          0.663 |          0.694 |   0.105 |   0.024 |                    |
+| Colorectal cancer (16S)      | L2 logistic regression |   5 |          0.663 |          0.694 |   0.105 |   0.023 |                    |
 | Colorectal cancer (16S)      | Random forest          |   5 |          0.735 |          0.750 |   0.055 |   0.012 |                    |
 | Obesity (16S)                | L2 logistic regression |   6 |          0.622 |          0.643 |   0.093 |   0.017 |                    |
 | Obesity (16S)                | Random forest          |   6 |          0.661 |          0.644 |  -0.076 |  -0.014 |                    |

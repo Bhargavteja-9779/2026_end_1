@@ -21,10 +21,10 @@
 
 | Gate | Command | Result |
 |---|---|---|
-| Every manuscript number recomputed from result files | `audit_claims.py --strict` | **94 / 94 verified** |
+| Every manuscript number recomputed from result files | `audit_claims.py --strict` | **106 / 106 verified** |
 | Internal consistency | `check_consistency.py --strict` | **0 problems** |
-| Test suite | `pytest tests/` | **53 passed, 0 skipped** |
-| Citations | `verify_citations.py` | **37 verified, 0 need attention** (the 2 JMLR entries now checked against jmlr.org) |
+| Test suite | `pytest tests/` | **56 passed, 0 skipped** |
+| Citations | `verify_citations.py` | **41 verified, 0 need attention** (the 2 JMLR entries now checked against jmlr.org) |
 | Pipeline from clean state | `run_all.py --mode quick` | **exit 0, 82 s** |
 | Published results unaffected by a quick run | MD5 over `results/*.csv` | **identical** |
 
@@ -60,6 +60,25 @@ The first two exit non-zero on any mismatch. They are gates, not reports.
 | 9 | Associate editor | The venue may not accept original research — the top open risk |
 | 10 | Final adversarial | Five uncited references; and my own consistency checker was wrong twice |
 
+## 3b Round 12: the second assay, and two defects it exposed
+
+The corpus is no longer one assay. Six whole-blood tuberculosis microarray cohorts, four
+countries, 47231 shared probes, labels from GEO's curated field through an explicit
+allowlist whose counts reconcile exactly with GEO's own. The ordering of the six interval
+procedures is unchanged and the confidence interval again under-covers (0.783).
+
+Re-running everything to add it exposed two defects in work already called ready:
+
+- **Result files were written at four decimal places**, which left 40 of 720 DeLong
+  variances as exactly 0.0000 and propagated into any experiment reading another's CSV.
+  The measured tau_d moves from 0.0219 to **0.0178** at full precision; section 3.6, the
+  abstract and the Key Points are corrected. Now `%.10g`, everything re-run.
+- **The published power analysis had used one seed of five**, because E6 silently consumed
+  whatever prediction files were on disk. Corrected, the finding is *stronger*: 86% of
+  observed differences fall below the detectable difference, not 75%.
+
+Neither was comfortable to find. Both are in the record.
+
 ## 4 Risks closed since the first final audit
 
 | Risk | Was | Now |
@@ -76,9 +95,10 @@ The first two exit non-zero on any mismatch. They are gates, not reports.
 
 Stated in the manuscript, not only here:
 
-1. **Gut microbiome only** — one body site, though five diseases and two technologies. The
-   simulations contain no microbiome structure, which is the argument that the conclusions
-   are not an artefact of the assay, but a second modality was not tested.
+1. **Two assays, not many** — gut microbiome (five diseases, two technologies) and blood
+   transcriptome (one disease, four countries). The simulations contain no omics structure
+   at all. But six transcriptomic cohorts give wide cluster-bootstrap intervals, both
+   corpora are case-control, and proteomic, imaging and EHR cohorts are untested.
 2. **The four novelty absences rest on a keyword search**, not a systematic review. One of
    the four searches returned only five records.
 3. **Coverage analysis needs K >= 4**, so the two three-cohort tasks contribute to the

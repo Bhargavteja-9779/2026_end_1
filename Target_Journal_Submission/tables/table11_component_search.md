@@ -8,7 +8,7 @@
 | variant[hksj+delta]             | 0.938 (0.898-0.958)         |        0.554 | no                  |
 | variant[noise+s2new+delta]      | 0.936 (0.896-0.958)         |        0.563 | no                  |
 | variant[noise+hksj+s2new+delta] | 0.936 (0.896-0.958)         |        0.563 | no                  |
-| Naive t prediction interval     | 0.970 (0.924-1.000)         |        0.442 | no                  |
+| Naive t prediction interval     | 0.970 (0.925-1.000)         |        0.442 | no                  |
 | variant[hksj]                   | 0.977 (0.938-1.000)         |        0.555 | no                  |
 | variant[none]                   | 0.977 (0.938-1.000)         |        0.555 | no                  |
 | variant[noise+hksj+s2new]       | 0.977 (0.938-1.000)         |        0.564 | no                  |
@@ -19,4 +19,4 @@
 | variant[noise]                  | 0.892 (0.809-0.962)         |        0.418 | no                  |
 | variant[noise+delta]            | 0.861 (0.780-0.927)         |        0.418 | no                  |
 | variant[noise+hksj+delta]       | 0.861 (0.780-0.927)         |        0.418 | no                  |
-| Naive CI for the mean           | 0.627 (0.505-0.741)         |        0.187 | no                  |
+| Naive CI for the mean           | 0.627 (0.503-0.741)         |        0.187 | no                  |

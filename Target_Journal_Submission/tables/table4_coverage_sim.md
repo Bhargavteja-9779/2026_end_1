@@ -12,7 +12,7 @@
 | Naive CI for the mean                       | homogeneous                         | 0.792 | 0.644 | 0.546 | 0.474 |
 | Naive CI for the mean                       | mild                                | 0.806 | 0.662 | 0.532 | 0.482 |
 | Naive CI for the mean                       | moderate                            | 0.776 | 0.660 | 0.486 | 0.460 |
-| Naive CI for the mean                       | moderate+prevalence                 | 0.751 | 0.656 | 0.494 | 0.428 |
+| Naive CI for the mean                       | moderate+prevalence                 | 0.752 | 0.656 | 0.494 | 0.428 |
 | Naive CI for the mean                       | moderate, heavy-tailed effects      | 0.780 | 0.666 | 0.500 | 0.464 |
 | Naive CI for the mean                       | moderate, two-subpopulation effects | 0.744 | 0.616 | 0.558 | 0.480 |
 | Naive CI for the mean                       | strong                              | 0.748 | 0.646 | 0.490 | 0.430 |

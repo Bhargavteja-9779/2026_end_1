@@ -2,6 +2,12 @@
 # NOTE: scikit-learn 1.10 changed the LogisticRegression API (alpha/l1_ratio replace
 # C/penalty) and deprecated SVC(probability=True); the code targets that API.
 # Python 3.13 was used; see results/hardware.json for the full environment record.
+#
+# REQUIRES PYTHON >= 3.12. This floor is set by the pins themselves, not by the code:
+# numpy 2.5.3 publishes no wheel for 3.11, so `pip install -r requirements.txt` on 3.11
+# fails to resolve. The floor was previously implicit - a reader on 3.11 would have met
+# a resolver error with no explanation - and is stated here because it was hit.
+# Verified: the pinned stack installs and reproduces on 3.12 as well as on 3.13.
 numpy==2.5.3
 scipy==1.18.1
 pandas==3.0.5

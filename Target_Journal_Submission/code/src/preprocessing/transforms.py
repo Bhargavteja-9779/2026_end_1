@@ -75,6 +75,36 @@ class RankTransform(BaseEstimator, TransformerMixin):
         return order / max(X.shape[1] - 1, 1)
 
 
+class VarianceTopK(BaseEstimator, TransformerMixin):
+    """Keep the ``k`` highest-variance features, chosen from the training data alone.
+
+    Transcriptomic arrays carry ~47 000 probes against a few hundred samples, and
+    tree ensembles over the full set are slow without being better. The usual remedy -
+    rank probes by variance over the whole corpus and keep the top few thousand - uses
+    the held-out cohort to choose the features, which is precisely the cohort leakage
+    this paper is about. Fitting the ranking inside the pipeline keeps the choice to the
+    training cohorts, so the held-out cohort is untouched until it is scored.
+
+    ``k=None`` keeps every feature, so a pipeline built without it is unchanged.
+    """
+
+    def __init__(self, k: int | None = None):
+        self.k = k
+
+    def fit(self, X, y=None):
+        X = np.asarray(X, dtype=float)
+        if self.k is None or self.k >= X.shape[1]:
+            self.idx_ = np.arange(X.shape[1])
+            return self
+        v = X.var(axis=0)
+        # Ties broken by index, so the selection is deterministic.
+        self.idx_ = np.sort(np.argsort(-v, kind="stable")[: self.k])
+        return self
+
+    def transform(self, X):
+        return np.asarray(X, dtype=float)[:, self.idx_]
+
+
 def build_transform(name: str, pseudocount: float = 1e-5):
     if name == "log":
         return LogTransform(pseudocount)
