@@ -2,8 +2,8 @@
 
 Every quantitative claim in the manuscript, recomputed from the result files. A claim that cannot be recomputed, or that disagrees with the recomputation, must be corrected in the manuscript — not here.
 
-- claims checked: **106**
-- agreeing with the results: **106**
+- claims checked: **111**
+- agreeing with the results: **111**
 - disagreeing: **0**
 
 | claim | in manuscript | recomputed | |
@@ -63,6 +63,11 @@ Every quantitative claim in the manuscript, recomputed from the result files. A 
 | 3.13: transcriptome PI is 2.48x the CI width | 2.48 | 2.48131 | OK |
 | 3.13: HKSJ changes the transcriptome interval by exactly 0 | 0 | 0 | OK |
 | 3.13: the transcriptome corpus has 6 cohorts | 6 | 6 | OK |
+| 1: the practice-survey frame holds 234 papers | 234 | 234 | OK |
+| 1: 6 of them mention a prediction interval | 6 | 6 | OK |
+| 1: 67 mention a confidence interval | 67 | 67 | OK |
+| 1: 120 mention an SD or interquartile range | 120 | 120 | OK |
+| 1: none of the six applies a PI to cross-cohort performance | 0 | 0 | OK |
 | 3.13: 138 transcriptome held-out-cohort evaluations per procedure | 138 | 138 | OK |
 | 3.1: pooled CV is optimistic vs LOCO by a median of 0.086 AUROC | 0.086 | 0.0856263 | OK |
 | 3.1: 720 LOCO fold rows | 720 | 720 | OK |

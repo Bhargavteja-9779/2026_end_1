@@ -1,0 +1,7 @@
+pmcid,applies_PI_to,note
+PMC13585864,gene-level effect size,"95% prediction interval for a differential-expression effect, with I2, k and a leave-one-cohort-out range"
+PMC13693928,hazard ratio,random-effects HR with a prediction interval that crosses the null
+PMC13820371,hazard ratio,DerSimonian-Laird pooling with Hartung-Knapp CIs and 95% PIs for per-SD hazard ratios
+PMC13604127,not locatable in retrieved text,the phrase matched the indexed record but not the retrieved body
+PMC13301972,off-target paper,"conformal prediction intervals around individual regression predictions, in a concrete compressive-strength study that passed the omics keyword filter"
+PMC13808996,gene-level effect size,descriptive prediction interval for pooled Hedges' g

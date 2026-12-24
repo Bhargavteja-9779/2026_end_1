@@ -185,3 +185,42 @@ in the released artefact and one in the code:
 All three are written up in `REVIEW/review_12_modality_and_precision.md` and
 `REVIEW/reproducibility_audit.md` §8. A referee who reruns the package now gets the
 published numbers; before round 12 they would not have, and that is the honest statement.
+
+## RISK 10 — Article type and word limit could not be verified (OPEN, unresolvable from here)
+
+**What we know.** Every attempt to read the journal's author guidelines failed:
+`academic.oup.com/bib/pages/author-guidelines` returns **HTTP 403**, as does
+`.../pages/General_Instructions`, from two independent fetch routes; a third legacy URL
+returns 404. This is a server-side block on automated access, not a transient error, so
+it will not be solved by retrying.
+
+**What a search-engine snippet of the official page reports** — second-hand, and labelled
+as such: the journal lists **Reviews (2000–7000 words)**, **Case Studies**, **Position
+articles** (by invitation) and **Letters to the Editors (500–1000 words)**, and states
+that manuscripts exceeding the limit **by 1000 words or more are usually returned by the
+Editorial Office immediately**. Aggregator sites give a Case Study limit of 5000 words;
+those sites are not authoritative and disagree with each other and with the snippet.
+
+**Why it matters.** Two distinct exposures:
+
+1. *Length.* The body is **5662 words**. Under the most restrictive plausible limit
+   (5000) that is 662 over — inside the stated 1000-word immediate-return threshold, but
+   not comfortably. Under a 7000-word limit it is unproblematic.
+2. *Category.* None of the named types is "research article". The work is an empirical
+   audit of evaluation methodology, which fits **Case Study** ("novel applications of
+   methods, pipelines or software to a specific bioinformatics problem") least badly, but
+   the fit is not clean and the editorial office may reassign or return it.
+
+**Mitigation taken.** The body was reduced from 6118 to 5662 words with no finding
+removed, by moving provenance, the full robustness analysis and the literature survey into
+Supplementary Material. Further compression below ~5500 would start costing results.
+
+**What we did not do.** We did not guess a limit and silently cut to it, and we did not
+state a verified limit we do not have. Counter-evidence that the journal publishes
+original research of this kind is in `journal_selection/scope_verification.md`: of 1358
+items in 2025–2026, **1179 (86.8%) are not reviews**.
+
+**Residual risk: moderate, and outside our control.** The author submitting this must open
+the guidelines in a normal browser, confirm the article type and its word limit, and
+trim or recategorise if required. This is flagged in the cover letter checklist rather
+than left to be discovered at submission.

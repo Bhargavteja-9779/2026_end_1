@@ -231,6 +231,25 @@ def _e13_hksj_identical() -> float:
     return float(np.abs(a.width.to_numpy() - b.width.to_numpy()).max())
 
 
+def _e14(measure: str) -> float:
+    """A count from the literature-practice census (E14)."""
+    d = R("e14_practice_census")
+    row = d[d.measure == measure]
+    if row.empty:
+        raise KeyError(f"census measure {measure!r} not found")
+    return float(row.n_papers.iloc[0])
+
+
+def _e14_pi_papers_not_on_performance() -> float:
+    """How many of the prediction-interval papers apply it to cross-cohort performance.
+
+    Every one of the six was read; the adjudication is released. None does, so this is
+    zero, and the claim fails loudly if a future re-run changes the set.
+    """
+    d = R("e14_practice_pi_papers")
+    return float((d.applies_PI_to == "cross-cohort model performance").sum())
+
+
 def _e13_n_cohorts() -> float:
     return float(R("e13_tb_decomposition").k.iloc[0])
 
@@ -421,6 +440,16 @@ CLAIMS: list[tuple[str, float, float, callable]] = [
     ("3.13: HKSJ changes the transcriptome interval by exactly 0", 0.0, 1e-12,
      lambda: _e13_hksj_identical()),
     ("3.13: the transcriptome corpus has 6 cohorts", 6, 0, lambda: _e13_n_cohorts()),
+    ("1: the practice-survey frame holds 234 papers",
+     234, 0, lambda: _e14("frame")),
+    ("1: 6 of them mention a prediction interval",
+     6, 0, lambda: _e14("mentions a prediction interval")),
+    ("1: 67 mention a confidence interval",
+     67, 0, lambda: _e14("mentions a confidence interval")),
+    ("1: 120 mention an SD or interquartile range",
+     120, 0, lambda: _e14("mentions an SD or IQR")),
+    ("1: none of the six applies a PI to cross-cohort performance",
+     0, 0, _e14_pi_papers_not_on_performance),
     ("3.13: 138 transcriptome held-out-cohort evaluations per procedure", 138, 0,
      lambda: _e13_val("naive_ci", "n_eval")),
     ("3.1: pooled CV is optimistic vs LOCO by a median of 0.086 AUROC",

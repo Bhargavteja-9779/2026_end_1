@@ -158,7 +158,71 @@ It does the opposite. On the core set $\hat\tau$ *rises* from 0.0141 to 0.0340 a
 noise share falls from 0.949 to 0.748. Removing the ambiguous columns makes the cohorts
 look **more** different, not less, so the heterogeneity is not an artefact of padding.
 
-## S3 Reproducing the numbers in this document
+## S3 How multi-cohort omics papers report cross-cohort performance
+
+### S3.1 Frame
+
+Europe PMC, open-access, 2019–2026, **Methods section** naming a grouped cross-validation
+protocol (`leave-one-dataset-out`, `leave-one-cohort-out`, `leave-one-study-out`,
+`cross-study validation`), plus an omics term and a predictive-modelling term. Requiring
+the phrase in Methods selects papers that ran the protocol over papers that cite one.
+Requiring a modelling term is necessary because "leave-one-study-out" is also standard
+meta-analysis jargon for a sensitivity analysis; without it the frame fills with clinical
+meta-analyses. The exact query is in `code/scripts/practice_survey.py`.
+
+**Frame size: 234 papers.**
+
+### S3.2 Census
+
+Exact counts, no classification rules — the question is only whether a phrase occurs.
+
+| measure | papers | share |
+|---|---|---|
+| frame | 234 | 100% |
+| mentions "prediction interval" | **6** | **2.6%** |
+| mentions "confidence interval" | 67 | 28.6% |
+| mentions "standard deviation" or "interquartile" | 120 | 51.3% |
+
+### S3.3 All six prediction-interval papers, read
+
+| paper | what the prediction interval is applied to |
+|---|---|
+| PMC13585864 | a differential-expression effect size, with $I^2$, $k$ and a leave-one-cohort-out range |
+| PMC13693928 | a random-effects hazard ratio whose prediction interval crosses the null |
+| PMC13820371 | per-SD hazard ratios, with DerSimonian–Laird pooling and Hartung–Knapp intervals |
+| PMC13808996 | pooled Hedges' $g$, as a descriptive prediction interval |
+| PMC13301972 | off-target: conformal intervals around individual predictions, in a concrete compressive-strength study that passed the omics keyword filter |
+| PMC13604127 | the phrase matched the indexed record but was not locatable in the retrieved body |
+
+None applies a prediction interval to cross-cohort model performance. Three use
+random-effects machinery competently and point it at gene-level effects or hazard ratios
+while reporting the cross-validation performance beside it as a bare number.
+
+### S3.4 A sampled classification we report but do not rely on
+
+A fixed-seed sample of 60 papers was classified by rule over extracted sentences: 58.3%
+point estimate only, 21.7% a confidence interval, 10.0% an SD, IQR or range, 10%
+unresolved, **zero** a prediction interval.
+
+The main text does not quote that breakdown, because reading the extracted sentences shows
+the rule has substantial false positives. A window wide enough to catch "AUC in LODO
+analysis: 0.793, 95% CI: 0.702–0.940" also catches "five-fold out-of-fold predictions,
+ROC-AUC confidence intervals obtained from 1000 bootstrap resamples", which is
+*within-dataset* cross-validation and a different thing; roughly half the inspected
+confidence-interval and SD hits were of that kind. Requiring the metric and the protocol
+in one sentence — the first rule tried — failed in the other direction, leaving 43% of a
+pilot sample unresolved. The extracted sentences are released in
+`results/e14_practice_sentences.csv` so the classification can be checked. The census in
+§S3.2 depends on none of it.
+
+### S3.5 What this does not establish
+
+It is a keyword frame over open-access literature, not an expert read of all 234 papers.
+A paper reporting a prediction interval only in a figure or a supplementary table, or
+without using the phrase, would be missed. That error runs in the direction that favours
+our case, which is why it is stated here.
+
+## S4 Reproducing the numbers in this document
 
 `python run_all.py --mode full` regenerates every result file; `python
 scripts/audit_claims.py --strict` recomputes all 106 claims in the main text and this

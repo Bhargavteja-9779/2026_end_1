@@ -30,6 +30,15 @@ LEAKS = [
     ("markdown bold/italic", r"\*\*|(?<![\w*])\*(?![\s*])", "emphasis markers not applied"),
     ("markdown table pipe", r"(?m)^\s*\|", "a table rendered as text"),
     ("LaTeX command", r"\\[a-zA-Z]{2,}", "an untranslated LaTeX command"),
+    # Subscripts and superscripts were the defect this scanner missed on its first
+    # outing: the paper's central formula rendered as "t_(K-1, 1-a/2) s\u221a{1 + 1/K}"
+    # because Unicode has no subscript for an uppercase letter and the converter fell
+    # back to literal text. The page looked like LaTeX and every other check passed.
+    ("unconverted script", r"[_^]\{", "a sub/superscript still in LaTeX braces"),
+    ("script fallback", r"[_^]\(", "a sub/superscript degraded to parenthesised text"),
+    ("radical with braces", r"\u221a\s*\{", "a square root whose argument kept its braces"),
+    ("script on a symbol", r"[\u0302\u0304\u03b1-\u03c9][_^]",
+     "a script attached to a Greek or accented symbol left as literal text"),
     ("markdown rule", r"(?m)^\s*-{3,}\s*$", "a horizontal rule rendered as text"),
     ("citation key", r"\[[a-z]+\d{4}[a-z0-9]*\]", "an unnumbered citation key"),
 ]

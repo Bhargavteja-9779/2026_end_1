@@ -44,8 +44,13 @@ const SUP = { "0":"\u2070","1":"\u00b9","2":"\u00b2","3":"\u00b3","4":"\u2074",
 const SUB = { "0":"\u2080","1":"\u2081","2":"\u2082","3":"\u2083","4":"\u2084",
               "5":"\u2085","6":"\u2086","7":"\u2087","8":"\u2088","9":"\u2089",
               "+":"\u208a","-":"\u208b","a":"\u2090","e":"\u2091","o":"\u2092",
-              "x":"\u2093","g":"\u1d67","j":"\u2c7c","d":"\u1d48","k":"\u2096",
-              "n":"\u2099","A":"A","B":"B" };
+              "x":"\u2093","j":"\u2c7c","k":"\u2096","n":"\u2099" };
+// Only genuine Unicode subscripts belong above. Four entries here were wrong and
+// corrupted the maths silently: "g" mapped to U+1D67, which is subscript *gamma*, so
+// the per-cohort variance s_g printed as s-gamma; "d" mapped to U+1D48, which is a
+// SUPERscript d; and "A" and "B" mapped to themselves, rendering full size as if they
+// were not subscripts at all. Anything absent now falls through to a real Word
+// subscript run in mathRuns(), which is correct for every character.
 const SYM = {
   "\\tau":"\u03c4", "\\theta":"\u03b8", "\\mu":"\u03bc", "\\alpha":"\u03b1",
   "\\Delta":"\u0394", "\\in":"\u2208", "\\ge":"\u2265", "\\le":"\u2264",
@@ -65,17 +70,44 @@ function tex2uni(src) {
   let t = src;
   t = t.replace(/\\(?:operatorname|mathrm|text)\s*\{([^{}]*)\}/g, "$1");
   t = t.replace(/\\frac\s*\{([^{}]*)\}\s*\{([^{}]*)\}/g, "($1)/($2)");
+  // \sqrt{x} must become a radical with its argument bracketed. Letting the SYM sweep
+  // turn \sqrt into the glyph on its own left the braces behind, so the paper's central
+  // formula rendered as "s\u221a{1 + 1/K}".
+  t = t.replace(/\\sqrt\s*\{([^{}]*)\}/g, "\u221a($1)");
   t = t.replace(/\\hat\s*\{?(\\?[A-Za-z]+)\}?/g, (m, g) => (SYM[g] || g) + "\u0302");
   t = t.replace(/\\bar\s*\{?(\\?[A-Za-z]+)\}?/g, (m, g) => (SYM[g] || g) + "\u0304");
   for (const [k, v] of Object.entries(SYM)) t = t.split(k.replace(/\\\\/g, "\\")).join(v);
   // super/subscripts, braced first then single characters
   const map = (txt, tbl) => [...txt].every((c) => tbl[c]) ? [...txt].map((c) => tbl[c]).join("") : null;
-  t = t.replace(/\^\{([^{}]*)\}/g, (m, g) => map(g, SUP) ?? "^(" + g + ")");
-  t = t.replace(/_\{([^{}]*)\}/g,  (m, g) => map(g, SUB) ?? "_(" + g + ")");
-  t = t.replace(/\^(.)/g, (m, c) => SUP[c] ?? "^" + c);
-  t = t.replace(/_(.)/g,  (m, c) => SUB[c] ?? "_" + c);
+  // Scripts are NOT flattened to Unicode here. Unicode has no subscript for an uppercase
+  // letter, so "_K" used to survive as a literal underscore and "t_{K-1,1-\u03b1/2}" as
+  // "t_(K-1,1-\u03b1/2)" - LaTeX leaking into the rendered page. mathRuns() below emits
+  // real Word subscript/superscript runs instead, which Unicode cannot express.
   t = t.replace(/\\([{}])/g, "$1").replace(/\\,|\\;|\\!/g, " ").replace(/\\\\/g, " ");
   return t.replace(/\s+/g, " ").trim();
+}
+
+// Turn a maths fragment into runs, with scripts as real Word sub/superscript runs.
+// `map` to Unicode is still tried first for a single digit, because "s\u00b2" reads better
+// inline than a formatted run; anything else becomes a formatted run.
+function mathRuns(src, base, mk) {
+  const t = tex2uni(src);
+  const out = [];
+  const re = /([_^])(?:\{([^{}]*)\}|(.))/g;
+  let last = 0, m;
+  while ((m = re.exec(t)) !== null) {
+    const lead = t.slice(last, m.index);
+    if (lead) out.push(mk(lead, { italics: true }));
+    const body = m[2] !== undefined ? m[2] : m[3];
+    const tbl = m[1] === "^" ? SUP : SUB;
+    const uni = [...body].every((c) => tbl[c]) ? [...body].map((c) => tbl[c]).join("") : null;
+    if (uni && body.length === 1) out.push(mk(uni, { italics: true }));
+    else out.push(mk(body, { italics: true, [m[1] === "^" ? "superScript" : "subScript"]: true }));
+    last = m.index + m[0].length;
+  }
+  const tail = t.slice(last);
+  if (tail) out.push(mk(tail, { italics: true }));
+  return out;
 }
 
 // ---------------------------------------------------------------- inline runs
@@ -87,7 +119,8 @@ function runs(text, base = {}) {
   const out = [];
   const re = /(\*\*[^*]+\*\*|\*[^*\n]+\*|`[^`]+`|\$\$?[^$]+\$\$?)/g;
   let last = 0, m;
-  const push = (t, opts) => { if (t) out.push(new TextRun({ text: t, font: SERIF, size: 24, ...base, ...opts })); };
+  const mkRun = (t, opts) => new TextRun({ text: t, font: SERIF, size: 24, ...base, ...opts });
+  const push = (t, opts) => { if (t) out.push(mkRun(t, opts)); };
   while ((m = re.exec(text)) !== null) {
     push(text.slice(last, m.index), {});
     const tok = m[0];
@@ -95,8 +128,8 @@ function runs(text, base = {}) {
     // span first would otherwise emit the "$t$" literally, so recurse into it.
     if (tok.startsWith("**")) out.push(...runs(tok.slice(2, -2), { ...base, bold: true }));
     else if (tok.startsWith("`")) push(tok.slice(1, -1), { font: "Consolas", size: 20 });
-    else if (tok.startsWith("$$")) push(tex2uni(tok.slice(2, -2)), { italics: true });
-    else if (tok.startsWith("$")) push(tex2uni(tok.slice(1, -1)), { italics: true });
+    else if (tok.startsWith("$$")) out.push(...mathRuns(tok.slice(2, -2), base, mkRun));
+    else if (tok.startsWith("$")) out.push(...mathRuns(tok.slice(1, -1), base, mkRun));
     else out.push(...runs(tok.slice(1, -1), { ...base, italics: true }));
     last = m.index + tok.length;
   }
@@ -219,7 +252,11 @@ while (i < lines.length) {
     children.push(new Paragraph({
       alignment: AlignmentType.CENTER,
       spacing: { before: 160, after: 160, line: 276 },
-      children: [new TextRun({ text: tex2uni(block.join(" ")), font: SERIF, size: 24, italics: true })],
+      // Display maths takes the same run-splitter as inline maths. Calling tex2uni
+      // directly here was the reason the centred equations kept their LaTeX braces
+      // while the inline maths beside them rendered correctly.
+      children: mathRuns(block.join(" "), {},
+        (t, opts) => new TextRun({ text: t, font: SERIF, size: 24, ...opts })),
     }));
     continue;
   }

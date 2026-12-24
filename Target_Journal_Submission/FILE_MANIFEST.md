@@ -20,7 +20,7 @@ Twelve adversarial review rounds, the reproducibility audit and the rejection-ri
 
 | File | Size |
 |---|---|
-| `rejection_risk_report.md` | 11 kB |
+| `rejection_risk_report.md` | 13 kB |
 | `reproducibility_audit.md` | 10 kB |
 | `review_01_statistician.md` | 7 kB |
 | `review_02_microbiome.md` | 6 kB |
@@ -73,19 +73,20 @@ One driver per experiment, E1-E13.
 
 ## `code/scripts/`
 
-Download, build, audit and packaging scripts.
+Download, build, survey, audit and packaging scripts.
 
 | File | Size |
 |---|---|
-| `audit_claims.py` | 27 kB |
+| `audit_claims.py` | 28 kB |
 | `build_datasets.py` | 2 kB |
-| `build_docx.js` | 13 kB |
+| `build_docx.js` | 15 kB |
 | `check_consistency.py` | 5 kB |
-| `check_rendered_docx.py` | 3 kB |
+| `check_rendered_docx.py` | 4 kB |
 | `download_microbiomehd.py` | 2 kB |
 | `download_tb_transcriptome.py` | 4 kB |
 | `download_wirbel.py` | 2 kB |
 | `enrich_references.py` | 3 kB |
+| `practice_survey.py` | 12 kB |
 | `prepare_submission_md.py` | 5 kB |
 | `systematic_search.py` | 7 kB |
 | `verify_citations.py` | 13 kB |
@@ -217,19 +218,19 @@ Manuscript and supplement source, reference database, and the machine-written au
 | File | Size |
 |---|---|
 | `citation_audit.md` | 10 kB |
-| `claim_evidence_audit.md` | 8 kB |
+| `claim_evidence_audit.md` | 9 kB |
 | `consistency_audit.md` | 407 B |
 | `cover_letter.md` | 4 kB |
-| `manuscript_submission.md` | 53 kB |
-| `manuscript_v1.md` | 47 kB |
+| `manuscript_submission.md` | 54 kB |
+| `manuscript_v1.md` | 48 kB |
 | `references.json` | 19 kB |
 | `sections_intro_methods.md` | 16 kB |
-| `supplementary.md` | 8 kB |
-| `supplementary_submission.md` | 8 kB |
+| `supplementary.md` | 12 kB |
+| `supplementary_submission.md` | 12 kB |
 
 ## `research_record/`
 
-Phases 1-8, plus the reproducible systematic search behind the four claimed novelty absences.
+Phases 1-8, the reproducible systematic search behind the novelty claims, and the literature-practice survey.
 
 | File | Size |
 |---|---|
@@ -243,6 +244,7 @@ Phases 1-8, plus the reproducible systematic search behind the four claimed nove
 | `08_dataset_selection.md` | 6 kB |
 | `09_leakage_audit.md` | 8 kB |
 | `10_systematic_search.md` | 14 kB |
+| `11_practice_survey.md` | 5 kB |
 
 ## `results/`
 
@@ -262,6 +264,11 @@ Machine-written result files at significant-figure precision. Every manuscript n
 | `e13_tb_decomposition.csv` | 4 kB |
 | `e13_tb_folds.csv` | 13 kB |
 | `e13_tb_summary.csv` | 581 B |
+| `e14_practice_census.csv` | 158 B |
+| `e14_practice_pi_papers.csv` | 750 B |
+| `e14_practice_sentences.csv` | 30 kB |
+| `e14_practice_summary.csv` | 289 B |
+| `e14_practice_survey.csv` | 11 kB |
 | `e1_loco_folds.csv` | 110 kB |
 | `e1_pooled_folds.csv` | 84 kB |
 | `e2_decomposition.csv` | 159 kB |
@@ -460,10 +467,10 @@ What is sent to the journal.
 |---|---|
 | `Cover_Letter.docx` | 11 kB |
 | `Cover_Letter.pdf` | 51 kB |
-| `Final_Manuscript.docx` | 37 kB |
-| `Final_Manuscript.pdf` | 259 kB |
-| `Supplementary_Material.docx` | 14 kB |
-| `Supplementary_Material.pdf` | 113 kB |
+| `Final_Manuscript.docx` | 38 kB |
+| `Final_Manuscript.pdf` | 268 kB |
+| `Supplementary_Material.docx` | 16 kB |
+| `Supplementary_Material.pdf` | 136 kB |
 
 ## `tables/`
 
@@ -498,4 +505,4 @@ What is sent to the journal.
 
 ---
 
-**348 files, 44.7 MB.**
+**355 files, 44.8 MB.**

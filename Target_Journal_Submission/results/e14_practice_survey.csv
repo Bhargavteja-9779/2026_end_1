@@ -1,0 +1,61 @@
+pmcid,pmid,year,journal,title,category,n_chars
+PMC11575188,39445812,2024,mSystems,Pooled analysis of oral microbiome profiles defines robust signatures associated with periodontitis.,point estimate only,46799
+PMC13434832,42185599,2026,Sci Rep,Explainable machine learning-driven identification of heart failure biomarkers: a multi-model feature selection approach with SHAP-based int,confidence interval,53036
+PMC8650233,34872521,2021,BMC Cancer,The identification of gene signatures in patients with extranodal NK/T-cell lymphoma from a pair of twins.,point estimate only,32077
+PMC13693928,42912792,2026,PLoS One,A public-data audit of transcriptomic prognostic transportability in R-CHOP-treated diffuse large B-cell lymphoma.,point estimate only,41078
+PMC13816565,42203036,2026,Ann Oncol,Predicting neoadjuvant breast cancer therapy response using BRIDGE from tumor transcriptomics and histopathology.,point estimate only,55282
+PMC13736582,42991189,2026,Front Aging Neurosci,Cross-cohort generalization limitations in gut microbiome-based Alzheimer's disease classifiers: evidence from four supervised cohorts with ,confidence interval,103718
+PMC13112875,42052556,2026,J Oral Microbiol,Metagenome-based virome analysis identifies the oral viral signatures for periodontitis.,"SD, IQR or range",63606
+PMC10246480,37278203,2023,Gut Microbes,Microbial genes outperform species and SNVs as diagnostic markers for Crohn's disease on multicohort fecal metagenomes empowered by artifici,point estimate only,51455
+PMC13204189,42193012,2026,Cancers (Basel),A Vascular-Extracellular Matrix Molecular Program Identifies High-Risk Diffuse Glioma Across Independent Multi-Omics.,confidence interval,73614
+PMC6783509,31632915,2019,Front Oncol,AI Meets Exascale Computing: Advancing Cancer Research With Large-Scale High Performance Computing.,point estimate only,33439
+PMC8224199,34159880,2021,Gut Microbes,A microbial signature following bariatric surgery is robustly consistent across multiple cohorts.,point estimate only,45846
+PMC9912244,36765063,2023,Nat Commun,Modeling CRISPR-Cas13d on-target and off-target effects using machine learning approaches.,point estimate only,65051
+PMC12282184,40548719,2025,mSystems,Microbial diagnostic features identified across populations possess potential antitumor properties in breast cancer.,"SD, IQR or range",74102
+PMC10030841,36944780,2023,Sci Rep,DeepGeni: deep generalized interpretable autoencoder elucidates gut microbiota for better cancer immunotherapy.,point estimate only,28717
+PMC13801775,43088537,2026,Curr Issues Mol Biol,Reproducibility of Transcriptomic Signatures and Candidate Genes in Human Intervertebral Disc Degeneration: A Discovery-Validation Re-Analys,point estimate only,43423
+PMC9616394,36324647,2022,Biol Psychiatry Glob Open Sci,Common Genetic Variation and Age of Onset of Anorexia Nervosa.,no cross-cohort performance sentence found,57748
+PMC12711383,41407509,2025,J Gene Med,Tumor Immune Contexture Model Predicts Prognosis and Immunotherapy Response in Gastric Cancer.,"SD, IQR or range",61572
+PMC11229738,38972064,2024,Gut Microbes,Comprehensive assessment of machine learning methods for diagnosing gastrointestinal diseases through whole metagenome sequencing data.,point estimate only,63773
+PMC12894696,41526362,2026,NPJ Biofilms Microbiomes,Cross-cohort resistome and virulome gradients structure the colorectal cancer microbiome.,confidence interval,47046
+PMC7897774,33665637,2021,Cell Rep Med,Prediction of neo-epitope immunogenicity reveals TCR recognition determinants and provides insight into immunoediting.,point estimate only,85981
+PMC7381228,32765543,2020,Front Plant Sci,Combining Partially Overlapping Multi-Omics Data in Databases Using Relationship Matrices.,protocol not mentioned in retrieved text,49668
+PMC13192034,42092798,2026,BMC Gastroenterol,Machine learning-driven clinical decision support for liver cirrhosis: a gut microbiome-based web prediction model with explainable AI integ,confidence interval,74793
+PMC13187973,42169943,2026,J Gastrointest Oncol,A systematic review of artificial intelligence and machine learning for gut microbiome-based CRC screening.,"SD, IQR or range",59993
+PMC13702352,42940166,2026,Biomedicines,Donor-Resolved Analysis of HES1-Associated Fibroblast States in Systemic Sclerosis.,"SD, IQR or range",41979
+PMC9339202,35907790,2022,BMC Genomics,Metabolomic predictors of phenotypic traits can replace and complement measured clinical variables in population-scale expression profiling ,point estimate only,42111
+PMC13874420,43193553,2026,NPJ Digit Med,Senescence-aware filtering facilitates robust prediction of cancer immunotherapy outcomes.,confidence interval,79960
+PMC13813582,43104538,2026,J Transl Med,Microbial architects of the lung tumor niche: integrating intratumoral and lung cancer-associated microbiome.,point estimate only,78035
+PMC13793690,43074133,2026,Cancer Med,Integrative Single-Cell and Bulk RNA Sequencing Reveals a Pan-Cancer Treg Cell Signature Associated With Immunotherapy Resistance.,protocol not mentioned in retrieved text,105488
+PMC8960572,35169870,2022,Diabetologia,Epigenome-wide association study of incident type 2 diabetes: a meta-analysis of five prospective European cohorts.,point estimate only,50500
+PMC9768893,36549274,2022,Cell Syst,Benchmarking transcriptional host response signatures for infection diagnosis.,point estimate only,76922
+PMC11705051,39781352,2025,J Cancer,Development of a Novel four-gene Model for Monitoring the Progression from Metabolic Dysfunction-associated Steatotic Liver Disease to Hepat,no cross-cohort performance sentence found,51941
+PMC13584069,42752548,2026,Brief Bioinform,Benchmarking methods for inferring single-cell transcription factor activity using large-scale perturbation sequencing data.,point estimate only,62569
+PMC13225150,42232156,2026,J Inflamm Res,MicroRNAs in Asthma: A Replication-Based Review of Human Evidence.,point estimate only,64032
+PMC11699290,39758985,2024,iScience,A cross-cohort study identifies potential oral microbial markers for esophageal squamous cell carcinoma.,point estimate only,47811
+PMC6357167,30621238,2019,Cancers (Basel),Personalized Prediction of Acquired Resistance to EGFR-Targeted Inhibitors Using a Pathway-Based Machine Learning Approach.,point estimate only,33583
+PMC11699698,39754220,2025,Microbiome,Effects of data transformation and model selection on feature importance in microbiome classification data.,point estimate only,47216
+PMC13605140,42793307,2026,Curr Issues Mol Biol,Shared and Disease-Preferential Matrisome Programs in Fibrosing Interstitial Lung Disease: Evidence from Cross-Cohort and Within-Cohort Anal,point estimate only,65637
+PMC13834808,43141303,2026,Transl Lung Cancer Res,Deployability of published lung adenocarcinoma transcriptomic prognostic signatures: a systematic audit of computational reproducibility and,confidence interval,62574
+PMC13737101,42449164,2026,Commun Biol,Toward disease-associated fecal microbiome signatures for domestic mammals.,point estimate only,67687
+PMC13820371,43121596,2026,Front Oncol,Single-cell and spatial transcriptomics identify &lt;i&gt;MMP1&lt;/i&gt; as a contributor to extracellular matrix remodeling and invasion in,point estimate only,120178
+PMC10518966,37743497,2023,BMC Biol,Meta-analysis reveals the vaginal microbiome is a better predictor of earlier than later preterm birth.,point estimate only,68776
+PMC8341627,34352040,2021,PLoS One,Multi-analytical test based on serum miRNAs and proteins quantification for ovarian cancer early detection.,confidence interval,45012
+PMC13205005,42193134,2026,Curr Issues Mol Biol,AWmeta Empowers Adaptively Weighted Transcriptomic Meta-Analysis.,point estimate only,66473
+PMC13762844,43027751,2026,Int J Mol Sci,Integrated Multi-Omics Convergence Scoring Reveals Modular Network Architecture with Age-Associated Mitochondrial Signatures in Sarcopenia.,no cross-cohort performance sentence found,50823
+PMC10602384,37844077,2023,PLoS Comput Biol,Batch normalization followed by merging is powerful for phenotype prediction integrating multiple heterogeneous studies.,point estimate only,153548
+PMC12924738,41732271,2026,iScience,Multi-cohort and single-cell profiling of aging genes reveals prognostic and therapeutic targets in breast cancer.,point estimate only,87301
+PMC12173235,40526611,2025,PLoS One,Integrated multi-omics analysis and predictive modeling of heart failure using sepsis-related gene signature.,point estimate only,70212
+PMC13811540,42976854,2026,Cell Rep Med,An integrated breast cancer transcriptomic atlas defines clinical subtypes and informs cellular origin.,point estimate only,95287
+PMC8037203,33804927,2021,Cancers (Basel),"Circulating let-7e-5p, miR-106a-5p, miR-28-3p, and miR-542-5p as a Promising microRNA Signature for the Detection of Colorectal Cancer.",point estimate only,45918
+PMC13412053,42511606,2026,Int J Mol Sci,Machine Learning-Guided Multi-Cohort Transcriptomic Profiling Identifies &lt;i&gt;SPON1&lt;/i&gt; and &lt;i&gt;ALDH1A2&lt;/i&gt; as Diagnost,confidence interval,46349
+PMC11082229,38724498,2024,Nat Commun,Optimizing differential expression analysis for proteomics data via high-performing rules and ensemble inference.,point estimate only,93520
+PMC8766462,35042868,2022,Sci Rep,A 6-mRNA host response classifier in whole blood predicts outcomes in COVID-19 and other acute viral infections.,point estimate only,64373
+PMC9976489,36855161,2023,Genome Med,Refining epigenetic prediction of chronological and biological age.,"SD, IQR or range",50324
+PMC12615260,41145665,2025,Nat Methods,Improved reconstruction of single-cell developmental potential with CytoTRACE 2.,point estimate only,177121
+PMC11298647,39104404,2024,iScience,A cross-cohort analysis of dental plaque microbiome in early childhood caries.,point estimate only,37499
+PMC13530430,42682804,2026,Front Bioinform,A recurrently perturbed 12-gene program marks drug-tolerant persister states across cancer types.,confidence interval,91307
+PMC10332048,36586543,2023,Neuroimage,A machine learning based approach towards high-dimensional mediation analysis.,protocol not mentioned in retrieved text,77047
+PMC12440430,40958282,2025,Medicine (Baltimore),Machine learning and SHAP-based identification of RNASE1 linking environmental endocrine-disrupting chemicals exposure to atherosclerosis.,confidence interval,24512
+PMC13739513,42996168,2026,Front Pharmacol,Baseline mucosal transcriptomic endotypes stratify healing capacity and biologic therapy outcomes in ulcerative colitis: an integrative mult,confidence interval,47680
+PMC13807356,43093693,2026,Pharmaceutics,Validation-Dependent Accuracy and Limited Zero-Shot Transfer: A Cross-Database Audit of Lipid Nanoparticle Performance Prediction.,confidence interval,87124

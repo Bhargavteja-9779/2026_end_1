@@ -52,7 +52,7 @@ computable from quantities a LOCO run already produces at negligible cost
 realistic cohort counts as underpowered unless shown otherwise.
 
 **Availability.** Code, configuration and all machine-written result files are released
-with the paper; both datasets are public and DOI-versioned.
+with the paper; all three corpora are public and version-pinned.
 
 ---
 
@@ -144,12 +144,15 @@ first page rather than in a rebuttal letter.** What that paper does not do — t
 next study's realised performance. Prescription is not validation, and it is validation
 that is missing.
 
-What has not happened is the transfer. The multi-cohort omics machine-learning literature
-that popularised LOCO — the meta-analyses this paper's corpus is drawn from included
-[pasolli2016; duvallet2017; wirbel2019; thomas2019] — reports a mean across held-out
-cohorts with a standard deviation or a confidence interval, not a prediction interval, and
-not a heterogeneity estimate. Two communities analyse the same experimental design and only
-one of them has the inferential apparatus for it.
+What has not happened is the transfer, and that is measurable rather than asserted. In a
+reproducible Europe PMC frame of **234** open-access multi-cohort omics machine-learning
+papers (2019–2026) whose Methods name a grouped protocol, 120 mention a standard deviation
+or interquartile range and 67 a confidence interval, but only **6 mention a prediction
+interval at all**. Six is small enough to read, and all six were: every one applies it to
+a *gene-level effect size* or a *hazard ratio* — three with random-effects pooling,
+$\tau^2$, $I^2$ and Hartung–Knapp intervals — and none to the cross-cohort performance
+reported in the same paper. The machinery is already in this literature; it is not pointed
+at the benchmark (Supplementary §S3).
 
 That gap would only justify a tutorial. The questions this paper answers are the empirical
 ones that literature leaves open: how these procedures behave at the cohort counts that
@@ -586,15 +589,14 @@ different question than the one asked.
 ## 4 Discussion
 
 **What we are and are not claiming.** We claim no new estimator and no credit for the
-confidence-versus-prediction-interval distinction: random-effects meta-analysis, DeLong
-variances, prediction intervals for a new study, the LOCO protocol and the recommendation
-to report one [snell2016multivariate; riley2016external; snell2018scale;
-steyerberg2019heterogeneity] all predate this work. Our assembled procedure did not beat
-the simple interval that literature already implies, and no combination of its components
-did (§3.4) — an argument for adopting the established recommendation rather than a new
-one. The contribution is the audit: what the reported statistics estimate, what the spread
-is made of, how the procedures behave at the cohort counts that occur, how underpowered
-the comparisons are, and what it costs to do better (almost nothing).
+confidence-versus-prediction-interval distinction, which predates this work
+[snell2016multivariate; riley2016external; snell2018scale; steyerberg2019heterogeneity].
+Our assembled procedure did not beat the simple interval that literature already implies,
+and no combination of its components did (§3.4) — an argument for adopting the established
+recommendation rather than a new one. The contribution is the audit: what the reported
+statistics estimate, what the spread is made of, how the procedures behave at realistic
+cohort counts, how underpowered the comparisons are, and what it costs to do better
+(almost nothing).
 
 **What should change in practice.** Three things, each cheap. Report a *prediction*
 interval over the per-cohort estimates alongside the mean, and stop presenting a confidence
@@ -621,6 +623,15 @@ stored scores, and state the noise share $\bar s^2/(\hat\tau^2 + \bar s^2)$. Sta
 next to both, and where $\hat\tau^2 = 0$ say "not distinguishable from zero at $K$ = …"
 rather than "homogeneous".
 
+**The recommendation does not depend on estimating heterogeneity.** This matters, because
+$\hat\tau^2$ is badly determined at realistic cohort counts — exactly zero in 14 of 42
+fits here, an artefact of small $K$ rather than evidence of homogeneity. The interval
+above never forms $\hat\tau^2$ at all: it uses only $s$, whose uncertainty the $t$
+quantile absorbs by construction. Heterogeneity enters only through the diagnostics
+reported beside it, where a noisy estimate is reported as noisy rather than acted on. The
+procedures that *do* depend on $\hat\tau^2$ are the random-effects ones, and they are the
+ones that under-covered, on the microbiome and the transcriptomic corpora alike.
+
 **Why a negative result about our own procedure is the useful one.** We assembled a
 next-cohort interval from published components expecting it to beat the naive one. It did
 not: its HKSJ component is algebraically inert under the primary $\tau^2$ estimator and
@@ -637,7 +648,7 @@ baselines for tabular data, and §3.6 shows between-family differences are mostl
 undetectable here anyway. (iv) Two assays, not many. §3.13 replicates the whole comparison on six
 blood-transcriptome cohorts, and the simulations (§3.3) contain no omics structure at all,
 so the finding is not an artefact of 16S data. But six cohorts give wide cluster-bootstrap
-intervals, both corpora are case–control, and we have not tested proteomic, imaging or
+intervals, all three corpora are case–control, and we have not tested proteomic, imaging or
 electronic-health-record cohorts, where the batch structure differs again. (v) Each dataset's processing pipeline is fixed by its authors, so cross-cohort
 differences include their processing decisions — representative of real re-analysis
 practice, but not a controlled variable. (vi) Subject-level overlap can be checked only at
