@@ -82,7 +82,7 @@ Download, build, survey, audit and packaging scripts.
 | `build_datasets.py` | 2 kB |
 | `build_docx.js` | 15 kB |
 | `check_consistency.py` | 5 kB |
-| `check_package_docs.py` | 5 kB |
+| `check_package_docs.py` | 7 kB |
 | `check_rendered_docx.py` | 4 kB |
 | `download_microbiomehd.py` | 2 kB |
 | `download_tb_transcriptome.py` | 4 kB |
@@ -228,8 +228,8 @@ Manuscript and supplement source, reference database, and the machine-written au
 | `manuscript_v1.md` | 48 kB |
 | `references.json` | 19 kB |
 | `sections_intro_methods.md` | 16 kB |
-| `supplementary.md` | 12 kB |
-| `supplementary_submission.md` | 12 kB |
+| `supplementary.md` | 13 kB |
+| `supplementary_submission.md` | 13 kB |
 
 ## `research_record/`
 
@@ -473,7 +473,7 @@ What is sent to the journal.
 | `Final_Manuscript.docx` | 38 kB |
 | `Final_Manuscript.pdf` | 268 kB |
 | `Supplementary_Material.docx` | 16 kB |
-| `Supplementary_Material.pdf` | 136 kB |
+| `Supplementary_Material.pdf` | 137 kB |
 
 ## `tables/`
 

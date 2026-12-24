@@ -102,8 +102,13 @@ the one that is wrong. The cluster bootstrap is used throughout the paper.
 
 ### S2.1 Variance estimator
 
-Median $\hat\tau$ is 0.0306 under DeLong, 0.0314 under the bootstrap and 0.0317 under
-Hanley–McNeil. The choice does not matter.
+Across the 38 configurations in which every other setting is held fixed and only the
+within-cohort variance estimator changes, median $\hat\tau$ is 0.0367 under DeLong,
+0.0360 under the bootstrap and 0.0381 under Hanley–McNeil, and the largest paired
+difference from DeLong in any single configuration is 0.0133. The choice does not matter.
+
+(The comparison is paired and de-duplicated: E7 records the default configuration once per
+arm family, so a median taken over the raw table would weight the default four times.)
 
 ### S2.2 Choices that change the data
 
