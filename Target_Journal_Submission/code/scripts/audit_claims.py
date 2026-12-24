@@ -148,11 +148,19 @@ def sim_bias(k: int) -> float:
 
 
 def _e7_fs(space: str) -> pd.DataFrame:
+    """One feature-space arm, de-duplicated.
+
+    E7 records the default configuration once per arm family, so the union arm carried 48
+    rows against the core arm's 12 - a 4x overweight of the default on one side of a
+    two-sided comparison. Taking medians over that exaggerated the gap. De-duplicating
+    puts both arms at k = 12.
+    """
     d = R("e7_robustness")
-    return d[(d["scale"] == "auroc") & (d["variance_estimator"] == "delong")
-             & (d["method"] == "paule_mandel") & (d["subsample"] == 0)
-             & (d["nested"] == 0) & (d["min_prevalence"] == 0.05)
-             & (d["transform"] == "log") & (d["feature_space"] == space)]
+    f = d[(d["scale"] == "auroc") & (d["variance_estimator"] == "delong")
+          & (d["method"] == "paule_mandel") & (d["subsample"] == 0)
+          & (d["nested"] == 0) & (d["min_prevalence"] == 0.05)
+          & (d["transform"] == "log") & (d["feature_space"] == space)]
+    return f.drop_duplicates(subset=["task", "model", "seed"])
 
 
 def _logit_scale_spearman() -> float:
@@ -546,12 +554,12 @@ CLAIMS: list[tuple[str, float, float, callable]] = [
          _e7_nested_diff("noise_fraction_of_implied").abs().max())),
     ("3.7: core-feature-space median tau is 0.0340 (union 0.0141)",
      0.0340, 0.0005, lambda: float(_e7_fs("core")["tau"].median())),
-    ("3.7: union-feature-space median tau is 0.0141",
-     0.0141, 0.0005, lambda: float(_e7_fs("union")["tau"].median())),
-    ("3.7: core median noise share 0.748 vs union 0.949",
+    ("3.7: union-feature-space median tau is 0.0290",
+     0.0290, 0.0005, lambda: float(_e7_fs("union")["tau"].median())),
+    ("3.7: core median noise share 0.748 vs union 0.783",
      0.748, 0.002, lambda: float(_e7_fs("core")["noise_fraction_of_implied"].median())),
-    ("3.7: union median noise share 0.949",
-     0.949, 0.002, lambda: float(_e7_fs("union")["noise_fraction_of_implied"].median())),
+    ("3.7: union median noise share 0.783",
+     0.783, 0.002, lambda: float(_e7_fs("union")["noise_fraction_of_implied"].median())),
     ("3.10: lowest single HIV fold AUROC is 0.222",
      0.222, 0.002, lambda: float(R("e1_loco_folds").query(
          "task == 'hiv_16s' and model != 'prevalence'").auroc.min())),

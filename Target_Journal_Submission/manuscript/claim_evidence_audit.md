@@ -113,9 +113,9 @@ Every quantitative claim in the manuscript, recomputed from the result files. A 
 | 3.7: max paired change in mean AUROC from tuning is 0.048 | 0.048 | 0.0481985 | OK |
 | 3.7: max paired change in noise share from tuning is 0.103 | 0.103 | 0.10271 | OK |
 | 3.7: core-feature-space median tau is 0.0340 (union 0.0141) | 0.034 | 0.0340599 | OK |
-| 3.7: union-feature-space median tau is 0.0141 | 0.0141 | 0.014113 | OK |
-| 3.7: core median noise share 0.748 vs union 0.949 | 0.748 | 0.747822 | OK |
-| 3.7: union median noise share 0.949 | 0.949 | 0.949442 | OK |
+| 3.7: union-feature-space median tau is 0.0290 | 0.029 | 0.0290018 | OK |
+| 3.7: core median noise share 0.748 vs union 0.783 | 0.748 | 0.747822 | OK |
+| 3.7: union median noise share 0.783 | 0.783 | 0.783266 | OK |
 | 3.10: lowest single HIV fold AUROC is 0.222 | 0.222 | 0.222222 | OK |
 | 3.10: only 4 of 69 HIV fold evaluations exceed 0.5 | 4 | 4 | OK |
 | 3.9: hardest cohort US-CRC-2 coverage 0.435 | 0.435 | 0.434783 | OK |

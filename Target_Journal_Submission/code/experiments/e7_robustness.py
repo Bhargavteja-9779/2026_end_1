@@ -163,10 +163,17 @@ def run(cfg: Config) -> dict:
             for nested in (True, False):
                 jobs.append((task, model, cfg.seeds[0], cfg.transform,
                              cfg.min_prevalence, nested, None, "union"))
-    # 6: feature filtering threshold
+    # 6: feature filtering threshold.
+    # Run on EVERY task and both probe models, as arms 5 and 7 already are. This arm used
+    # a single task and a single model, so the 0.0 and 0.20 thresholds each rested on ONE
+    # task-model fit while the supplement reported them as medians beside arms covering
+    # twelve - and the conclusion "heterogeneity is no longer detectable at a 20% filter"
+    # was drawn from that one fit. Widening it makes the comparison like-for-like.
     for mp in ([0.0, 0.05, 0.20] if cfg.mode == "full" else [0.05]):
-        jobs.append((probe, "logreg_l2", cfg.seeds[0], cfg.transform, mp, False,
-                     None, "union"))
+        for task in cfg.tasks:
+            for model in models:
+                jobs.append((task, model, cfg.seeds[0], cfg.transform, mp, False,
+                             None, "union"))
     # 7: feature space - union (default) vs the core set observed in every cohort.
     # Run on every task and both models, because this arm answers whether the measured
     # heterogeneity is an artefact of harmonisation, which bears on the whole paper.

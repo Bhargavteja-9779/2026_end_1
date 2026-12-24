@@ -353,3 +353,9 @@ TypeError: _inner_select() takes 5 positional arguments but 6 were given
 2026-12-24 07:51:55,938 run_all INFO mode=full tasks=['crc_16s', 'ob_16s', 'ibd_16s', 'cdi_16s', 'hiv_16s', 'wirbel_crc_species'] models=['prevalence', 'logreg_l2', 'logreg_l1', 'elasticnet', 'random_forest', 'gradient_boost', 'svm_rbf', 'knn'] seeds=[0, 1, 2, 3, 4]
 2026-12-24 07:51:55,938 run_all INFO === stage figures ===
 2026-12-24 07:52:03,895 run_all INFO stage figures finished in 8.0s
+2026-12-24 13:39:44,907 run_all INFO mode=full tasks=['crc_16s', 'ob_16s', 'ibd_16s', 'cdi_16s', 'hiv_16s', 'wirbel_crc_species'] models=['prevalence', 'logreg_l2', 'logreg_l1', 'elasticnet', 'random_forest', 'gradient_boost', 'svm_rbf', 'knn'] seeds=[0, 1, 2, 3, 4]
+2026-12-24 13:39:44,908 run_all INFO === stage e7 ===
+2026-12-24 13:46:22,460 run_all INFO stage e7 finished in 397.6s
+2026-12-24 13:55:34,929 run_all INFO mode=full tasks=['crc_16s', 'ob_16s', 'ibd_16s', 'cdi_16s', 'hiv_16s', 'wirbel_crc_species'] models=['prevalence', 'logreg_l2', 'logreg_l1', 'elasticnet', 'random_forest', 'gradient_boost', 'svm_rbf', 'knn'] seeds=[0, 1, 2, 3, 4]
+2026-12-24 13:55:34,929 run_all INFO === stage figures ===
+2026-12-24 13:55:44,719 run_all INFO stage figures finished in 9.8s

@@ -102,9 +102,9 @@ the one that is wrong. The cluster bootstrap is used throughout the paper.
 
 ### S2.1 Variance estimator
 
-Across the 38 configurations in which every other setting is held fixed and only the
-within-cohort variance estimator changes, median $\hat\tau$ is 0.0367 under DeLong,
-0.0360 under the bootstrap and 0.0381 under Hanley–McNeil, and the largest paired
+Across the 60 configurations in which every other setting is held fixed and only the
+within-cohort variance estimator changes, median $\hat\tau$ is 0.0572 under DeLong,
+0.0581 under the bootstrap and 0.0583 under Hanley–McNeil, and the largest paired
 difference from DeLong in any single configuration is 0.0133. The choice does not matter.
 
 (The comparison is paired and de-duplicated: E7 records the default configuration once per
@@ -115,26 +115,38 @@ arm family, so a median taken over the raw table would weight the default four t
 These move the decomposition, as they should:
 
 All rows are on the AUROC scale under the primary $\tau^2$ estimator, with every other
-setting held at its default, and de-duplicated. **$k$ is the number of task–model
-configurations the arm covers, and it is not the same for every arm** — the two
-prevalence arms were run on a single configuration (the 16S colorectal-cancer task,
-$\ell_2$ logistic regression), so their entries are one value each, not a median over
-many. They are reported because they are what was run, with their weight stated.
+setting held at its default, and de-duplicated. $k$ is the number of task–model
+configurations the arm covers.
 
-| choice | $\hat\tau$ | $k$ | note |
-|---|---|---|---|
-| log transform | 0.029 | 12 | the default |
-| CLR transform | 0.022 | 12 | |
-| rank transform | 0.045 | 12 | within-sample ranks discard magnitude |
-| prevalence filter off | 0.087 | 1 | $I^2 = 0.72$; a single configuration |
-| prevalence filter 5% | 0.029 | 12 | the default — the same arm as the first row |
-| prevalence filter 20% | 0.000 | 1 | a single configuration |
-| subsample all cohorts to $n=50$ | 0.011 | 6 | noise share 0.975 |
+| choice | $\hat\tau$ | $I^2$ | $k$ | note |
+|---|---|---|---|---|
+| log transform | 0.029 | 0.26 | 12 | the default |
+| CLR transform | 0.022 | 0.20 | 12 | |
+| rank transform | 0.045 | 0.41 | 12 | within-sample ranks discard magnitude |
+| prevalence filter off | 0.065 | 0.66 | 12 | |
+| prevalence filter 5% | 0.029 | 0.26 | 12 | the default — the same arm as the first row |
+| prevalence filter 20% | 0.067 | 0.63 | 12 | |
+| subsample all cohorts to $n=50$ | 0.011 | 0.04 | 6 | noise share 0.975 |
 
-The last row is the important one, and it is the best supported of the three that move:
-heterogeneity becomes undetectable when cohorts are small, which is a statement about
-power, not about the cohorts. The prevalence rows point the same way but rest on one
-configuration each, and we draw nothing from them beyond direction.
+Two things are worth stating plainly.
+
+**The prevalence filter is not monotone.** The 5% default gives the *lowest* heterogeneity
+of the three thresholds; both removing the filter and tightening it to 20% roughly double
+$\hat\tau$. Dropping rare genera removes cohort-specific noise, but dropping too many also
+removes the shared signal that makes cohorts comparable, and what is left differs more
+between them. We did not predict this and do not have a mechanism for it beyond that
+sketch; it is reported because it is what the arm shows.
+
+**An earlier version of this table reported the 20% filter as $\hat\tau = 0.000$ and
+concluded that heterogeneity was "no longer detectable".** That was wrong. The arm had
+been run on a single task–model configuration while the neighbouring arms covered twelve,
+and that one fit happened to return a zero estimate. Re-running it across all twelve
+reverses the conclusion. The arm is now run at the same width as the others, and the
+single-configuration result is recorded here rather than quietly replaced.
+
+**The subsampling row is unchanged and remains the important one:** heterogeneity becomes
+undetectable when cohorts are small ($\hat\tau$ 0.011, noise share 0.975), which is a
+statement about power, not about the cohorts.
 
 ### S2.3 The logit scale
 
@@ -168,9 +180,12 @@ ambiguous: the genus may be absent, or unobservable given that cohort's primers 
 If the padding were manufacturing heterogeneity, restricting to the **core** set of genera
 present in every cohort would reduce it.
 
-It does the opposite. On the core set $\hat\tau$ *rises* from 0.0141 to 0.0340 and the
-noise share falls from 0.949 to 0.748. Removing the ambiguous columns makes the cohorts
-look **more** different, not less, so the heterogeneity is not an artefact of padding.
+It does the opposite. On the core set $\hat\tau$ *rises* from 0.029 to 0.034 and the noise
+share falls from 0.783 to 0.748 ($k = 12$ task–model configurations on each side).
+Removing the ambiguous columns makes the cohorts look **more** different, not less, so the
+heterogeneity is not an artefact of padding. The gap is smaller than an earlier version of
+this section reported: those figures came from medians that counted the union arm's
+default configuration four times, because E7 writes it once per arm family.
 
 ## S3 How multi-cohort omics papers report cross-cohort performance
 
