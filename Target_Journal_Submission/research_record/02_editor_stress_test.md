@@ -99,7 +99,7 @@ be redundant (HKSJ under Paule–Mandel), it is reported as redundant.
 **Force of the objection: high.**
 **Response adopted.** Every research question is bound to a pre-specified experiment with
 a pre-specified outcome measure, and the experiments were designed and committed before
-results were examined (`04_experiment_design.md`). Two pre-registered expectations were
+results were examined (`07_experiment_design.md`). Two pre-registered expectations were
 subsequently falsified by the data (the undercoverage hypothesis, and the expectation that
 deployment bias would be negligible); both reversals are reported.
 

@@ -82,7 +82,7 @@ Download, build, survey, audit and packaging scripts.
 | `build_datasets.py` | 2 kB |
 | `build_docx.js` | 15 kB |
 | `check_consistency.py` | 5 kB |
-| `check_package_docs.py` | 7 kB |
+| `check_package_docs.py` | 11 kB |
 | `check_rendered_docx.py` | 4 kB |
 | `download_microbiomehd.py` | 2 kB |
 | `download_tb_transcriptome.py` | 4 kB |
@@ -472,8 +472,8 @@ What is sent to the journal.
 | `Cover_Letter.pdf` | 52 kB |
 | `Final_Manuscript.docx` | 38 kB |
 | `Final_Manuscript.pdf` | 268 kB |
-| `Supplementary_Material.docx` | 16 kB |
-| `Supplementary_Material.pdf` | 137 kB |
+| `Supplementary_Material.docx` | 17 kB |
+| `Supplementary_Material.pdf` | 142 kB |
 
 ## `tables/`
 

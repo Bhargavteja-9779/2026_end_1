@@ -94,7 +94,7 @@ than by which family produced the score.
 
 Treating all 552 as independent, as a Wilson interval does, understates the uncertainty
 by roughly a factor of three. For the naive confidence interval the Wilson interval is
-0.570–0.650 (width 0.080) against the cluster bootstrap's 0.482–0.734 (width 0.252). The
+0.569–0.650 (width 0.081) against the cluster bootstrap's 0.482–0.734 (width 0.252). The
 point estimate is the same; only the stated precision differs, and the Wilson version is
 the one that is wrong. The cluster bootstrap is used throughout the paper.
 
@@ -114,18 +114,27 @@ arm family, so a median taken over the raw table would weight the default four t
 
 These move the decomposition, as they should:
 
-| choice | median $\hat\tau$ | note |
-|---|---|---|
-| log transform | 0.029 | the default |
-| CLR transform | 0.034 | |
-| rank transform | 0.058 | within-sample ranks discard magnitude |
-| prevalence filter off | 0.087 | $I^2 = 0.72$ |
-| prevalence filter 5% | 0.031 | the default |
-| prevalence filter 20% | 0.000 | heterogeneity no longer detectable |
-| subsample all cohorts to $n=50$ | 0.011 | noise share 0.987 |
+All rows are on the AUROC scale under the primary $\tau^2$ estimator, with every other
+setting held at its default, and de-duplicated. **$k$ is the number of task–model
+configurations the arm covers, and it is not the same for every arm** — the two
+prevalence arms were run on a single configuration (the 16S colorectal-cancer task,
+$\ell_2$ logistic regression), so their entries are one value each, not a median over
+many. They are reported because they are what was run, with their weight stated.
 
-The last row is the important one: heterogeneity becomes undetectable when cohorts are
-small, which is a statement about power, not about the cohorts.
+| choice | $\hat\tau$ | $k$ | note |
+|---|---|---|---|
+| log transform | 0.029 | 12 | the default |
+| CLR transform | 0.022 | 12 | |
+| rank transform | 0.045 | 12 | within-sample ranks discard magnitude |
+| prevalence filter off | 0.087 | 1 | $I^2 = 0.72$; a single configuration |
+| prevalence filter 5% | 0.029 | 12 | the default — the same arm as the first row |
+| prevalence filter 20% | 0.000 | 1 | a single configuration |
+| subsample all cohorts to $n=50$ | 0.011 | 6 | noise share 0.975 |
+
+The last row is the important one, and it is the best supported of the three that move:
+heterogeneity becomes undetectable when cohorts are small, which is a statement about
+power, not about the cohorts. The prevalence rows point the same way but rest on one
+configuration each, and we draw nothing from them beyond direction.
 
 ### S2.3 The logit scale
 

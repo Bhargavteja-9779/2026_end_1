@@ -73,6 +73,17 @@ mean ± SD.
 
 ## 6.7 Experiments and their pre-specified outputs
 
+> **On the output filenames in the table below.** This document was written *before* any
+> experiment ran, and it is left as written: that is the whole point of a pre-registered
+> design. Two of the planned names are not what the code emits. E6 writes
+> `e6_power_grid.csv`, `e6_design.csv` and `e6_observed_effects.csv` rather than a single
+> `e6_power.csv`; E9 writes `e9_coverage_with_features.csv`, `e9_hardest_cohorts.csv` and
+> `e9_miss_correlates.csv` rather than a single `e9_error_analysis.csv`. In both cases the
+> analysis is the one described here, split across more files than anticipated. The names
+> are recorded here rather than corrected above, because editing a pre-registration after
+> seeing the results is exactly what a pre-registration exists to prevent.
+
+
 | ID | Design | Output file(s) |
 |---|---|---|
 | **E1** | LOCO over 6 tasks × 8 families × seeds; plus pooled (non-grouped) CV for contrast; plus a cohort learning curve (performance vs number of training cohorts) | `e1_loco_folds.csv`, `e1_pooled_folds.csv`, `predictions/` |

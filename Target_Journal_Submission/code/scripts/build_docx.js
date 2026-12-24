@@ -63,7 +63,7 @@ const SYM = {
   "\\Gamma":"\u0393", "\\Theta":"\u0398", "\\beta":"\u03b2", "\\sigma":"\u03c3",
   "\\epsilon":"\u03b5", "\\rho":"\u03c1", "\\nu":"\u03bd", "\\lambda":"\u03bb",
   "\\gamma":"\u03b3", "\\delta":"\u03b4", "\\pi":"\u03c0", "\\phi":"\u03c6",
-  "\\neq":"\u2260", "\\to":"\u2192", "\\infty":"\u221e", "\\propto":"\u221d",
+  "\\ell":"\u2113", "\\neq":"\u2260", "\\to":"\u2192", "\\infty":"\u221e", "\\propto":"\u221d",
 };
 
 function tex2uni(src) {

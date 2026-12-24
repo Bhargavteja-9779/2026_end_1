@@ -78,6 +78,50 @@ def _truth() -> dict[str, int]:
         t["tau_maxdiff"] = round(float(max((w["delong"] - w[c]).abs().max()
                                            for c in ("bootstrap", "hanley_mcneil"))), 4)
 
+        # S2.2: each arm's tau, on the AUROC scale under the primary estimator with every
+        # other knob at default, de-duplicated. The published table had been pooled across
+        # `scale`, mixing AUROC-unit and logit-unit tau - which S2.3 itself forbids - and
+        # no single pooling reproduced all of its values.
+        a = d[(d["scale"] == "auroc") & (d["method"] == "paule_mandel")
+              & (d["variance_estimator"] == "delong") & (d["nested"] == 0)
+              & (d["feature_space"] == "union")]
+        cols = ["task", "model", "seed", "transform", "min_prevalence", "subsample",
+                "tau", "i2", "noise_fraction_of_implied"]
+        u = a[cols].drop_duplicates()
+
+        def arm(tr, mp, ss):
+            return u[(u["transform"] == tr) & (u["min_prevalence"] == mp)
+                     & (u["subsample"] == ss)]
+
+        for name, (tr, mp, ss) in {"arm_log": ("log", 0.05, 0),
+                                   "arm_clr": ("clr", 0.05, 0),
+                                   "arm_rank": ("rank", 0.05, 0),
+                                   "arm_prev0": ("log", 0.0, 0),
+                                   "arm_prev20": ("log", 0.20, 0),
+                                   "arm_sub50": ("log", 0.05, 50)}.items():
+            g = arm(tr, mp, ss)
+            t[name] = round(float(g["tau"].median()), 3)
+            t[name + "_k"] = len(g)
+        t["arm_sub50_noise"] = round(
+            float(arm("log", 0.05, 50)["noise_fraction_of_implied"].median()), 3)
+
+    # S1: the Wilson interval is not stored anywhere, so it is recomputed here from the
+    # same coverage and trial count the cluster bootstrap used.
+    e3 = os.path.join(PKG, "results", "e3_coverage_summary.csv")
+    if os.path.exists(e3):
+        import math
+
+        import pandas as pd
+        from scipy.stats import norm
+        r = pd.read_csv(e3).query("procedure == 'naive_ci'").iloc[0]
+        n, pp, z = int(r.n_evaluations), float(r.coverage), float(norm.ppf(0.975))
+        den = 1 + z * z / n
+        ctr = (pp + z * z / (2 * n)) / den
+        half = z * math.sqrt(pp * (1 - pp) / n + z * z / (4 * n * n)) / den
+        t["wilson_width"] = round(2 * half, 3)
+        t["cluster_width"] = round(float(r.cluster_hi) - float(r.cluster_lo), 3)
+        t["n_evaluations"] = n
+
     pdf = os.path.join(PKG, "submission", "Final_Manuscript.pdf")
     if os.path.exists(pdf):
         try:
@@ -117,6 +161,21 @@ CHECKS = [
     ("manuscript/supplementary.md",
      r"largest paired\s*\n?\s*difference from DeLong in any single configuration is (\d+\.\d+)",
      "tau_maxdiff"),
+    ("manuscript/supplementary.md", r"\| log transform \| (\d+\.\d+) \| (?:\d+)", "arm_log"),
+    ("manuscript/supplementary.md", r"\| log transform \| \d+\.\d+ \| (\d+)", "arm_log_k"),
+    ("manuscript/supplementary.md", r"\| CLR transform \| (\d+\.\d+) \|", "arm_clr"),
+    ("manuscript/supplementary.md", r"\| rank transform \| (\d+\.\d+) \|", "arm_rank"),
+    ("manuscript/supplementary.md", r"\| prevalence filter off \| (\d+\.\d+) \|", "arm_prev0"),
+    ("manuscript/supplementary.md", r"\| prevalence filter off \| \d+\.\d+ \| (\d+)",
+     "arm_prev0_k"),
+    ("manuscript/supplementary.md", r"\| prevalence filter 20% \| (\d+\.\d+) \|", "arm_prev20"),
+    ("manuscript/supplementary.md", r"n=50\$ \| (\d+\.\d+) \|", "arm_sub50"),
+    ("manuscript/supplementary.md", r"noise share (\d+\.\d+)", "arm_sub50_noise"),
+    ("manuscript/supplementary.md", r"\(width (\d+\.\d+)\) against the cluster",
+     "wilson_width"),
+    ("manuscript/supplementary.md", r"cluster bootstrap's [\d.–-]+ \(width (\d+\.\d+)\)",
+     "cluster_width"),
+    ("manuscript/supplementary.md", r"The (\d+) evaluations are", "n_evaluations"),
 ]
 
 
