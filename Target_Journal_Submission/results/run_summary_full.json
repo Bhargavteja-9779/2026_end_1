@@ -1,11 +1,45 @@
 {
- "e14": {
+ "figures": {
   "status": "ok",
-  "seconds": 1068.3,
+  "seconds": 8.0,
   "result": {
-   "exit": 0
+   "figures": {
+    "made": [
+     "fig_design",
+     "fig_cohorts",
+     "fig_forest",
+     "fig_decomposition",
+     "fig_ci_vs_pi",
+     "fig_coverage_real",
+     "fig_coverage_sim",
+     "fig_ablation",
+     "fig_power",
+     "fig_optimism",
+     "fig_learning_curve",
+     "fig_error_analysis",
+     "fig_efficiency",
+     "fig_transcriptome_replication"
+    ],
+    "skipped": []
+   },
+   "tables": {
+    "made": [
+     "table_cohorts",
+     "table_decomposition",
+     "table_coverage_real",
+     "table_coverage_sim",
+     "table_ablation",
+     "table_design",
+     "table_efficiency",
+     "table_deployment_delta",
+     "table_auroc_level",
+     "table_component_search",
+     "table_transcriptome_replication"
+    ],
+    "skipped": []
+   }
   }
  },
- "_total_seconds": 1068.3,
+ "_total_seconds": 8.0,
  "_mode": "full"
 }

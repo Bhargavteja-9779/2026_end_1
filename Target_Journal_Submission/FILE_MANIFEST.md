@@ -154,16 +154,16 @@ Library: loaders for three corpora, interval statistics, both simulators, traini
 | File | Size |
 |---|---|
 | `__init__.py` | 0 B |
-| `figures.py` | 36 kB |
+| `figures.py` | 37 kB |
 | `tables.py` | 15 kB |
 
 ## `code/tests/`
 
-60 tests. None skipped.
+61 tests. None skipped.
 
 | File | Size |
 |---|---|
-| `test_reproducibility.py` | 17 kB |
+| `test_reproducibility.py` | 18 kB |
 | `test_statistics.py` | 10 kB |
 | `test_symbol_tables.py` | 5 kB |
 
@@ -200,7 +200,7 @@ Library: loaders for three corpora, interval statistics, both simulators, traini
 | `fig8_ablation.pdf` | 19 kB |
 | `fig8_ablation.png` | 167 kB |
 | `fig9_power.pdf` | 26 kB |
-| `fig9_power.png` | 370 kB |
+| `fig9_power.png` | 367 kB |
 | `figure_manifest.csv` | 556 B |
 
 ## `journal_selection/`
@@ -292,7 +292,7 @@ Machine-written result files at significant-figure precision. Every manuscript n
 | `e9_hardest_cohorts.csv` | 2 kB |
 | `e9_miss_correlates.csv` | 4 kB |
 | `hardware.json` | 338 B |
-| `run_summary_full.json` | 131 B |
+| `run_summary_full.json` | 867 B |
 
 ## `results/experiment_logs/`
 | File | Size |
@@ -310,9 +310,9 @@ Machine-written result files at significant-figure precision. Every manuscript n
 | `e8_learning_curve.log` | 993 B |
 | `e9_error_analysis.log` | 1208 B |
 | `experiments.e13_transcriptome_replication.log` | 4 kB |
-| `figures.log` | 20 kB |
-| `run_all.log` | 23 kB |
-| `tables.log` | 15 kB |
+| `figures.log` | 22 kB |
+| `run_all.log` | 25 kB |
+| `tables.log` | 17 kB |
 
 ## `results/predictions/`
 | File | Size |

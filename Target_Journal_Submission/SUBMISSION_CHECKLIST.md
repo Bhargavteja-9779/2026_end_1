@@ -46,7 +46,7 @@ each other. **Open the guidelines and confirm:**
 | `submission/Final_Manuscript.docx` | main document, line-numbered, 27 pages |
 | `submission/Supplementary_Material.docx` | supplement S0–S4, 6 pages |
 | `submission/Cover_Letter.docx` | cover letter, 2 pages |
-| `figures/` | 14 figures as PDF, named `Figure1.pdf` … `Figure14.pdf` per `figure_manifest.csv` |
+| `figures/` | 14 figures as PDF. They are named `fig1_design.pdf` … on disk; rename each to the `submission_name` column of `figure_manifest.csv` when uploading |
 
 The `.pdf` beside each `.docx` in `submission/` is a render used for checking, not a file
 to upload.
@@ -58,7 +58,7 @@ to upload.
 - [x] All 41 references verified against Crossref/PubMed by DOI (0 need attention).
 - [x] Every page of all three documents scanned for markdown or LaTeX that leaked through
       the converter (0 problems over 35 pages).
-- [x] Test suite: 60 tests, none skipped.
+- [x] Test suite: 61 tests, none skipped.
 - [x] Both DOCX files pass OOXML schema validation and open cleanly.
 
 ## Known risks the submitter should be aware of

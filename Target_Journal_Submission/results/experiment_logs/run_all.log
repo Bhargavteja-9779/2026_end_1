@@ -321,3 +321,35 @@ TypeError: _inner_select() takes 5 positional arguments but 6 were given
 2026-12-24 06:40:38,760 run_all INFO mode=full tasks=['crc_16s', 'ob_16s', 'ibd_16s', 'cdi_16s', 'hiv_16s', 'wirbel_crc_species'] models=['prevalence', 'logreg_l2', 'logreg_l1', 'elasticnet', 'random_forest', 'gradient_boost', 'svm_rbf', 'knn'] seeds=[0, 1, 2, 3, 4]
 2026-12-24 06:40:38,808 run_all INFO === stage e14 ===
 2026-12-24 06:58:27,073 run_all INFO stage e14 finished in 1068.3s
+2026-12-24 07:45:48,219 run_all INFO mode=quick tasks=['cdi_16s', 'crc_16s'] models=['prevalence', 'logreg_l2', 'random_forest'] seeds=[0]
+2026-12-24 07:45:48,220 run_all INFO === stage e1 ===
+2026-12-24 07:45:55,908 run_all INFO stage e1 finished in 7.7s
+2026-12-24 07:45:55,908 run_all INFO === stage e2 ===
+2026-12-24 07:45:55,983 run_all INFO stage e2 finished in 0.1s
+2026-12-24 07:45:55,983 run_all INFO === stage e3 ===
+2026-12-24 07:46:01,814 run_all INFO stage e3 finished in 5.8s
+2026-12-24 07:46:01,814 run_all INFO === stage e4 ===
+2026-12-24 07:46:12,356 run_all INFO stage e4 finished in 10.5s
+2026-12-24 07:46:12,356 run_all INFO === stage e5 ===
+2026-12-24 07:46:15,990 run_all INFO stage e5 finished in 3.6s
+2026-12-24 07:46:15,990 run_all INFO === stage e6 ===
+2026-12-24 07:46:17,916 run_all INFO stage e6 finished in 1.9s
+2026-12-24 07:46:17,916 run_all INFO === stage e7 ===
+2026-12-24 07:46:19,113 run_all INFO stage e7 finished in 1.2s
+2026-12-24 07:46:19,113 run_all INFO === stage e8 ===
+2026-12-24 07:46:51,586 run_all INFO stage e8 finished in 32.5s
+2026-12-24 07:46:51,586 run_all INFO === stage e9 ===
+2026-12-24 07:46:51,685 run_all INFO stage e9 finished in 0.1s
+2026-12-24 07:46:51,685 run_all INFO === stage e10 ===
+2026-12-24 07:46:53,207 run_all INFO stage e10 finished in 1.5s
+2026-12-24 07:46:53,207 run_all INFO === stage e11 ===
+2026-12-24 07:46:59,761 run_all INFO stage e11 finished in 6.6s
+2026-12-24 07:46:59,761 run_all INFO === stage e12 ===
+2026-12-24 07:47:04,548 run_all INFO stage e12 finished in 4.8s
+2026-12-24 07:47:04,548 run_all INFO === stage e13 ===
+2026-12-24 07:49:12,916 run_all INFO stage e13 finished in 128.4s
+2026-12-24 07:49:12,916 run_all INFO === stage figures ===
+2026-12-24 07:49:19,820 run_all INFO stage figures finished in 6.9s
+2026-12-24 07:51:55,938 run_all INFO mode=full tasks=['crc_16s', 'ob_16s', 'ibd_16s', 'cdi_16s', 'hiv_16s', 'wirbel_crc_species'] models=['prevalence', 'logreg_l2', 'logreg_l1', 'elasticnet', 'random_forest', 'gradient_boost', 'svm_rbf', 'knn'] seeds=[0, 1, 2, 3, 4]
+2026-12-24 07:51:55,938 run_all INFO === stage figures ===
+2026-12-24 07:52:03,895 run_all INFO stage figures finished in 8.0s

@@ -480,9 +480,16 @@ def fig_power() -> list[str]:
     # median of the grid gave tau_d = 0.050, so the figure illustrated a heterogeneity
     # level the text never uses, and every number in it disagreed with section 3.6, which
     # is calibrated throughout to the measured value.
-    taus = sorted(grid["tau_d"].unique())
-    measured = 0.0219
-    tau0 = min(taus, key=lambda t: abs(t - measured))
+    # The measured tau_d is READ from the grid, never written here. It was hard-coded as
+    # 0.0219; when the power analysis was recomputed at full precision the measured value
+    # became 0.0178, and this figure went on drawing the old one - contradicting the
+    # section it exists to illustrate. The grid holds the measured value plus the three
+    # round illustrative levels, so the measured one is whichever is not round.
+    known = {0.02, 0.05, 0.10}
+    cand = sorted({round(float(t), 6) for t in grid["tau_d"].unique()} - known)
+    if len(cand) != 1:
+        raise SystemExit(f"F9: cannot identify the measured tau_d among {cand}")
+    tau0 = cand[0]
     sub = grid[grid.tau_d == tau0]
     mus = sorted(m for m in sub["mu_d"].unique() if m > 0)
     _style()

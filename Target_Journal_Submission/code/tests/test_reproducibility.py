@@ -362,3 +362,33 @@ def test_component_search_covers_all_sixteen_combinations():
     labels = [lab for _bits, lab in _combos()]
     assert len(labels) == 16 and len(set(labels)) == 16
     assert "none" in labels and "noise+hksj+s2new+delta" in labels
+
+
+def test_power_figure_uses_the_measured_tau_not_a_round_one():
+    """Figure 9 must illustrate the tau_d E6 measured, not an illustrative grid level.
+
+    It hard-coded 0.0219. When the power analysis was recomputed at full precision the
+    measured value became 0.0178, the nearest grid point to the stale literal was the
+    illustrative 0.02, and the figure drew that while its title called it "the measured
+    tau_d" - contradicting the section it exists to illustrate. Both the figure and the
+    claim audit now derive it as "the level that is not round"; this pins them together,
+    because duplicated logic in two modules is what drifts.
+    """
+    import pandas as pd
+
+    from src.training.runner import results_dir
+
+    grid = pd.read_csv(os.path.join(results_dir(), "e6_power_grid.csv"))
+    known = {0.02, 0.05, 0.10}
+    cand = sorted({round(float(t), 6) for t in grid["tau_d"].unique()} - known)
+    assert len(cand) == 1, f"cannot identify a single measured tau_d among {cand}"
+
+    src = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                            "src", "visualization", "figures.py"), encoding="utf-8").read()
+    body = src.split("def fig_power(")[1].split("\ndef ")[0]
+    # Comments are stripped first: the function explains the old bug and names the stale
+    # literal, which is documentation, not a hard-coded value.
+    code_only = "\n".join(ln.split("#")[0] for ln in body.splitlines())
+    assert "0.0219" not in code_only, "fig_power has a hard-coded tau_d again"
+    assert "known = {0.02, 0.05, 0.10}" in body, (
+        "fig_power no longer derives tau_d from the grid")
