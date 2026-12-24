@@ -13,6 +13,7 @@ Top-level package files.
 | File | Size |
 |---|---|
 | `FINAL_AUDIT.md` | 9 kB |
+| `SUBMISSION_CHECKLIST.md` | 4 kB |
 
 ## `REVIEW/`
 
@@ -81,6 +82,7 @@ Download, build, survey, audit and packaging scripts.
 | `build_datasets.py` | 2 kB |
 | `build_docx.js` | 15 kB |
 | `check_consistency.py` | 5 kB |
+| `check_package_docs.py` | 5 kB |
 | `check_rendered_docx.py` | 4 kB |
 | `download_microbiomehd.py` | 2 kB |
 | `download_tb_transcriptome.py` | 4 kB |
@@ -221,7 +223,7 @@ Manuscript and supplement source, reference database, and the machine-written au
 | `citation_audit.md` | 10 kB |
 | `claim_evidence_audit.md` | 9 kB |
 | `consistency_audit.md` | 407 B |
-| `cover_letter.md` | 4 kB |
+| `cover_letter.md` | 5 kB |
 | `manuscript_submission.md` | 54 kB |
 | `manuscript_v1.md` | 48 kB |
 | `references.json` | 19 kB |
@@ -467,7 +469,7 @@ What is sent to the journal.
 | File | Size |
 |---|---|
 | `Cover_Letter.docx` | 11 kB |
-| `Cover_Letter.pdf` | 51 kB |
+| `Cover_Letter.pdf` | 52 kB |
 | `Final_Manuscript.docx` | 38 kB |
 | `Final_Manuscript.pdf` | 268 kB |
 | `Supplementary_Material.docx` | 16 kB |
@@ -506,4 +508,4 @@ What is sent to the journal.
 
 ---
 
-**356 files, 44.8 MB.**
+**358 files, 44.8 MB.**

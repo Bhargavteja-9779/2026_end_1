@@ -26,6 +26,15 @@ Our contribution is empirical: we measure how these procedures behave at the coh
 that multi-cohort omics studies actually have, which is three to nine, and that evidence
 did not exist.
 
+We also measured whether that distinction has reached this literature, rather than
+asserting it had not. In a reproducible Europe PMC frame of 234 open-access multi-cohort
+omics machine-learning papers whose Methods name a grouped cross-validation protocol, 67
+mention a confidence interval and only 6 mention a prediction interval. We read all six:
+every one applies it to a gene-level effect size or a hazard ratio — three with
+random-effects pooling, heterogeneity statistics and Hartung–Knapp intervals — and none
+to the cross-cohort performance reported in the same paper. The machinery is already in
+these papers; it is not pointed at the benchmark.
+
 **The main findings are negative, and we think that is the point.** A confidence interval
 for the mean contains the next cohort's performance 61.1% of the time at a nominal 95%, and
 it gets *worse* as cohorts accumulate — 84.8% at three cohorts, 48.8% at eight — because it

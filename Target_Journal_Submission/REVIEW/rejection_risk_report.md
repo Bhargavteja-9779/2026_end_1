@@ -154,9 +154,9 @@ Still open: one machine, one OS, one CPU architecture, no container image.
 ## What is left for a human
 
 1. Confirm word limit, abstract format, Key Points and reference style against the live
-   guidelines. The body is **5373 words** against a *reported* 2000–5000 limit that could
-   not be verified; the paper grew because two experiments were added, and prose was
-   compressed rather than content dropped.
+   guidelines. Word count and article type are RISK 10 below, which carries the current
+   figure; the paper grew because experiments were added, and prose was compressed
+   rather than content dropped.
 2. Add authors, affiliations, ORCIDs, funding, conflicts and contributions.
 
 **There is no longer a risk on this list that blocks submission.**
@@ -203,7 +203,7 @@ those sites are not authoritative and disagree with each other and with the snip
 
 **Why it matters.** Two distinct exposures:
 
-1. *Length.* The body is **5662 words**. Under the most restrictive plausible limit
+1. *Length.* The body is **5666 words**. Under the most restrictive plausible limit
    (5000) that is 662 over — inside the stated 1000-word immediate-return threshold, but
    not comfortably. Under a 7000-word limit it is unproblematic.
 2. *Category.* None of the named types is "research article". The work is an empirical
@@ -211,7 +211,7 @@ those sites are not authoritative and disagree with each other and with the snip
    methods, pipelines or software to a specific bioinformatics problem") least badly, but
    the fit is not clean and the editorial office may reassign or return it.
 
-**Mitigation taken.** The body was reduced from 6118 to 5662 words with no finding
+**Mitigation taken.** The body was reduced from 6118 to 5666 words with no finding
 removed, by moving provenance, the full robustness analysis and the literature survey into
 Supplementary Material. Further compression below ~5500 would start costing results.
 
@@ -222,5 +222,5 @@ items in 2025–2026, **1179 (86.8%) are not reviews**.
 
 **Residual risk: moderate, and outside our control.** The author submitting this must open
 the guidelines in a normal browser, confirm the article type and its word limit, and
-trim or recategorise if required. This is flagged in the cover letter checklist rather
-than left to be discovered at submission.
+trim or recategorise if required. `SUBMISSION_CHECKLIST.md` carries this as its first
+blocking item, so it is not left to be discovered at submission.
