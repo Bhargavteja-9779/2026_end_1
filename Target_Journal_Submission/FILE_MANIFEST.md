@@ -44,7 +44,7 @@ Complete runnable implementation. `run_all.py --mode full` reproduces every publ
 | `README.md` | 8 kB |
 | `environment.yml` | 195 B |
 | `requirements.txt` | 916 B |
-| `run_all.py` | 6 kB |
+| `run_all.py` | 7 kB |
 
 ## `code/config/`
 | File | Size |
@@ -157,12 +157,13 @@ Library: loaders for three corpora, interval statistics, both simulators, traini
 
 ## `code/tests/`
 
-56 tests. None skipped.
+60 tests. None skipped.
 
 | File | Size |
 |---|---|
 | `test_reproducibility.py` | 17 kB |
 | `test_statistics.py` | 10 kB |
+| `test_symbol_tables.py` | 5 kB |
 
 ## `figures/`
 
@@ -264,7 +265,7 @@ Machine-written result files at significant-figure precision. Every manuscript n
 | `e13_tb_decomposition.csv` | 4 kB |
 | `e13_tb_folds.csv` | 13 kB |
 | `e13_tb_summary.csv` | 581 B |
-| `e14_practice_census.csv` | 158 B |
+| `e14_practice_census.csv` | 215 B |
 | `e14_practice_pi_papers.csv` | 750 B |
 | `e14_practice_sentences.csv` | 30 kB |
 | `e14_practice_summary.csv` | 289 B |
@@ -289,7 +290,7 @@ Machine-written result files at significant-figure precision. Every manuscript n
 | `e9_hardest_cohorts.csv` | 2 kB |
 | `e9_miss_correlates.csv` | 4 kB |
 | `hardware.json` | 338 B |
-| `run_summary_full.json` | 3 kB |
+| `run_summary_full.json` | 131 B |
 
 ## `results/experiment_logs/`
 | File | Size |
@@ -308,7 +309,7 @@ Machine-written result files at significant-figure precision. Every manuscript n
 | `e9_error_analysis.log` | 1208 B |
 | `experiments.e13_transcriptome_replication.log` | 4 kB |
 | `figures.log` | 20 kB |
-| `run_all.log` | 22 kB |
+| `run_all.log` | 23 kB |
 | `tables.log` | 15 kB |
 
 ## `results/predictions/`
@@ -505,4 +506,4 @@ What is sent to the journal.
 
 ---
 
-**355 files, 44.8 MB.**
+**356 files, 44.8 MB.**

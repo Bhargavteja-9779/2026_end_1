@@ -170,7 +170,11 @@ Requiring a modelling term is necessary because "leave-one-study-out" is also st
 meta-analysis jargon for a sensitivity analysis; without it the frame fills with clinical
 meta-analyses. The exact query is in `code/scripts/practice_survey.py`.
 
-**Frame size: 234 papers.**
+**Frame size: 234 papers, as indexed on 24 December 2026.** Europe PMC is a live index:
+these counts grow as papers are published and as embargoed papers become open access, so
+the access date is part of the measurement and is recorded in every row of
+`results/e14_practice_census.csv`. Re-running the query later will not reproduce 234; it
+should reproduce the *pattern*, and the released files pin what was counted here.
 
 ### S3.2 Census
 

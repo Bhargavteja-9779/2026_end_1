@@ -1,5 +1,5 @@
-measure,n_papers,share_of_frame
-frame,234,1
-mentions a prediction interval,6,0.0256
-mentions a confidence interval,67,0.2863
-mentions an SD or IQR,120,0.5128
+measure,n_papers,share_of_frame,accessed_utc
+frame,234,1,2026-12-24
+mentions a prediction interval,6,0.0256,2026-12-24
+mentions a confidence interval,67,0.2863,2026-12-24
+mentions an SD or IQR,120,0.5128,2026-12-24

@@ -40,6 +40,11 @@ from src.training.runner import (Config, results_dir, ensure_dirs, get_logger,
 
 LOG = get_logger("run_all")
 STAGES = ["e1", "e2", "e3", "e4", "e5", "e6", "e7", "e8", "e9", "e10", "e11", "e12", "e13", "figures"]
+#: E14 queries Europe PMC live, so it is deliberately NOT in the default pipeline: it
+#: would make an offline run fail, and its counts grow as the literature does. Run it
+#: explicitly with `--stages e14`. The released CSVs pin what was measured, with the
+#: access date in each row.
+OPTIONAL_STAGES = ["e14"]
 
 
 def _build_datasets() -> None:
@@ -54,7 +59,8 @@ def main() -> None:
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--mode", choices=["quick", "full"], default="full")
     ap.add_argument("--stages", nargs="*", default=STAGES,
-                    help=f"subset of: {' '.join(STAGES)}")
+                    help=f"subset of: {' '.join(STAGES)} "
+                         f"(also available, needs network: {' '.join(OPTIONAL_STAGES)})")
     ap.add_argument("--skip-build", action="store_true",
                     help="assume data/processed/ already holds the cached cohorts")
     ap.add_argument("--config", default=os.path.join(HERE, "config", "default.yaml"))
@@ -104,6 +110,17 @@ def main() -> None:
                 from experiments.e12_component_search import run as r
             elif stage == "e13":
                 from experiments.e13_transcriptome_replication import run as r
+            elif stage == "e14":
+                # Literature survey; needs network. Not in STAGES - see OPTIONAL_STAGES.
+                import importlib.util
+                _p = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                  "scripts", "practice_survey.py")
+                _sp = importlib.util.spec_from_file_location("practice_survey", _p)
+                _m = importlib.util.module_from_spec(_sp)
+                _sp.loader.exec_module(_m)
+
+                def r(c):
+                    return {"exit": _m.main()}
             elif stage == "figures":
                 from src.visualization.figures import run as _rf
                 from src.visualization.tables import run as _rt

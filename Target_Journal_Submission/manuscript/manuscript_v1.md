@@ -146,7 +146,7 @@ that is missing.
 
 What has not happened is the transfer, and that is measurable rather than asserted. In a
 reproducible Europe PMC frame of **234** open-access multi-cohort omics machine-learning
-papers (2019–2026) whose Methods name a grouped protocol, 120 mention a standard deviation
+papers (2019–2026, indexed as of 24 December 2026) whose Methods name a grouped protocol, 120 mention a standard deviation
 or interquartile range and 67 a confidence interval, but only **6 mention a prediction
 interval at all**. Six is small enough to read, and all six were: every one applies it to
 a *gene-level effect size* or a *hazard ratio* — three with random-effects pooling,

@@ -202,8 +202,14 @@ def census(frame: str) -> list[dict]:
         rows.append({"measure": label, "n_papers": n})
         time.sleep(1.0)
     total = rows[0]["n_papers"]
+    import datetime as _dt
+    today = _dt.datetime.now(_dt.timezone.utc).date().isoformat()
     for r in rows:
         r["share_of_frame"] = round(r["n_papers"] / total, 4) if total else float("nan")
+        # Europe PMC is a live index: these counts grow as papers are published and as
+        # embargoed papers become open access. Without the access date the numbers are
+        # not reproducible even in principle, so it is recorded with them.
+        r["accessed_utc"] = today
     return rows
 
 

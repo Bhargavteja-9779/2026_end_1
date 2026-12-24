@@ -318,3 +318,6 @@ TypeError: _inner_select() takes 5 positional arguments but 6 were given
 2026-12-24 00:23:54,674 run_all INFO stage e13 finished in 1554.6s
 2026-12-24 00:23:54,674 run_all INFO === stage figures ===
 2026-12-24 00:24:02,816 run_all INFO stage figures finished in 8.1s
+2026-12-24 06:40:38,760 run_all INFO mode=full tasks=['crc_16s', 'ob_16s', 'ibd_16s', 'cdi_16s', 'hiv_16s', 'wirbel_crc_species'] models=['prevalence', 'logreg_l2', 'logreg_l1', 'elasticnet', 'random_forest', 'gradient_boost', 'svm_rbf', 'knn'] seeds=[0, 1, 2, 3, 4]
+2026-12-24 06:40:38,808 run_all INFO === stage e14 ===
+2026-12-24 06:58:27,073 run_all INFO stage e14 finished in 1068.3s
