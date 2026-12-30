@@ -391,14 +391,23 @@ def _e14(measure: str) -> float:
     return float(row.n_papers.iloc[0])
 
 
-def _e14_pi_papers_not_on_performance() -> float:
-    """How many of the prediction-interval papers apply it to cross-cohort performance.
+def _e14_pi_on_performance(omics_benchmark_only: bool = False) -> float:
+    """How many prediction-interval papers apply it to cross-cohort model performance.
 
-    Every one of the six was read; the adjudication is released. None does, so this is
-    zero, and the claim fails loudly if a future re-run changes the set.
+    The first version of this helper counted a single hard-coded category string and
+    returned zero, and the manuscript said "none of the six". Re-running the census
+    with "internal-external cross-validation" in the frame (review 2, F2.3) grew the
+    set from six to nine and **two of the nine do** apply a prediction interval to
+    cross-study model performance: a diagnostic-accuracy meta-analysis pooling AUCs
+    published by other groups, and a clinical IPD meta-analysis reporting a prediction
+    interval for its pooled internal-external cross-validation c-statistic. Neither ran
+    a grouped protocol on omics data, which is why the surviving claim is the narrower
+    one and why the adjudication now carries the two flags this reads.
     """
     d = R("e14_practice_pi_papers")
-    return float((d.applies_PI_to == "cross-cohort model performance").sum())
+    if omics_benchmark_only:
+        d = d[d.omics_benchmark_paper == 1]
+    return float((d.on_cross_cohort_performance == 1).sum())
 
 
 def _e13_n_cohorts() -> float:
@@ -503,6 +512,72 @@ def _e4_kurtosis_max() -> float:
     return max(out)
 
 
+def _e4_all() -> pd.DataFrame:
+    """E4 over every setting, including the two misspecification arms.
+
+    Used only where the manuscript explicitly says "across all seven settings"; the
+    headline numbers use :func:`_e4_normal`, which excludes the robustness arms so the
+    main result is not confounded with the check on it.
+    """
+    return R("e4_coverage_sim")
+
+
+def _e4_tau_fixed_obs_range(which: str) -> float:
+    d = R("e4_coverage_sim_summary")
+    d = d[d.procedure == "re_pi_tau_fixed"]
+    return float(d.coverage_observed.min() if which == "min" else d.coverage_observed.max())
+
+
+def _e4_width(procedure: str, setting: str, k: int) -> float:
+    d = R("e4_coverage_sim_summary")
+    r = d[(d.procedure == procedure) & (d.setting == setting) & (d.K == k)]
+    if len(r) != 1:
+        raise AssertionError(f"e4 summary: expected 1 row, got {len(r)}")
+    return float(r.mean_width.iloc[0])
+
+
+def _e4_true_cov(procedure: str, setting: str, k: int) -> float:
+    d = R("e4_coverage_sim_summary")
+    r = d[(d.procedure == procedure) & (d.setting == setting) & (d.K == k)]
+    if len(r) != 1:
+        raise AssertionError(f"e4 summary: expected 1 row, got {len(r)}")
+    return float(r.coverage_true.iloc[0])
+
+
+def _e3_by_i2(procedure: str, high: bool, col: str = "covered") -> float:
+    """Real-data coverage split by the task-family I^2, for the F2.3 reply in section 4.
+
+    The I^2 is E2's task-family mean under the primary estimator, joined onto the E3
+    evaluations by (task, model); the split is at 0.30, the threshold
+    [partlett2017coverage] use. The join is at task-family level rather than at the
+    level of each inner fit, which is the resolution E2 publishes; it is a stratification
+    of the real data, not a re-estimation.
+    """
+    e3 = _e3()
+    i2 = (_e2_pm().groupby(["task", "model"]).i2.mean().rename("i2").reset_index())
+    m = e3.merge(i2, on=["task", "model"], how="left")
+    assert m.i2.notna().all(), "E3 rows with no matching E2 I^2"
+    g = m[(m.procedure == procedure) & ((m.i2 > 0.30) if high else (m.i2 <= 0.30))]
+    return float(g[col].mean()) if col != "n" else float(len(g))
+
+
+def _noise_vs_i2(stat: str) -> float:
+    """How closely the reported noise share tracks 1 - I^2 (section 3.2).
+
+    The noise share is mean(s^2) / (tau-hat^2 + mean(s^2)) under Paule-Mandel; I^2 is
+    (Q - df)/Q. They are monotone transforms of the same variance ratio built from
+    different ingredients, and the manuscript now says so rather than presenting the
+    decomposition as new.
+    """
+    g = _e2_task_model()
+    d = g.noise - (1.0 - g.i2)
+    if stat == "spearman":
+        return float(g.noise.corr(1.0 - g.i2, method="spearman"))
+    if stat == "median_abs_diff":
+        return float(d.abs().median())
+    raise KeyError(stat)
+
+
 def ablation(switch: str, on: int, col: str) -> float:
     a = R("e5_ablation")
     return float(a[a[switch] == on][col].mean())
@@ -591,7 +666,7 @@ CLAIMS: list[tuple[str, float, float, callable]] = [
          "procedure == 'naive_ci' and K == 3").coverage_mu.mean())),
     ("3.3b: and 0.907 at K=12", 0.907, 0.001, lambda: float(R("e11_summary").query(
          "procedure == 'naive_ci' and K == 12").coverage_mu.mean())),
-    ("3.3b: E11 has 48000 interval evaluations", 48000, 0,
+    ("3.3b: E11 has 54000 interval evaluations", 54000, 0,
      lambda: float(len(R("e11_auroc_level_sim")))),
     # --- E12: full component search ------------------------------------------ #
     ("3.4b: E12 evaluates 19 procedures", 19, 0,
@@ -650,16 +725,23 @@ CLAIMS: list[tuple[str, float, float, callable]] = [
     ("3.13: HKSJ changes the transcriptome interval by exactly 0", 0.0, 1e-12,
      lambda: _e13_hksj_identical()),
     ("3.13: the transcriptome corpus has 6 cohorts", 6, 0, lambda: _e13_n_cohorts()),
-    ("1: the practice-survey frame holds 234 papers",
-     234, 0, lambda: _e14("frame")),
-    ("1: 6 of them mention a prediction interval",
-     6, 0, lambda: _e14("mentions a prediction interval")),
-    ("1: 67 mention a confidence interval",
-     67, 0, lambda: _e14("mentions a confidence interval")),
-    ("1: 120 mention an SD or interquartile range",
-     120, 0, lambda: _e14("mentions an SD or IQR")),
-    ("1: none of the six applies a PI to cross-cohort performance",
-     0, 0, _e14_pi_papers_not_on_performance),
+    ("1: the practice-survey frame holds 248 papers",
+     248, 0, lambda: _e14("frame")),
+    ("S3.1: 233 of the frame's records carry a PMCID",
+     233, 0, lambda: _e14("frame records with a PMCID (the sampling frame)")),
+    ("1: 9 of them mention a prediction interval",
+     9, 0, lambda: _e14("mentions a prediction interval")),
+    ("1: 74 mention a confidence interval",
+     74, 0, lambda: _e14("mentions a confidence interval")),
+    ("1: 129 mention an SD or interquartile range",
+     129, 0, lambda: _e14("mentions an SD or IQR")),
+    ("1/S3.3: 2 of the nine apply a PI to cross-study model performance",
+     2, 0, lambda: _e14_pi_on_performance()),
+    ("1/S3.3: no omics benchmark paper in the frame applies a PI to its own "
+     "cross-cohort performance",
+     0, 0, lambda: _e14_pi_on_performance(omics_benchmark_only=True)),
+    ("S3.3: the census adjudicates 9 prediction-interval papers",
+     9, 0, lambda: float(len(R("e14_practice_pi_papers")))),
     ("3.13: 138 transcriptome held-out-cohort evaluations per procedure", 138, 0,
      lambda: _e13_val("naive_ci", "n_eval")),
     ("3.1: pooled CV is optimistic vs LOCO by a median of 0.086 AUROC",
@@ -668,9 +750,9 @@ CLAIMS: list[tuple[str, float, float, callable]] = [
     ("3.1: 720 LOCO fold rows", 720, 0, lambda: float(len(R("e1_loco_folds")))),
     ("3.3: 552 real coverage evaluations per procedure",
      552, 0, lambda: float(len(_e3()) / _e3().procedure.nunique())),
-    ("3.3: 79992 simulated intervals on normal-effect settings", 79992, 0,
+    ("3.3: 89991 simulated intervals on normal-effect settings", 89991, 0,
      lambda: float(len(_e4_normal()))),
-    ("3.3: 32000 further intervals in the two misspecification arms", 32000, 0,
+    ("3.3: 36000 further intervals in the two misspecification arms", 36000, 0,
      lambda: float((R("e4_coverage_sim").effect_dist != "normal").sum())),
     ("3.3: coverage of truth changes by at most 1.3pp across effect shapes",
      0.013, 0.004, lambda: _e4_shape_max_gap("covers_true")),
@@ -934,11 +1016,64 @@ CLAIMS: list[tuple[str, float, float, callable]] = [
      lambda: float(_e1_hiv().model.nunique())),
     ("3.12: simulated deployment bias at K=3 is 0.0245", 0.0245, 0.0005,
      lambda: abs(sim_bias(3))),
-    ("3.9: hardest cohort US-CRC-2 coverage 0.478 over all eight procedures",
-     0.478, 0.002, lambda: float(R("e9_hardest_cohorts").query(
+    ("3.9: hardest cohort US-CRC-2 coverage 0.483 over all nine procedures",
+     0.483, 0.002, lambda: float(R("e9_hardest_cohorts").query(
          "future_cohort == 'US-CRC-2'").coverage_rate.iloc[0])),
+    # --- review 2: the van Leeuwen fixed-tau comparator arm, and the prior-art replies ---
+    ("3.3/Abstract: RE PI with tau fixed at 0.055 covers 0.913",
+     0.913, 0.001, lambda: cov("re_pi_tau_fixed")),
+    ("3.3/Abstract: its cluster-bootstrap lower bound is 0.813",
+     0.813, 0.005, lambda: cov_cluster("re_pi_tau_fixed", "cluster_lo")),
+    ("3.3/Abstract: its cluster-bootstrap upper bound is 0.995",
+     0.995, 0.005, lambda: cov_cluster("re_pi_tau_fixed", "cluster_hi")),
+    ("3.3: its mean width is 0.333", 0.333, 0.001, lambda: width("re_pi_tau_fixed")),
+    ("3.3/Abstract: it is 28% narrower than the naive t PI",
+     0.28, 0.005, lambda: 1.0 - width("re_pi_tau_fixed") / width("naive_pi")),
+    ("3.3: it is never truncated at a bound",
+     0.0, 1e-12, lambda: _e3_clip("re_pi_tau_fixed")),
+    ("3.3: in simulation its coverage of the observed estimate never falls below 0.918",
+     0.918, 0.001, lambda: _e4_tau_fixed_obs_range("min")),
+    ("3.3: in simulation its coverage of the observed estimate never exceeds 0.992",
+     0.992, 0.001, lambda: _e4_tau_fixed_obs_range("max")),
+    ("3.3: homogeneous setting at K=12, fixed-tau width 0.283",
+     0.283, 0.001, lambda: _e4_width("re_pi_tau_fixed", "homogeneous", 12)),
+    ("3.3: homogeneous setting at K=12, naive t PI width 0.209",
+     0.209, 0.001, lambda: _e4_width("naive_pi", "homogeneous", 12)),
+    ("4: RE PI covers its own TRUE target 0.980 at K=8 when homogeneous",
+     0.980, 0.001, lambda: _e4_true_cov("re_pi", "homogeneous", 8)),
+    ("4: RE PI covers its own TRUE target 0.858 at K=8, moderate heterogeneity",
+     0.858, 0.001, lambda: _e4_true_cov("re_pi", "moderate", 8)),
+    ("4: RE PI covers its own TRUE target 0.830 at K=8, strong heterogeneity",
+     0.830, 0.001, lambda: _e4_true_cov("re_pi", "strong", 8)),
+    ("4: on real data the RE PI covers 0.829 where task-family I2 > 0.30",
+     0.829, 0.001, lambda: _e3_by_i2("re_pi", high=True)),
+    ("4: on real data the RE PI covers 0.990 where task-family I2 <= 0.30",
+     0.990, 0.001, lambda: _e3_by_i2("re_pi", high=False)),
+    ("3.2: the noise share tracks 1 - I2 at Spearman 0.965",
+     0.965, 0.002, lambda: _noise_vs_i2("spearman")),
+    ("3.2: median |noise share - (1 - I2)| is 0.013",
+     0.013, 0.001, lambda: _noise_vs_i2("median_abs_diff")),
+    ("3.13: fixed-tau interval covers 0.877 on the transcriptome corpus",
+     0.877, 0.001, lambda: _e13_val("re_pi_tau_fixed", "coverage")),
+    ("3.13: its transcriptome cluster-bootstrap bounds are 0.761 and 0.978",
+     0.761, 0.005, lambda: _e13_val("re_pi_tau_fixed", "coverage_lo")),
+    ("3.13: its transcriptome upper bound is 0.978",
+     0.978, 0.005, lambda: _e13_val("re_pi_tau_fixed", "coverage_hi")),
+    ("3.13: its transcriptome mean width is 0.275",
+     0.275, 0.001, lambda: _e13_val("re_pi_tau_fixed", "mean_width")),
+    ("3.3: within the shotgun task the fixed-tau arm covers 0.937 at K'=3",
+     0.937, 0.001, lambda: _e15("wirbel_crc_species", "re_pi_tau_fixed", 3)),
+    ("3.3: and 0.942 at K'=8",
+     0.942, 0.001, lambda: _e15("wirbel_crc_species", "re_pi_tau_fixed", 8)),
+    ("3.3: its width at K'=3 is 0.337, the same as the confidence interval's",
+     0.337, 0.001, lambda: _e15("wirbel_crc_species", "re_pi_tau_fixed", 3, "mean_width")),
+    ("3.3: the confidence interval's width at K'=3 is also 0.337",
+     0.337, 0.001, lambda: _e15("wirbel_crc_species", "naive_ci", 3, "mean_width")),
+    ("3.3: the confidence interval narrows to 0.131 at K'=8",
+     0.131, 0.001, lambda: _e15("wirbel_crc_species", "naive_ci", 8, "mean_width")),
+    ("3.3: the fixed-tau interval only to 0.307",
+     0.307, 0.001, lambda: _e15("wirbel_crc_species", "re_pi_tau_fixed", 8, "mean_width")),
 ]
-
 
 def main() -> int:
     ap = argparse.ArgumentParser()

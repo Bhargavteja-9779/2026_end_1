@@ -40,3 +40,16 @@
 2026-12-30 11:23:04,136 experiments.e13_transcriptome_replication INFO E13: re_pi_hksj     coverage 0.870 [0.696-1.000] width 0.462
 2026-12-30 11:23:04,136 experiments.e13_transcriptome_replication INFO E13: naive_ci       coverage 0.783 [0.601-0.920] width 0.210
 2026-12-30 11:23:04,137 experiments.e13_transcriptome_replication INFO E13: bootstrap_pi   coverage 0.667 [0.449-0.870] width 0.208
+2026-12-30 12:59:19,306 experiments.e13_transcriptome_replication INFO E13: tb_blood, K=6 cohorts, 47231 probes
+2026-12-30 12:59:19,306 experiments.e13_transcriptome_replication INFO E13: 24 LOCO passes for the decomposition
+2026-12-30 13:03:04,193 experiments.e13_transcriptome_replication INFO E13: 144 held-out-cohort evaluations
+2026-12-30 13:21:02,093 experiments.e13_transcriptome_replication INFO E13: median tau=0.0605, median noise share=0.216, median I2=0.867
+2026-12-30 13:21:02,093 experiments.e13_transcriptome_replication INFO E13: ncpi           coverage 0.964 [0.906-1.000] width 0.493
+2026-12-30 13:21:02,093 experiments.e13_transcriptome_replication INFO E13: naive_pi       coverage 0.906 [0.804-1.000] width 0.451
+2026-12-30 13:21:02,093 experiments.e13_transcriptome_replication INFO E13: re_pi_logit    coverage 0.891 [0.717-1.000] width 0.524
+2026-12-30 13:21:02,094 experiments.e13_transcriptome_replication INFO E13: naive_pi_logit coverage 0.891 [0.717-1.000] width 0.502
+2026-12-30 13:21:02,094 experiments.e13_transcriptome_replication INFO E13: re_pi_tau_fixed coverage 0.877 [0.761-0.978] width 0.275
+2026-12-30 13:21:02,094 experiments.e13_transcriptome_replication INFO E13: re_pi          coverage 0.870 [0.696-1.000] width 0.462
+2026-12-30 13:21:02,094 experiments.e13_transcriptome_replication INFO E13: re_pi_hksj     coverage 0.870 [0.696-1.000] width 0.462
+2026-12-30 13:21:02,094 experiments.e13_transcriptome_replication INFO E13: naive_ci       coverage 0.783 [0.601-0.920] width 0.210
+2026-12-30 13:21:02,094 experiments.e13_transcriptome_replication INFO E13: bootstrap_pi   coverage 0.667 [0.449-0.870] width 0.208

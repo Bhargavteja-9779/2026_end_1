@@ -87,3 +87,56 @@ addresses is real in the literature, not only in principle.
 234. Papers that report a prediction interval only in a figure, a supplementary table, or
 without the phrase would be missed. The direction of that error inflates our case, and we
 say so rather than leave it for a referee.
+
+---
+
+## Re-run at revision (30 December 2026) — the frame was too narrow and the headline was too strong
+
+Review 2 pointed out that the frame's list of protocol aliases omitted
+**internal-external cross-validation**, the clinical-prediction literature's own name for
+this design, and that §1's "every one applies it to a gene-level effect size or a hazard
+ratio" contradicted the table above, in which one paper is off-target and one not
+locatable. Both are correct. The term was added to the frame (`PROTOCOL` in
+`code/scripts/practice_survey.py`) and the census re-run.
+
+| measure | 24 Dec 2026 frame | 30 Dec 2026 frame, IECV included |
+|---|---|---|
+| frame | 234 | **248** |
+| of which with a PMCID | 220 | **233** |
+| mentions "prediction interval" | 6 | **9** |
+| mentions "confidence interval" | 67 | **74** |
+| mentions "standard deviation" or "interquartile" | 120 | **129** |
+
+Six days of index growth account for part of the increase (the unchanged query returned
+240 on 30 December); adding IECV accounts for 8 papers and 2 of the prediction-interval
+papers. The two frame-size numbers that previously appeared in different files with no
+explanation — 234 and 220 — are Europe PMC's hit count and the subset with a PMCID, and
+both are now written to `results/e14_practice_census.csv` with labels.
+
+**The headline claim changed, against us.** Of the nine, two *do* apply a prediction
+interval to cross-study model performance:
+
+- **PMC13898538** — a diagnostic-accuracy review of oral and gastric microbial
+  classifiers: four validated AUCs pooled on the logit scale, 0.899 (95% CI 0.831–0.942),
+  $\tau^2$ 0.27, $I^2$ 73%, 95% PI 0.40–0.99. It pools AUCs published by other groups; its
+  "leave-one-study-out" is the meta-analysis sensitivity analysis.
+- **PMC10478354** — an IPD meta-analysis of ten acute-rhinosinusitis trials using
+  internal-external cross-validation: "The pooled IECV c-statistic estimate (0.58) did
+  indicate some discriminative ability with a prediction interval (PI) of 0.56–0.62",
+  plus PIs for the calibration intercept and slope. This is the prescription applied to
+  cross-study model performance — by the clinical literature, in a paper that reached an
+  omics frame on a stray keyword.
+
+Neither is a multi-cohort omics ML benchmark, so the claim the manuscript now makes is the
+narrower, checkable one: **no paper in the frame applies a prediction interval to the
+cross-cohort performance of a grouped run it performed itself**, while the clinical
+literature, under the name IECV, already does. The adjudication carries two flags
+(`on_cross_cohort_performance`, `omics_benchmark_paper`) so the claim is recomputed by
+`audit_claims.py` rather than asserted.
+
+**One paper could not be adjudicated.** PPR1281300, a medRxiv preprint on bacteraemia
+prediction, is counted as unadjudicated: Europe PMC's full-text service returned HTTP 500
+for every identifier on 30 December 2026. The same outage is why the 60-paper sampled
+classification (§S3.4) was **not** re-drawn — re-running it would have replaced a measured
+classification with 60 rows of "full text not retrievable" — and the script now has a
+`--census-only` mode so the two halves can be re-run independently.

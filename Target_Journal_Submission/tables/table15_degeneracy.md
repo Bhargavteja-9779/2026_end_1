@@ -7,6 +7,7 @@
 | Random-effects PI, logit scale              | TRUE     |      0.862 |        0.417 |                  0.000 |         0.332 |             63 |             13 |                   0.829 |
 | Random-effects PI                           | TRUE     |      0.888 |        0.437 |                  0.270 |         0.353 |             46 |             16 |                   0.742 |
 | Random-effects PI (HKSJ)                    | TRUE     |      0.888 |        0.437 |                  0.270 |         0.353 |             46 |             16 |                   0.742 |
+| RE PI, tau fixed at 0.055 (van Leeuwen)     | OBSERVED |      0.913 |        0.333 |                  0.000 |         0.000 |             35 |             13 |                   0.729 |
 | Naive t prediction interval                 | OBSERVED |      0.969 |        0.462 |                  0.225 |         0.332 |              6 |             11 |                   0.353 |
 | Naive t PI, logit scale                     | OBSERVED |      0.971 |        0.438 |                  0.000 |         0.286 |              9 |              7 |                   0.562 |
 | Next-cohort PI (assembled; not recommended) | OBSERVED |      0.976 |        0.589 |                  0.487 |         0.565 |              1 |             12 |                   0.077 |

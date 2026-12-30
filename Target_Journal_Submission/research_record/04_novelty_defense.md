@@ -113,3 +113,57 @@ The manuscript will claim exactly these, and no more:
 - **Low.** The estimand audit (G1) being pre-empted. It is the kind of point a discussion
   section might make in passing; no paper was found that makes it as a claim with
   supporting measurement.
+
+## 4.5 Revision after review 2 — two of these claims did not survive
+
+Added after an internal review found two pieces of prior art that §4.2 did not contain and
+that §4.4's own risk assessment half-anticipated ("low–medium: someone may have run a
+cohort-count power analysis"). The record is kept rather than rewritten: the point of
+§4.4 was to state what might be wrong, and this is what was.
+
+### N7. van Leeuwen, Steyerberg, van Klaveren, Wessler, Kent & van Zwet — "Instability of the AUROC of Clinical Prediction Models" (*Statistics in Medicine* 44(5):e70011, 2025; arXiv:2406.08628)
+**What it does.** 469 cardiovascular clinical prediction models with 1603 published
+external validations. For each model it fixes *n* = 1…5 validations, builds a 95%
+prediction interval for the **observed** AUC of validation *n*+1 — including that study's
+own standard error — and measures how often the held-out observed AUC falls inside, for
+five procedures (fixed-effect, RE/REML, RE with τ fixed at 0.055, two empirical-Bayes
+variants). Concludes that frequentist methods under-cover below five studies and
+recommends empirical Bayes.
+**Difference.** The models are **not refitted**: the AUCs come from published papers and
+there is no individual patient data, so only the meta-analysis moves between splits.
+Estimand 3 and the deployment gap therefore do not arise, the per-sample DeLong
+decomposition is not available to them, and the coverage of a **confidence interval** for
+the mean is never measured. Our setting refits the model for every held-out cohort.
+**Status: closest prior work, cited as such.** The absence claim "it is validation that is
+missing" is **withdrawn**. Their τ-fixed procedure is now a comparator arm (§3.3) and
+their conclusion is answered in §4: at these cohort counts two τ-free frequentist
+intervals are better calibrated than the τ-estimating one, which is a reply to "use
+empirical Bayes" rather than a disagreement with the diagnosis.
+
+### N8. Boulesteix and colleagues — power and design of real-data comparison studies
+**What it does.** [boulesteix2015framework] treats datasets as the sampling unit in method
+comparison studies, with a section on power and a method for choosing how many datasets
+are needed; [boulesteix2017evidence] argues for designing benchmark studies as clinical
+trials are designed; [couronne2018benchmark] applies it over 243 datasets and tabulates
+the number of datasets needed at a given between-dataset variance.
+**Difference.** None in framework. What is left for §3.6 is the measured input — the
+between-cohort SD of the *difference* between methods under this protocol
+(τ_d = 0.0178) — and its consequence.
+**Status: prior art.** Novelty claim G4 is **withdrawn**; §3.6 now cites all three and
+claims only the measurement.
+
+### What this changes in §4.3
+Claim 2 is reduced to: the estimand audit (G1); the *distribution* of the
+heterogeneity/noise mix across 42 task–family combinations computed from stored per-sample
+scores (G2, unchanged); the empirical calibration of next-cohort intervals **in the
+refit-per-fold setting**, including the degradation of the *confidence interval's*
+coverage with K measured within one task (G3, narrowed and sharpened); and the
+quantification of LOCO's train-size pessimism (G5). G4 is now a measurement, not an
+absence.
+
+### What this changes in §4.4
+The residual-risk assessment was right about the kind of risk and wrong about its size.
+Both misses came from searching only the omics literature's vocabulary; the searches in
+`10_systematic_search.md` now carry the clinical and benchmarking literatures' terms and
+two explicit prior-art checks, and limitation (viii) in the manuscript says plainly that
+this failure mode has already occurred once.

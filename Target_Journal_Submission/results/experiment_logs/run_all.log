@@ -403,3 +403,18 @@ TypeError: _inner_select() takes 5 positional arguments but 6 were given
 2026-12-30 11:48:24,866 run_all INFO stage e9 finished in 0.3s
 2026-12-30 11:48:24,866 run_all INFO === stage e10 ===
 2026-12-30 11:50:01,336 run_all INFO stage e10 finished in 96.5s
+2026-12-30 12:33:55,116 run_all INFO mode=full tasks=['crc_16s', 'ob_16s', 'ibd_16s', 'cdi_16s', 'hiv_16s', 'wirbel_crc_species'] models=['prevalence', 'logreg_l2', 'logreg_l1', 'elasticnet', 'random_forest', 'gradient_boost', 'svm_rbf', 'knn'] seeds=[0, 1, 2, 3, 4]
+2026-12-30 12:33:55,117 run_all INFO === stage e3 ===
+2026-12-30 12:41:21,496 run_all INFO stage e3 finished in 446.4s
+2026-12-30 12:41:21,496 run_all INFO === stage e4 ===
+2026-12-30 12:52:55,686 run_all INFO stage e4 finished in 694.2s
+2026-12-30 12:52:55,686 run_all INFO === stage e10 ===
+2026-12-30 12:54:34,036 run_all INFO stage e10 finished in 98.3s
+2026-12-30 12:54:34,036 run_all INFO === stage e11 ===
+2026-12-30 12:59:18,092 run_all INFO stage e11 finished in 284.1s
+2026-12-30 12:59:18,092 run_all INFO === stage e13 ===
+2026-12-30 13:21:02,098 run_all INFO stage e13 finished in 1304.0s
+2026-12-30 13:21:02,098 run_all INFO === stage e15 ===
+2026-12-30 13:24:42,131 run_all INFO stage e15 finished in 220.0s
+2026-12-30 13:24:42,131 run_all INFO === stage figures ===
+2026-12-30 13:24:48,487 run_all INFO stage figures finished in 6.4s

@@ -16,26 +16,29 @@ each other. **Open the guidelines and confirm:**
       is an empirical audit of evaluation methodology; **Case Study** is the least bad
       fit but the fit is not clean. Confirm the right category, and change it if the
       editorial office would.
-- [ ] **Word limit for that type. OPEN RISK, WORSE AFTER REVISION 1.** Reported figures:
-      Reviews 2000–7000, Letters 500–1000, Case Studies 5000 (aggregators only,
-      unconfirmed). **The body is 7892 words** (title page, abstract, references, legends
-      and supplement excluded), up from 5666 at first submission. The growth is the seven
-      new analysis arms Review 1 asked for (coverage of mu, the two logit-scale arms, the
-      truncation and miss-direction audits, the within-task cohort-count design, the
-      deployment-shift sensitivity sweep and the two-test power analysis) plus the
-      provenance of three corrected claims. A snippet of the official page says
-      manuscripts exceeding the limit by 1000 words or more are usually returned
-      immediately, so under a 5000 limit this would now be returned on sight; under a 7000
-      limit it is 892 over, inside that threshold. **Resolve the limit before resubmitting.**
-      If it is 5000, the editable margin is Section 3.3 (1545 words): moving the
-      mu-coverage, truncation and miss-direction sub-analyses wholesale into the
-      supplement recovers about 700 words without losing a finding, and the Limitations
-      list recovers about 400 more. That still would not reach 5000, so a 5000 limit means
-      choosing which results leave the main text — an author decision, not a trimming one.
+- [ ] **Word limit for that type. OPEN RISK, WORSE AGAIN AFTER REVISION 2.** Reported
+      figures: Reviews 2000–7000, Letters 500–1000, Case Studies 5000 (aggregators only,
+      unconfirmed). **The body is 9248 words** (title page, abstract, references, legends
+      and supplement excluded), up from 5666 at first submission and 7892 after revision 1.
+      Revision 1 added seven analysis arms; revision 2 added the comparator arm and the
+      positioning that review 2's prior-art finding required, and 420 words were cut back
+      out in five compression passes. A snippet of the official page says manuscripts
+      exceeding the limit by 1000 words or more are usually returned immediately, so under
+      a 5000 or a 7000 limit this would now be returned on sight. **Resolve the limit
+      before resubmitting.** Comparator medians for this journal are a 8774-word body
+      (IQR 6829–9391), so the length is ordinary for what the journal prints and abnormal
+      only against the unconfirmed Case Study figure. If the limit is 5000 or 7000, the
+      editable margin is Section 3.3: moving the mu-coverage, truncation and
+      miss-direction sub-analyses wholesale into the supplement recovers about 700 words
+      without losing a finding, the new comparator paragraphs about 250, and the
+      Limitations list about 400 more. That still would not reach 5000, so a 5000 limit
+      means choosing which results leave the main text — an author decision, not a
+      trimming one.
 - [ ] **Whether the word count includes** the abstract, references, legends and tables.
       Ours excludes all four.
-- [ ] **Limits on figures, tables and references.** We have 14 figures, 15 tables, 41
-      references. No limit could be verified.
+- [ ] **Limits on figures, tables and references.** We have 14 figures, 15 tables, 52
+      references. No limit could be verified; the comparator median for this journal is 58
+      references (IQR 47-70), so the count is ordinary for what it prints.
 - [ ] **Structured-abstract headings and Key Points.** Ours follow the format seen in
       recent issues, not a guideline we could read.
 
@@ -53,8 +56,8 @@ each other. **Open the guidelines and confirm:**
 
 | file | what it is |
 |---|---|
-| `submission/Final_Manuscript.docx` | main document, line-numbered, 27 pages |
-| `submission/Supplementary_Material.docx` | supplement S0–S4, 6 pages |
+| `submission/Final_Manuscript.docx` | main document, line-numbered, 39 pages |
+| `submission/Supplementary_Material.docx` | supplement S0–S4, 18 pages |
 | `submission/Cover_Letter.docx` | cover letter, 2 pages |
 | `figures/` | 14 figures as PDF. They are named `fig1_design.pdf` … on disk; rename each to the `submission_name` column of `figure_manifest.csv` when uploading |
 
@@ -63,12 +66,12 @@ to upload.
 
 ## Already done — no action needed
 
-- [x] Every quantitative claim recomputed from released result files (198/111).
+- [x] Every quantitative claim recomputed from released result files (228/228).
 - [x] Internal consistency checked across manuscript, figures and tables (0 problems).
-- [x] All 41 references verified against Crossref/PubMed by DOI (0 need attention).
+- [x] All 52 references verified against Crossref/PubMed by DOI (0 need attention).
 - [x] Every page of all three documents scanned for markdown or LaTeX that leaked through
       the converter (0 problems over 35 pages).
-- [x] Test suite: 73 tests, none skipped.
+- [x] Test suite: 74 tests, none skipped.
 - [x] Both DOCX files pass OOXML schema validation and open cleanly.
 
 ## Known risks the submitter should be aware of

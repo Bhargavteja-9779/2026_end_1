@@ -58,3 +58,10 @@
 | Random-effects PI, logit scale              | moderate, heavy-tailed effects      | 1.000 | 0.788 | 0.670 | 0.652 |
 | Random-effects PI, logit scale              | moderate, two-subpopulation effects | 1.000 | 0.750 | 0.706 | 0.648 |
 | Random-effects PI, logit scale              | strong                              | 1.000 | 0.814 | 0.674 | 0.706 |
+| RE PI, tau fixed at 0.055 (van Leeuwen)     | homogeneous                         | 0.980 | 0.992 | 0.990 | 0.990 |
+| RE PI, tau fixed at 0.055 (van Leeuwen)     | mild                                | 0.970 | 0.988 | 0.982 | 0.990 |
+| RE PI, tau fixed at 0.055 (van Leeuwen)     | moderate                            | 0.960 | 0.976 | 0.964 | 0.962 |
+| RE PI, tau fixed at 0.055 (van Leeuwen)     | moderate+prevalence                 | 0.946 | 0.958 | 0.964 | 0.964 |
+| RE PI, tau fixed at 0.055 (van Leeuwen)     | moderate, heavy-tailed effects      | 0.956 | 0.972 | 0.956 | 0.978 |
+| RE PI, tau fixed at 0.055 (van Leeuwen)     | moderate, two-subpopulation effects | 0.972 | 0.958 | 0.968 | 0.982 |
+| RE PI, tau fixed at 0.055 (van Leeuwen)     | strong                              | 0.918 | 0.952 | 0.936 | 0.944 |

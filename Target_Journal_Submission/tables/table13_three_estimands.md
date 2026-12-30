@@ -22,6 +22,10 @@
 | Next-cohort PI (assembled; not recommended) |   5 |            1.000 |                          1.000 |                                  0.987 |        0.425 |                  0.186 |
 | Next-cohort PI (assembled; not recommended) |   8 |            1.000 |                          0.998 |                                  0.958 |        0.311 |                  0.027 |
 | Next-cohort PI (assembled; not recommended) |  12 |            1.000 |                          0.999 |                                  0.943 |        0.272 |                  0.002 |
+| RE PI, tau fixed at 0.055 (van Leeuwen)     |   3 |            0.997 |                          0.988 |                                  0.955 |        0.358 |                  0.001 |
+| RE PI, tau fixed at 0.055 (van Leeuwen)     |   5 |            1.000 |                          0.998 |                                  0.973 |        0.329 |                  0.003 |
+| RE PI, tau fixed at 0.055 (van Leeuwen)     |   8 |            1.000 |                          0.999 |                                  0.967 |        0.311 |                  0.002 |
+| RE PI, tau fixed at 0.055 (van Leeuwen)     |  12 |            1.000 |                          1.000 |                                  0.970 |        0.303 |                  0.001 |
 | Random-effects PI                           |   3 |            1.000 |                          1.000 |                                  1.000 |        0.797 |                  0.851 |
 | Random-effects PI                           |   5 |            0.967 |                          0.934 |                                  0.818 |        0.247 |                  0.056 |
 | Random-effects PI                           |   8 |            0.947 |                          0.888 |                                  0.682 |        0.172 |                  0.004 |

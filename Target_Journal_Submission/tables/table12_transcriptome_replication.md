@@ -6,6 +6,7 @@
 | Naive t prediction interval                 | observed | 0.906 (0.804-1.000)         |        0.451 |
 | Random-effects PI, logit scale              | true     | 0.891 (0.717-1.000)         |        0.524 |
 | Naive t PI, logit scale                     | observed | 0.891 (0.717-1.000)         |        0.502 |
+| RE PI, tau fixed at 0.055 (van Leeuwen)     | observed | 0.877 (0.761-0.978)         |        0.275 |
 | Random-effects PI                           | true     | 0.870 (0.696-1.000)         |        0.462 |
 | Random-effects PI (HKSJ)                    | true     | 0.870 (0.696-1.000)         |        0.462 |
 | Naive CI for the mean                       | observed | 0.783 (0.601-0.920)         |        0.210 |

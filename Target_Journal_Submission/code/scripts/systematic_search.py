@@ -1,10 +1,16 @@
 #!/usr/bin/env python3
-"""A reproducible literature search for the four claimed empirical absences.
+"""A reproducible literature search for the claimed empirical absences.
 
-The manuscript's novelty rests on four things it says are *missing* from the literature,
-each phrased as "we searched for this and did not find it". A referee cannot check that,
-and a limitation of the paper says so: no systematic review was performed. This script
-replaces the informal statement with a search that anyone can re-run.
+The manuscript says some things are *missing* from the literature, each phrased as "we
+searched for this and did not find it". A referee cannot check that, and a limitation of
+the paper says so: no systematic review was performed. This script replaces the informal
+statement with a search that anyone can re-run.
+
+It has already failed once, which is the strongest argument for keeping it. The first
+version's queries could not retrieve the two papers a referee found, because they
+required the omics literature's vocabulary; two claims were withdrawn from the
+manuscript. The claims and queries below are numbered as section 1 numbers them and
+carry all three literatures' terms.
 
 Design, fixed before the run:
 
@@ -35,33 +41,62 @@ PKG = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(PKG, "research_record", "10_systematic_search.md")
 UA = "research-client/1.0"
 
-#: The four empirical absences the manuscript claims, each with a deliberately broad query.
+#: The empirical absences the manuscript claims, each with a deliberately broad query.
+#:
+#: **Renumbered and rewritten at revision.** The first version had four claims, A1-A4,
+#: which did not correspond one-to-one with the four absences enumerated in section 1:
+#: A1 and A4 both bore on section 1's (i), A2 on (iii), A3 on (iv), and nothing at all
+#: searched for section 1's (ii). Worse, the queries could not have retrieved the two
+#: papers a referee found: A1 required "cross-study validation", "leave-one-dataset-out"
+#: or "leave-one-cohort-out" and so missed a clinical study that says
+#: leave-one-study-out, and A3 required "multi-cohort" and so missed a benchmarking
+#: literature that says "benchmark experiment" and "datasets". Two of the four claims
+#: were withdrawn from the manuscript as a result.
+#:
+#: The claims below are now numbered as section 1 numbers them, there is one query per
+#: claim plus a dedicated query for the term whose absence caused the miss, and every
+#: query carries the vocabulary of all three literatures (omics benchmarking, clinical
+#: prediction modelling, and statistical benchmarking) rather than only the first.
 CLAIMS = [
-    {"id": "A1",
-     "claim": "No study measures how often a confidence interval from leave-one-cohort-out "
-              "cross-validation contains the next cohort's performance.",
-     "pubmed": '("cross-study validation"[tiab] OR "leave-one-dataset-out"[tiab] OR '
-               '"leave-one-cohort-out"[tiab]) AND (coverage[tiab] OR "prediction interval"[tiab])',
-     "openalex": "leave-one-cohort-out cross-validation coverage prediction interval"},
-    {"id": "A2",
+    {"id": "i",
+     "claim": "No study measures how the coverage of a confidence interval for the mean "
+              "CHANGES as more cohorts enter it.",
+     "pubmed": '(("prediction interval"[tiab] OR "confidence interval"[tiab]) AND '
+               '(coverage[tiab]) AND ("leave-one-study-out"[tiab] OR '
+               '"internal-external cross-validation"[tiab] OR "cross-study '
+               'validation"[tiab] OR "leave-one-dataset-out"[tiab] OR '
+               '"leave-one-cohort-out"[tiab] OR "benchmark experiment"[tiab]))',
+     "openalex": "coverage of confidence interval decreases with number of studies "
+                 "leave-one-study-out validation model performance"},
+    {"id": "ii",
+     "claim": "No study measures the empirical coverage of next-cohort intervals where "
+              "the MODEL IS REFITTED for every held-out cohort.",
+     "pubmed": '("internal-external cross-validation"[tiab] OR "leave-one-study-out"[tiab] '
+               'OR "cross-study validation"[tiab] OR "leave-one-dataset-out"[tiab]) AND '
+               '(coverage[tiab] OR "prediction interval"[tiab])',
+     "openalex": "empirical coverage prediction interval refitted model each held-out "
+                 "study internal-external cross-validation"},
+    {"id": "iii",
      "claim": "No study reports how the heterogeneity/sampling-noise mix is distributed "
               "across tasks and model families in multi-cohort omics benchmarks.",
      "pubmed": '("between-study heterogeneity"[tiab] OR "tau-squared"[tiab] OR "I2"[tiab]) '
-               'AND (microbiome[tiab] OR metagenomic[tiab]) AND (AUROC[tiab] OR AUC[tiab])',
+               'AND (microbiome[tiab] OR metagenomic[tiab] OR "gene expression"[tiab]) '
+               'AND (AUROC[tiab] OR AUC[tiab] OR "c-statistic"[tiab])',
      "openalex": "between-cohort heterogeneity sampling noise decomposition microbiome AUROC"},
-    {"id": "A3",
-     "claim": "No study reports the statistical power of cross-cohort method comparison at "
-              "the cohort counts that actually occur.",
-     "pubmed": '(power[tiab] OR "sample size"[tiab]) AND ("cross-study"[tiab] OR '
-               '"multi-cohort"[tiab] OR "multi-study"[tiab]) AND (classifier[tiab] OR '
-               '"machine learning"[tiab])',
-     "openalex": "statistical power comparing classifiers across cohorts multi-study benchmark"},
-    {"id": "A4",
-     "claim": "No study compares next-cohort interval procedures head to head on real "
-              "multi-cohort omics data.",
-     "pubmed": '("prediction interval"[tiab] AND ("external validation"[tiab] OR '
-               '"new study"[tiab]) AND (omics[tiab] OR microbiome[tiab] OR transcriptomic[tiab]))',
-     "openalex": "prediction interval external validation new study omics benchmark comparison"},
+    {"id": "prior-art check: IECV",
+     "claim": "The term whose absence from the first search explains the miss. Retrieved "
+              "and read rather than claimed as an absence.",
+     "pubmed": '"internal-external cross-validation"[tiab]',
+     "openalex": "internal-external cross-validation prediction model heterogeneity "
+                 "c-statistic prediction interval"},
+    {"id": "prior-art check: power over datasets",
+     "claim": "The benchmarking literature on how many datasets a comparison study "
+              "needs. Prior art for what section 3.6 measures; no longer claimed absent.",
+     "pubmed": '("benchmark experiment"[tiab] OR "comparison study"[tiab]) AND '
+               '(power[tiab] OR "sample size"[tiab]) AND (datasets[tiab] OR data '
+               'sets[tiab])',
+     "openalex": "statistical framework hypothesis testing real data comparison studies "
+                 "number of datasets power benchmark"},
 ]
 
 
@@ -112,10 +147,12 @@ def openalex(query: str, per_page: int = 8):
 
 
 def main() -> int:
-    lines = ["# Systematic search for the four claimed absences", "",
+    lines = ["# Systematic search for the claimed absences", "",
              "Generated by `code/scripts/systematic_search.py`. Re-run it to reproduce.",
              "",
-             "The manuscript's novelty rests on four empirical absences. An informal "
+             "The manuscript's novelty rests on the empirical absences below, "
+             "numbered as section 1 numbers them, plus two prior-art checks that are "
+             "searches for work we now cite rather than claims of absence. An informal "
              "\"we looked and did not find it\" is not checkable, so each claim below "
              "carries the exact query used, the number of records it returned, and the "
              "top titles verbatim. A reader can judge for themselves whether any "

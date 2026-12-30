@@ -832,5 +832,195 @@
    "Soboleva A"
   ],
   "verified_against": "crossref"
+ },
+ {
+  "key": "vanleeuwen2025auroc",
+  "title": "Instability of the AUROC of Clinical Prediction Models",
+  "first_author": "van Leeuwen",
+  "year": 2025,
+  "journal": "Statistics in Medicine",
+  "volume": "44",
+  "pages": "e70011",
+  "doi": "10.1002/sim.70011",
+  "authors": [
+   "van Leeuwen FD",
+   "Steyerberg EW",
+   "van Klaveren D",
+   "Wessler B",
+   "Kent DM",
+   "van Zwet EW"
+  ],
+  "note": "Circulated as arXiv:2406.08628 under the title 'Empirical Evidence That There Is No Such Thing As A Validated Prediction Model'; the published title is the one given here and is what Crossref returns for the DOI."
+ },
+ {
+  "key": "boulesteix2015framework",
+  "title": "A Statistical Framework for Hypothesis Testing in Real Data Comparison Studies",
+  "first_author": "Boulesteix",
+  "year": 2015,
+  "journal": "The American Statistician",
+  "volume": "69",
+  "pages": "201-212",
+  "doi": "10.1080/00031305.2015.1005128",
+  "authors": [
+   "Boulesteix AL",
+   "Hable R",
+   "Lauer S",
+   "Eugster MJA"
+  ]
+ },
+ {
+  "key": "couronne2018benchmark",
+  "title": "Random forest versus logistic regression: a large-scale benchmark experiment",
+  "first_author": "Couronn\u00e9",
+  "year": 2018,
+  "journal": "BMC Bioinformatics",
+  "volume": "19",
+  "pages": "270",
+  "doi": "10.1186/s12859-018-2264-5",
+  "authors": [
+   "Couronn\u00e9 R",
+   "Probst P",
+   "Boulesteix AL"
+  ]
+ },
+ {
+  "key": "boulesteix2017evidence",
+  "title": "Towards evidence-based computational statistics: lessons from clinical research on the role and design of real-data benchmark studies",
+  "first_author": "Boulesteix",
+  "year": 2017,
+  "journal": "BMC Medical Research Methodology",
+  "volume": "17",
+  "pages": "138",
+  "doi": "10.1186/s12874-017-0417-2",
+  "authors": [
+   "Boulesteix AL",
+   "Wilson R",
+   "Hapfelmeier A"
+  ]
+ },
+ {
+  "key": "takada2021iecv",
+  "title": "Internal-external cross-validation helped to evaluate the generalizability of prediction models in large clustered datasets",
+  "first_author": "Takada",
+  "year": 2021,
+  "journal": "Journal of Clinical Epidemiology",
+  "volume": "137",
+  "pages": "83-91",
+  "doi": "10.1016/j.jclinepi.2021.03.025",
+  "authors": [
+   "Takada T",
+   "Nijman S",
+   "Denaxas S",
+   "Snell KIE",
+   "Uijl A",
+   "Nguyen TL",
+   "Asselbergs FW",
+   "Debray TPA"
+  ]
+ },
+ {
+  "key": "dejong2021clustered",
+  "title": "Developing more generalizable prediction models from pooled studies and large clustered data sets",
+  "first_author": "de Jong",
+  "year": 2021,
+  "journal": "Statistics in Medicine",
+  "volume": "40",
+  "pages": "3533-3559",
+  "doi": "10.1002/sim.8981",
+  "authors": [
+   "de Jong VMT",
+   "Moons KGM",
+   "Eijkemans MJC",
+   "Riley RD",
+   "Debray TPA"
+  ]
+ },
+ {
+  "key": "partlett2017coverage",
+  "title": "Random effects meta-analysis: Coverage performance of 95% confidence and prediction intervals following REML estimation",
+  "first_author": "Partlett",
+  "year": 2017,
+  "journal": "Statistics in Medicine",
+  "volume": "36",
+  "pages": "301-317",
+  "doi": "10.1002/sim.7140",
+  "authors": [
+   "Partlett C",
+   "Riley RD"
+  ]
+ },
+ {
+  "key": "nagashima2019pi",
+  "title": "Prediction intervals for random-effects meta-analysis: A confidence distribution approach",
+  "first_author": "Nagashima",
+  "year": 2019,
+  "journal": "Statistical Methods in Medical Research",
+  "volume": "28",
+  "pages": "1689-1702",
+  "doi": "10.1177/0962280218773520",
+  "authors": [
+   "Nagashima K",
+   "Noma H",
+   "Furukawa TA"
+  ]
+ },
+ {
+  "key": "roberts2017cv",
+  "title": "Cross-validation strategies for data with temporal, spatial, hierarchical, or phylogenetic structure",
+  "first_author": "Roberts",
+  "year": 2017,
+  "journal": "Ecography",
+  "volume": "40",
+  "pages": "913-929",
+  "doi": "10.1111/ecog.02881",
+  "authors": [
+   "Roberts DR",
+   "Bahn V",
+   "Ciuti S",
+   "Boyce MS",
+   "Elith J",
+   "Guillera-Arroita G",
+   "Hauenstein S",
+   "Lahoz-Monfort JJ",
+   "Schr\u00f6der B",
+   "Thuiller W",
+   "Warton DI",
+   "Wintle BA",
+   "Hartig F",
+   "Dormann CF"
+  ]
+ },
+ {
+  "key": "rover2015hksj",
+  "title": "Hartung-Knapp-Sidik-Jonkman approach and its modification for random-effects meta-analysis with few studies",
+  "first_author": "R\u00f6ver",
+  "year": 2015,
+  "journal": "BMC Medical Research Methodology",
+  "volume": "15",
+  "pages": "99",
+  "doi": "10.1186/s12874-015-0091-1",
+  "pmid": "26573817",
+  "authors": [
+   "R\u00f6ver C",
+   "Knapp G",
+   "Friede T"
+  ]
+ },
+ {
+  "key": "zhang2026crctrustbench",
+  "title": "CRC-TrustBench: benchmarking cross-study and cross-country generalization in gut metagenomic colorectal cancer prediction",
+  "first_author": "Zhang",
+  "year": 2026,
+  "journal": "Frontiers in Microbiology",
+  "volume": "17",
+  "pages": "1971707",
+  "doi": "10.3389/fmicb.2026.1971707",
+  "pmid": "42857378",
+  "authors": [
+   "Zhang Y",
+   "Cidan Y",
+   "Xu J",
+   "Li B"
+  ]
  }
 ]

@@ -2,8 +2,8 @@
 
 Every reference checked against Crossref (by DOI) and/or PubMed (by PMID or exact title). An entry that could not be matched to a record is marked UNVERIFIED and must be corrected or removed from the manuscript. NOT CHECKED means the source would not answer and the check must be re-run; it is not a finding about the reference.
 
-- entries: **41**
-- verified: **41**
+- entries: **52**
+- verified: **52**
 - not indexed by Crossref or PubMed (cannot be checked here): **0**
 - needing attention: **0**
 
@@ -50,6 +50,17 @@ Every reference checked against Crossref (by DOI) and/or PubMed (by PMID or exac
 | `anderson2014childhood` | OK | Crossref | — |
 | `blankley2016signature` | OK | Crossref | — |
 | `barrett2013geo` | OK | Crossref | — |
+| `vanleeuwen2025auroc` | OK | Crossref | — |
+| `boulesteix2015framework` | OK | Crossref | — |
+| `couronne2018benchmark` | OK | Crossref | — |
+| `boulesteix2017evidence` | OK | Crossref | — |
+| `takada2021iecv` | OK | Crossref | — |
+| `dejong2021clustered` | OK | Crossref | — |
+| `partlett2017coverage` | OK | Crossref | source dates it 2016 (online-first); the printed issue year 2017 is cited |
+| `nagashima2019pi` | OK | Crossref | source dates it 2018 (online-first); the printed issue year 2019 is cited |
+| `roberts2017cv` | OK | Crossref | — |
+| `rover2015hksj` | OK | Crossref | — |
+| `zhang2026crctrustbench` | OK | Crossref | — |
 
 ## Records as returned by the source
 
@@ -177,4 +188,39 @@ Every reference checked against Crossref (by DOI) and/or PubMed (by PMID or exac
 
 **barrett2013geo** — OK
   - Barrett (2012). *NCBI GEO: archive for functional genomics data sets—update*. Nucleic Acids Research 41:D991-D995. [Crossref]
+
+**vanleeuwen2025auroc** — OK
+  - van Leeuwen (2025). *Instability of the AUROC of Clinical Prediction Models*. Statistics in Medicine 44:. [Crossref]
+
+**boulesteix2015framework** — OK
+  - Boulesteix (2015). *A Statistical Framework for Hypothesis Testing in Real Data Comparison Studies*. The American Statistician 69:201-212. [Crossref]
+
+**couronne2018benchmark** — OK
+  - Couronné (2018). *Random forest versus logistic regression: a large-scale benchmark experiment*. BMC Bioinformatics 19:. [Crossref]
+
+**boulesteix2017evidence** — OK
+  - Boulesteix (2017). *Towards evidence-based computational statistics: lessons from clinical research on the role and design of real-data benchmark studies*. BMC Medical Research Methodology 17:. [Crossref]
+
+**takada2021iecv** — OK
+  - Takada (2021). *Internal-external cross-validation helped to evaluate the generalizability of prediction models in large clustered datasets*. Journal of Clinical Epidemiology 137:83-91. [Crossref]
+
+**dejong2021clustered** — OK
+  - de Jong (2021). *Developing more generalizable prediction models from pooled studies and large clustered data sets*. Statistics in Medicine 40:3533-3559. [Crossref]
+
+**partlett2017coverage** — OK
+  - Partlett (2016). *Random effects meta‐analysis: Coverage performance of 95
+                    <i>%</i>
+                    confidence and prediction intervals following REML estimation*. Statistics in Medicine 36:301-317. [Crossref]
+
+**nagashima2019pi** — OK
+  - Nagashima (2018). *Prediction intervals for random-effects meta-analysis: A confidence distribution approach*. Statistical Methods in Medical Research 28:1689-1702. [Crossref]
+
+**roberts2017cv** — OK
+  - Roberts (2017). *Cross‐validation strategies for data with temporal, spatial, hierarchical, or phylogenetic structure*. Ecography 40:913-929. [Crossref]
+
+**rover2015hksj** — OK
+  - Röver (2015). *Hartung-Knapp-Sidik-Jonkman approach and its modification for random-effects meta-analysis with few studies*. BMC Medical Research Methodology 15:. [Crossref]
+
+**zhang2026crctrustbench** — OK
+  - Zhang (2026). *CRC-TrustBench: benchmarking cross-study and cross-country generalization in gut metagenomic colorectal cancer prediction*. Frontiers in Microbiology 17:. [Crossref]
 

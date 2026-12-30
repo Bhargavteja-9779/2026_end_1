@@ -16,6 +16,9 @@ MD5 (Zenodo) or recorded SHA-256 (GEO), and rebuilt by the download and build sc
 > *this* number rather than to the filesystem, so the pair is self-consistent and
 > unverified — the same class of defect as the stale robustness triple that review 1
 > raised as F1.10. Regenerating this file from a committed script is an open task.
+>
+> Revision 2 added `reviews/review_02.md` and `reviews/response_02.md` and no new source,
+> result or table file; the comparator arm lives in `code/src/statistics/intervals.py`.
 
 
 ## Package root

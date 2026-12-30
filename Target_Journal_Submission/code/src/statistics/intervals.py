@@ -21,6 +21,10 @@ Procedures
 ``naive_pi``        mean +/- t_{k-1} * SD * sqrt(1 + 1/k)    (textbook t prediction interval)
 ``re_pi``           mu +/- t_{k-2} * sqrt(tau^2 + se_mu^2)   (Higgins-Thompson-Spiegelhalter)
 ``re_pi_hksj``      as re_pi but with the HKSJ standard error
+``re_pi_tau_fixed`` mu +/- z * sqrt(se_mu^2 + tau_bar^2 + s_new^2) with tau NOT estimated
+                    but fixed at the external constant 0.055 - the procedure
+                    [vanleeuwen2025auroc] found best-behaved among five, in their
+                    Table 1 (row "RE, tau = tau_bar", OBSERVED column)
 ``bootstrap_pi``    nonparametric bootstrap over cohorts
 ``naive_pi_logit``  the t prediction interval computed on the logit scale and
                     back-transformed (the construction the clinical-prediction
@@ -51,8 +55,20 @@ from .decomposition import fit_random_effects
 from ..evaluation.metrics import logit, expit, delong_variance_logit
 
 __all__ = ["Interval", "naive_ci", "naive_pi", "re_pi", "re_pi_hksj",
-           "bootstrap_pi", "naive_pi_logit", "re_pi_logit", "ncpi",
-           "ALL_PROCEDURES", "evaluate_coverage"]
+           "re_pi_tau_fixed", "bootstrap_pi", "naive_pi_logit", "re_pi_logit", "ncpi",
+           "TAU_FIXED_EXTERNAL", "ALL_PROCEDURES", "evaluate_coverage"]
+
+#: Between-study SD of the AUC, fixed rather than estimated.
+#:
+#: 0.055 is the mean of the log-normal distribution of tau that [vanleeuwen2025auroc]
+#: estimated across 469 cardiovascular clinical prediction models with 1603 external
+#: validations, and is the value they plug into their best-behaved frequentist procedure
+#: ("RE, tau = tau_bar"). It is imported here as an **external constant**: it is never
+#: fitted to, tuned on, or checked against the corpora in this study, which is the whole
+#: point of testing it - the question is whether a heterogeneity borrowed from clinical
+#: prediction models transfers to multi-cohort omics. Changing it to improve a coverage
+#: number would make the arm meaningless.
+TAU_FIXED_EXTERNAL = 0.055
 
 
 @dataclass
@@ -132,6 +148,49 @@ def re_pi_hksj(theta, s2, alpha: float = 0.05, method: str = "paule_mandel",
     lo, hi = _clip(fe.mu - half, fe.mu + half, bounded)
     return Interval(lo, hi, fe.mu, "re_pi_hksj", "OBSERVED" if s2_new > 0 else "TRUE", fe.k,
                     extra={"tau2": fe.tau2, "se_hksj": fe.se_mu_hksj})
+
+
+def re_pi_tau_fixed(theta, s2, alpha: float = 0.05, tau_fixed: float = TAU_FIXED_EXTERNAL,
+                    bounded: bool = True, s2_new: float | None = None, **kw) -> Interval:
+    """Random-effects prediction interval with tau **fixed**, not estimated.
+
+    This is the procedure of [vanleeuwen2025auroc], Table 1, row "RE tau = tau_bar",
+    right-hand column (the interval for the *observed* AUC in the next study):
+
+        AUC_{1:n} +/- z * sqrt( s^2_{1:n} + tau_bar^2 + s^2_{n+1} )
+
+    with the pooled mean and its standard error formed under inverse-variance weights
+    ``w_g = 1 / (s_g^2 + tau_bar^2)``, a normal (not t) quantile, and tau_bar fixed at
+    :data:`TAU_FIXED_EXTERNAL`. It is their answer to the problem that tau cannot be
+    estimated from a handful of studies - the same problem this study measures - and in
+    their leave-one-study-out evaluation it had near-nominal coverage at every number of
+    studies, unlike the tau-estimating random-effects interval.
+
+    Two deliberate differences from their setting, both stated in the manuscript:
+
+    * They plug in ``s_{n+1}``, the standard error reported by the held-out validation
+      study, which they can read off a published paper. Prospectively that number does
+      not exist, so ``s2_new`` defaults here to the median of the observed within-cohort
+      variances - the same plug-in every other OBSERVED-target procedure in this module
+      uses, so the arms differ in their heterogeneity term and nothing else.
+    * Their models are fixed and only the meta-analysis is refitted; here the model is
+      refitted for every held-out cohort, which adds estimand 3 to the problem.
+    """
+    theta = np.asarray(theta, dtype=float)
+    s2_arr = np.asarray(s2, dtype=float)
+    ok = np.isfinite(theta) & np.isfinite(s2_arr) & (s2_arr >= 0)
+    theta, s2_arr = theta[ok], np.maximum(s2_arr[ok], 0.0)
+    k = len(theta)
+    t2 = float(tau_fixed) ** 2
+    w = 1.0 / (s2_arr + t2)
+    mu = float(np.sum(w * theta) / np.sum(w))
+    se2 = float(1.0 / np.sum(w))
+    s2n = float(np.median(s2_arr)) if s2_new is None else float(s2_new)
+    z = stats.norm.ppf(1 - alpha / 2)
+    half = z * np.sqrt(se2 + t2 + max(s2n, 0.0))
+    lo, hi = _clip(mu - half, mu + half, bounded)
+    return Interval(lo, hi, mu, "re_pi_tau_fixed", "OBSERVED", k,
+                    extra={"tau_fixed": float(tau_fixed), "se2": se2, "s2_new": s2n})
 
 
 def bootstrap_pi(theta, s2=None, alpha: float = 0.05, n_boot: int = 4000,
@@ -250,6 +309,10 @@ ALL_PROCEDURES = {
     "naive_pi_logit": naive_pi_logit,
     "re_pi_logit": re_pi_logit,
     "ncpi": ncpi,
+    # Appended last on purpose: every experiment iterates this mapping, and several
+    # draw a bootstrap seed inside the loop, so appending leaves the existing arms'
+    # numbers bit-identical instead of re-ordering anyone's random draws.
+    "re_pi_tau_fixed": re_pi_tau_fixed,
 }
 
 #: Which estimand each procedure's nominal construction targets, independent of the data
@@ -268,6 +331,7 @@ PROCEDURE_TARGET = {
     "naive_pi_logit": "OBSERVED",
     "re_pi_logit": "TRUE",
     "ncpi": "OBSERVED",
+    "re_pi_tau_fixed": "OBSERVED",
 }
 
 

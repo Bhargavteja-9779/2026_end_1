@@ -58,10 +58,41 @@ New experiment E15 (within-task cohort count) de-confounds the headline trend; i
 Gates after round 1: **198/198 claims** (was 111), **0** consistency problems, **41/41**
 package numbers (was 31), **73 tests** (was 61).
 
+## Round 2 — outcome
+
+Review 2 was a prior-art review and it found prior art. Two novelty claims did not survive.
+
+**Fatal finding, accepted.** van Leeuwen et al., "Instability of the AUROC of Clinical
+Prediction Models" (*Stat Med* 44(5):e70011, 2025; arXiv:2406.08628) already builds
+prediction intervals for the *observed* AUROC of the next validation study, already
+measures their coverage leave-one-study-out as a function of the number of prior studies,
+and already compares five procedures including one with tau fixed at 0.055. §1's claim
+that the prescription "has never been validated" was false. It is withdrawn. What survives
+and is now the lead absence is the degradation of the *confidence interval's* coverage with
+cohort count; what is ours is the refit-per-held-out-cohort setting, the per-sample
+decomposition, and the deployment estimand. Their tau-fixed procedure is now a ninth
+comparator arm (E3/E4/E10/E11/E13/E15 re-run; every existing arm bit-identical), and the
+paper answers their "use empirical Bayes" recommendation with a measurement rather than
+ignoring it.
+
+**Second withdrawal.** The cohort-count power analysis (§3.6) is an instance of a published
+framework (Boulesteix 2015, Couronné 2018, Boulesteix 2017), now cited; §3.6 claims only
+the measured input.
+
+**The practice census changed against us.** Adding "internal-external cross-validation" to
+the frame, which review 2 pointed out was missing, grew it from 234 to 248 papers and from
+6 prediction-interval papers to 9 — and **two of the nine do apply a prediction interval to
+cross-study model performance**, which the submitted version denied. The claim is now the
+narrower, checkable one about grouped runs the paper performed itself.
+
+Gates after round 2: **228/228 claims** (was 198), **0** consistency problems, **41/41**
+package numbers, **74 tests** (was 73), **52/52 references verified** (was 41).
+
 ## Open issues carried forward
 
-1. **Length is now the largest desk-rejection risk.** Body 5666 → 8457 → compressed to
-   7892 words. The journal's article types and word limits could not be read (see
+1. **Length is now the largest desk-rejection risk.** Body 5666 → 8457 → 7892 → 9668 →
+   compressed to 9248 words (the comparator median for this journal is 8774, IQR
+   6829-9391). The journal's article types and word limits could not be read (see
    `reviews/journal_profile.md` §1); against the most restrictive plausible limit this is
    far over. No result was cut to hit an unverified limit — that is an author decision,
    and the editable margin is documented in `SUBMISSION_CHECKLIST.md`.
@@ -69,6 +100,11 @@ package numbers (was 31), **73 tests** (was 61).
    stated 358 / 44.8 MB. No committed script regenerates it, and `check_package_docs.py`
    compares the audit to the manifest's own number rather than to disk — self-consistent
    and unverified, the same defect class as F1.10.
-3. **AI-use disclosure still missing.** The journal follows the ISCB LLM policy and
+3. **The systematic search failed once and may fail again.** The round-2 finding was two
+   searches away and the search in `research_record/10_systematic_search.md` did not reach
+   it, because every query used the omics literature's vocabulary. The queries now carry
+   the clinical-prediction and benchmarking literatures' terms too and limitation (viii)
+   says plainly that this failure mode has already occurred.
+4. **AI-use disclosure still missing.** The journal follows the ISCB LLM policy and
    requires disclosure in the cover letter and in Methods or Acknowledgements. Reviewer #9
    will check this.

@@ -203,11 +203,14 @@ those sites are not authoritative and disagree with each other and with the snip
 
 **Why it matters.** Two distinct exposures:
 
-1. *Length.* The body is **7892 words**, up from 5666 at first submission because
-   Review 1 required seven new analysis arms. Under the most restrictive plausible limit
-   (5000) that is 2892 over, well past the stated 1000-word immediate-return threshold:
-   **this is now the largest desk-rejection risk in the package**, larger than it was at
-   first submission. Under a 7000-word limit it is 892 over, inside the threshold.
+1. *Length.* The body is **9248 words**, up from 5666 at first submission (Review 1
+   required seven new analysis arms; Review 2 required a comparator arm and the
+   repositioning its prior-art finding forced). Under the most restrictive plausible limit
+   (5000) that is 4248 over, and under a 7000-word limit 2248 over — both well past the
+   stated 1000-word immediate-return threshold: **this is now the largest desk-rejection
+   risk in the package by a wide margin, and it got worse at each revision**. Against what
+   the journal actually prints it is unremarkable: the comparator median body is 8774 words
+   (IQR 6829-9391).
 2. *Category.* None of the named types is "research article". The work is an empirical
    audit of evaluation methodology, which fits **Case Study** ("novel applications of
    methods, pipelines or software to a specific bioinformatics problem") least badly, but
@@ -217,8 +220,11 @@ those sites are not authoritative and disagree with each other and with the snip
 words with no finding removed, by moving provenance, the full robustness analysis and the
 literature survey into Supplementary Material. In revision 1 it grew to 8457 words with
 the new arms and was compressed to 7892 by a second pass over the same kind of material
-(provenance prose moved to Supplementary §S2.3 and §S4, explanatory repetition cut); no
-number and no finding was removed. Further compression costs results rather than words.
+(provenance prose moved to Supplementary §S2.3 and §S4, explanatory repetition cut). In
+revision 2 it grew to 9668 and was compressed to 9248 by a third pass of the same kind
+(the positioning table moved to Supplementary §S3.6, the logit and limitation passages
+cut). No number and no finding was removed at either step. Further compression costs
+results rather than words.
 
 **What we did not do.** We did not guess a limit and silently cut to it, and we did not
 state a verified limit we do not have. Counter-evidence that the journal publishes

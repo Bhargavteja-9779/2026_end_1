@@ -1,7 +1,10 @@
 Procedure,Median time (ms),% of model fitting
-Naive t prediction interval,0.05543067505,0.0008456696441499999
-Naive CI for the mean,0.06769767497,0.00098551439745
-Random-effects PI (HKSJ),0.23477085,0.0031894151265
-Random-effects PI,0.24367965,0.0032750831625000002
-Next-cohort PI (assembled; not recommended),0.261579175,0.003580836698
-Cohort percentile bootstrap,27.933072925,0.4162512507
+Naive t prediction interval,0.047669500010000004,0.00083659635775
+Naive CI for the mean,0.059687675,0.0009877825302
+"RE PI, tau fixed at 0.055 (van Leeuwen)",0.06139094999,0.0010609872555
+"Naive t PI, logit scale",0.06868277501,0.001180951701
+Random-effects PI (HKSJ),0.18844147500000002,0.0029665907925
+Random-effects PI,0.197058025,0.0030962700499999997
+"Random-effects PI, logit scale",0.20209982505,0.0037894217655
+Next-cohort PI (assembled; not recommended),0.21231209995,0.003459561061
+Cohort percentile bootstrap,23.935366425,0.4222660636

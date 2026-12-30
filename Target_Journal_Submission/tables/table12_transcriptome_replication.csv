@@ -3,6 +3,7 @@ Next-cohort PI (assembled; not recommended),observed,0.964 (0.906-1.000),0.49347
 Naive t prediction interval,observed,0.906 (0.804-1.000),0.4507286285
 "Random-effects PI, logit scale",true,0.891 (0.717-1.000),0.5243728949
 "Naive t PI, logit scale",observed,0.891 (0.717-1.000),0.5022147084
+"RE PI, tau fixed at 0.055 (van Leeuwen)",observed,0.877 (0.761-0.978),0.275300545
 Random-effects PI,true,0.870 (0.696-1.000),0.4622183822
 Random-effects PI (HKSJ),true,0.870 (0.696-1.000),0.4622183822
 Naive CI for the mean,observed,0.783 (0.601-0.920),0.2103423459

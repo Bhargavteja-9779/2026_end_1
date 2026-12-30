@@ -23,6 +23,7 @@ PROC_LABELS = {
     "re_pi": "Random-effects PI", "re_pi_hksj": "Random-effects PI (HKSJ)",
     "bootstrap_pi": "Cohort percentile bootstrap", "ncpi": "Next-cohort PI (assembled; not recommended)",
     "naive_pi_logit": "Naive t PI, logit scale", "re_pi_logit": "Random-effects PI, logit scale",
+    "re_pi_tau_fixed": "RE PI, tau fixed at 0.055 (van Leeuwen)",
 }
 
 

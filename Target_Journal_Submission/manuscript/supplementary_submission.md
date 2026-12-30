@@ -8,9 +8,9 @@ covered by the same claim audit as the main text.
 
 ### S0.1 MicrobiomeHD (16S, genus level)
 
-DOI `10.5281/zenodo.1146764`, CC BY-NC 4.0 [3]. All 35 archive files were
+DOI `10.5281/zenodo.1146764`, CC BY-NC 4.0 [7]. All 35 archive files were
 verified against the repository's published MD5 manifest. OTUs were collapsed to genus
-with the RDP classifier at bootstrap confidence 0.5 [29]; samples with fewer than
+with the RDP classifier at bootstrap confidence 0.5 [37]; samples with fewer than
 100 assigned reads were dropped; counts were converted to relative abundance.
 
 Ambiguous or off-task disease labels were excluded **before any model was fitted**. The
@@ -31,20 +31,20 @@ absent from every task.
 
 ### S0.2 Wirbel et al. (shotgun, mOTUs2)
 
-DOI `10.5281/zenodo.3517209`, CC BY 4.0 [4, 34]. Supplies a
+DOI `10.5281/zenodo.3517209`, CC BY 4.0 [8, 42]. Supplies a
 nine-cohort colorectal cancer task at species level and a second feature space (KEGG
 modules) used to check that the conclusions are not specific to taxonomic features.
 
 ### S0.3 Whole-blood tuberculosis microarrays
 
-Four GEO series [30], all on Illumina HumanHT-12 V4.0 (GPL10558):
+Four GEO series [38], all on Illumina HumanHT-12 V4.0 (GPL10558):
 
 | series | n | source |
 |---|---|---|
-| GSE37250 | 537 | Kaforou et al., Malawi and South Africa, adults [31] |
-| GSE39939 | 157 | Anderson et al., Kenya, children [32] |
-| GSE39940 | 334 | Anderson et al., South Africa and Malawi, children [32] |
-| GSE83456 | 202 | Blankley et al., UK, pulmonary and extrapulmonary [33] |
+| GSE37250 | 537 | Kaforou et al., Malawi and South Africa, adults [39] |
+| GSE39939 | 157 | Anderson et al., Kenya, children [40] |
+| GSE39940 | 334 | Anderson et al., South Africa and Malawi, children [40] |
+| GSE83456 | 202 | Blankley et al., UK, pulmonary and extrapulmonary [41] |
 
 Holding the platform fixed removes probe-to-gene mapping, the largest source of silent
 error in cross-study transcriptomics. A cohort is a (series, country) pair, because two
@@ -163,7 +163,7 @@ statement about power, not about the cohorts.
 ### S2.3 The logit scale
 
 The decomposition is also computed on the variance-stabilised logit scale, which
-[12] established as keeping the between-study distribution of the c-statistic
+[16] established as keeping the between-study distribution of the c-statistic
 closest to normal; we adopt their result rather than re-deriving it. $I^2$, being
 scale-free, agrees almost exactly between the two scales (Spearman 0.992 over the 12
 task–family combinations; e.g. 0.867 vs 0.872 for *C. difficile* with logistic regression,
@@ -171,7 +171,7 @@ task–family combinations; e.g. 0.867 vs 0.872 for *C. difficile* with logistic
 is in AUROC units in one case and logit units in the other — so we do not compare it.
 
 **The logit-scale intervals, added in revision.** Review 1 observed that the manuscript
-cited [11] and [12] for the prediction interval while evaluating
+cited [15] and [16] for the prediction interval while evaluating
 only the AUROC-scale form, which neither paper prescribes. Two further arms were added:
 `naive_pi_logit`, the $t$ prediction interval formed on the logit scale and back-transformed
 with the inverse logit, and `re_pi_logit`, the Higgins–Thompson–Spiegelhalter interval with
@@ -237,17 +237,27 @@ default configuration four times, because E7 writes it once per arm family.
 
 Europe PMC, open-access, 2019–2026, **Methods section** naming a grouped cross-validation
 protocol (`leave-one-dataset-out`, `leave-one-cohort-out`, `leave-one-study-out`,
-`cross-study validation`), plus an omics term and a predictive-modelling term. Requiring
-the phrase in Methods selects papers that ran the protocol over papers that cite one.
-Requiring a modelling term is necessary because "leave-one-study-out" is also standard
-meta-analysis jargon for a sensitivity analysis; without it the frame fills with clinical
-meta-analyses. The exact query is in `code/scripts/practice_survey.py`.
+`cross-study validation`, `internal-external cross-validation`), plus an omics term and a
+predictive-modelling term. Requiring the phrase in Methods selects papers that ran the
+protocol over papers that cite one. Requiring a modelling term is necessary because
+"leave-one-study-out" is also standard meta-analysis jargon for a sensitivity analysis;
+without it the frame fills with clinical meta-analyses. The exact query is in
+`code/scripts/practice_survey.py`.
 
-**Frame size: 234 papers, as indexed on 24 December 2026.** Europe PMC is a live index:
-these counts grow as papers are published and as embargoed papers become open access, so
-the access date is part of the measurement and is recorded in every row of
-`results/e14_practice_census.csv`. Re-running the query later will not reproduce 234; it
-should reproduce the *pattern*, and the released files pin what was counted here.
+**`internal-external cross-validation` was added at revision.** It is the
+clinical-prediction literature's own name for this protocol, its omission from the first
+version of the frame was also what kept that literature out of the novelty searches
+(§S3.6), and adding it widens the frame, which is the conservative direction for every
+claim the census supports. It added 8 papers and 2 of the prediction-interval papers.
+
+**Frame size: 248 papers, as indexed on 30 December 2026**, of which **233** carry a PMCID
+and could therefore be sampled for full text. Both numbers are now recorded in
+`results/e14_practice_census.csv`; the released files previously showed 234 in one place
+and 220 in another with nothing saying that one was Europe PMC's hit count and the other
+the subset with retrievable full text. Europe PMC is a live index: these counts grow as
+papers are published and as embargoed papers become open access, so the access date is
+part of the measurement and is in every row. Re-running the query later will not reproduce
+248; it should reproduce the *pattern*, and the released files pin what was counted here.
 
 ### S3.2 Census
 
@@ -255,12 +265,13 @@ Exact counts, no classification rules — the question is only whether a phrase 
 
 | measure | papers | share |
 |---|---|---|
-| frame | 234 | 100% |
-| mentions "prediction interval" | **6** | **2.6%** |
-| mentions "confidence interval" | 67 | 28.6% |
-| mentions "standard deviation" or "interquartile" | 120 | 51.3% |
+| frame | 248 | 100% |
+| of those, with a PMCID (the sampling frame) | 233 | 94.0% |
+| mentions "prediction interval" | **9** | **3.6%** |
+| mentions "confidence interval" | 74 | 29.8% |
+| mentions "standard deviation" or "interquartile" | 129 | 52.0% |
 
-### S3.3 All six prediction-interval papers, read
+### S3.3 All nine prediction-interval papers, read
 
 | paper | what the prediction interval is applied to |
 |---|---|
@@ -268,18 +279,33 @@ Exact counts, no classification rules — the question is only whether a phrase 
 | PMC13693928 | a random-effects hazard ratio whose prediction interval crosses the null |
 | PMC13820371 | per-SD hazard ratios, with DerSimonian–Laird pooling and Hartung–Knapp intervals |
 | PMC13808996 | pooled Hedges' $g$, as a descriptive prediction interval |
+| PMC13898538 | **pooled classifier AUC across published studies**: validated AUCs from four studies pooled on the logit scale, 0.899 (95% CI 0.831–0.942), $\tau^2$ 0.27, $I^2$ 73%, 95% PI 0.40–0.99. A diagnostic-accuracy review of other groups' AUCs, not a grouped run of its own; its "leave-one-study-out" is the meta-analysis sensitivity analysis |
+| PMC10478354 | **pooled internal-external cross-validation $c$-statistic**: 0.58 with a prediction interval of 0.56–0.62, plus prediction intervals for the calibration intercept and slope. A clinical IPD meta-analysis of ten trials — the prescription applied to cross-study model performance, in a paper that entered an omics frame on a keyword |
 | PMC13301972 | off-target: conformal intervals around individual predictions, in a concrete compressive-strength study that passed the omics keyword filter |
 | PMC13604127 | the phrase matched the indexed record but was not locatable in the retrieved body |
+| PPR1281300 | full text not retrievable at re-check: Europe PMC's full-text service returned HTTP 500 for every identifier on 30 December 2026, so this preprint is counted as unadjudicated rather than assumed |
 
-None applies a prediction interval to cross-cohort model performance. Three use
-random-effects machinery competently and point it at gene-level effects or hazard ratios
-while reporting the cross-validation performance beside it as a bare number.
+**This is a correction.** The submitted version said six papers mentioned a prediction
+interval, that **every one** applied it to a gene-level effect size or a hazard ratio, and
+that none applied it to cross-cohort performance. Of the six, four did; one was off-target
+and one was not locatable, which §S3.3 recorded and §1 did not. With the frame widened and
+six days of index growth there are nine, and **two of them do apply a prediction interval
+to cross-study model performance**. Neither is a multi-cohort omics benchmark: one pools
+AUCs published by other groups, the other is a clinical IPD meta-analysis. The claim that
+survives, and the one §1 now makes, is that no paper in this frame applies a prediction
+interval to the cross-cohort performance of a grouped run it performed itself — and that
+the clinical literature, under the name IECV, already does.
 
 ### S3.4 A sampled classification we report but do not rely on
 
 A fixed-seed sample of 60 papers was classified by rule over extracted sentences: 58.3%
 point estimate only, 21.7% a confidence interval, 10.0% an SD, IQR or range, 10%
-unresolved, **zero** a prediction interval.
+unresolved, **zero** a prediction interval. This sample is the one drawn from the
+**24 December 2026 frame of 234 papers** and was not re-drawn when the frame was widened:
+the classification needs Europe PMC's full-text service, which returned HTTP 500 for every
+identifier on 30 December 2026, and re-running it then would have replaced a measured
+classification with 60 rows of "full text not retrievable". The census of §S3.2, which the
+main text does rely on, needs only the search index and was re-run.
 
 The main text does not quote that breakdown, because reading the extracted sentences shows
 the rule has substantial false positives. A window wide enough to catch "AUC in LODO
@@ -294,10 +320,39 @@ pilot sample unresolved. The extracted sentences are released in
 
 ### S3.5 What this does not establish
 
-It is a keyword frame over open-access literature, not an expert read of all 234 papers.
+It is a keyword frame over open-access literature, not an expert read of all 248 papers.
 A paper reporting a prediction interval only in a figure or a supplementary table, or
 without using the phrase, would be missed. That error runs in the direction that favours
 our case, which is why it is stated here.
+
+## S3.6 Table S1 — where this paper sits against the prior work
+
+One row per study, five columns: the setting, whether the model is **refitted** for every
+held-out unit, which estimand the interval targets, how many interval procedures are
+compared, and whether **empirical coverage** of a held-out unit's realised performance is
+measured. The last two columns are what the manuscript's remaining claims turn on; the
+third is what separates its setting from the closest prior work.
+
+| study | setting | model refitted per held-out unit | target | procedures compared | coverage measured |
+|---|---|---|---|---|---|
+| [1] | 469 cardiovascular prediction models, 1603 published external validations | **no** — published AUCs, no individual patient data; only the meta-analysis is refitted | observed AUC in the next study (and the true AUC) | 5 (fixed-effect, RE/REML, RE with $\tau$ = 0.055, two empirical Bayes) | **yes** — leave-one-study-out, against the number of validations |
+| [50] | simulated random-effects meta-analysis of treatment effects | no model | new study's true effect; pooled mean | conventional, Hartung–Knapp, Sidik–Jonkman, Kenward–Roger | **yes**, in simulation |
+| [51] | random-effects meta-analysis, methodological | no model | new study's true effect | conventional vs confidence-distribution interval | **yes**, in simulation |
+| [17] | IPD meta-analysis of prediction models, leave-one-study-out | yes | pooled $c$-statistic; plausible range in a new setting | 1 (reports a CI and a PI side by side) | no |
+| [14, 15, 16] | external validation of clinical prediction models | n/a (prescriptive) | performance in a new study | 1–2 (scale choice) | no |
+| [2] | 225 general practices, heart-failure risk | yes (IECV) | generalizability and between-practice heterogeneity of performance | 8 modelling strategies, not intervals | no |
+| [3] | 20 cohorts / 11 diagnostic studies, IPD | yes (IECV) | average performance and its variability across clusters | predictor-selection strategies, not intervals | no |
+| [28, 29] | real-data method comparison studies, any field | n/a | difference between methods over a population of datasets | hypothesis tests over datasets | no (power, not coverage) |
+| [30] | 243 OpenML datasets, random forest vs logistic regression | yes (per dataset) | difference between two methods | 2 methods; datasets needed at a given variance | no |
+| [10] | i.i.d. cross-validation, single dataset | yes (per fold) | average error over training sets of a given size | nested-CV interval vs naive | **yes**, but with no cohort structure |
+| [18] | 15 metagenomic CRC studies, LOSO and LOCO | yes | **per-sample** conformal prediction sets | conformal variants | **yes**, for per-sample sets, not for a cohort-level interval |
+| **this paper** | 36 cohorts: 30 microbiome (5 diseases, 2 assays) + 6 blood-transcriptome; and simulation | **yes — refitted for every held-out cohort**, which is what makes estimand 3 and the deployment gap real | all three estimands: $\mu$, $\theta_{K+1}$, $\theta^{\text{full}}_{K+1}$, with the observed/true distinction carried in a Target column | 9 in the main comparison, 19 in the component search | **yes** — for the confidence interval as well as the prediction intervals, and as a function of $K$ within one task |
+
+Two things the table makes visible. The row that measures coverage against the number of
+units is [1], and it does so for **fixed** models: that is the prior
+work this paper is closest to, and §1 says so. No row other than this paper's measures the
+coverage of a **confidence interval for the mean** against a held-out unit, which is the
+statistic multi-cohort omics actually reports.
 
 ## S4 Corrections made in revision
 
@@ -305,7 +360,7 @@ Recorded here rather than absorbed silently, on the same principle as §S2.2 and
 item is a defect an internal methodological review found in the submitted version, the
 change made, and whether the conclusion survived.
 
-| # | Defect | Change | Conclusion |
+| No. | Defect | Change | Conclusion |
 |---|---|---|---|
 | 1 | The §3.3 trend table has exactly one task per cohort-count column, so the real-data trend was perfectly confounded with task — and the task with the most cohorts also had the most heterogeneity. It was labelled "the decisive observation". | The confound is stated under the table; a within-task arm (E15) builds intervals from random subsets of the inner LOCO estimates with task, assay, model, seed and target held fixed; the Abstract and Key Points now attribute the trend to the within-task and simulation arms. | **Survives.** Within the shotgun task the naive CI falls monotonically 0.823 → 0.488 over $K' = 3\ldots8$ while the naive $t$ PI stays flat; the same decline appears in the obesity and 16S CRC tasks. |
 | 2 | The estimand the paper says the field targets, $\mu$, was never validated: no result file recorded coverage of it. | $\mu$ is now estimated in E4 and E11 as the grand mean of the true next-cohort AUROC of a $K-1$-cohort model, and every interval is scored against it (Table 13). | **Partly against us.** The naive CI under-covers $\mu$ too, at every $K$ (0.883–0.918 against nominal 0.95), so "right about the population of cohorts" was too generous and the recipe's "or beside" permission is withdrawn. The shortfall does not grow with $K$, unlike the next-cohort one. |
@@ -313,7 +368,7 @@ change made, and whether the conclusion survived.
 | 4 | E12's coverage summary included the prevalence baseline, which E3 excludes. Its zero-width interval at 0.5 against a realised AUROC of exactly 0.5 is covered by construction, so 24 guaranteed successes sat in a 576-row denominator and every width was deflated by 552/576. | `e12_component_search.py` filters the baseline before summarising, as E3 does; a unit test pins the two denominators together. The same contamination in E13's decomposition medians was fixed at the same time. | **REVERSED, in the paper's favour.** The contamination ran in *both* directions: the baseline is covered 24/24 by every shift-free procedure and 0/24 by every shift-on one, so it deflated exactly the six deployment-shift variants. The submitted "six variants do land closer to nominal" becomes **none of nineteen**, and E12's coverages now match Table 3 exactly where they previously disagreed. See §3.4. |
 | 5 | "The ordering of the six procedures is unchanged" was contradicted two sentences later by the paper's own numbers. | Replaced with what replicates: the procedures keep their grouping (prediction intervals, then random-effects intervals, then the CI and bootstrap), the CI under-covers again, and the two weakest exchange places. | Claim narrowed. |
 | 6 | The minimum-detectable-difference table was computed under the random-effects HKSJ test, which the same section shows never reaches its nominal level, and named no test. The same defect was in `audit_claims.py`, whose `mde`/`required_k` helpers took `.iloc[0]`. | E6 computes the MDE and required cohort count under both tests; the paired $t$ is now the primary column; the audit helpers now require the test as an argument and raise if the lookup is not unique. | **Survives.** The two tests agree to within 0.005 at every $K$ (paired-$t$ MDE 0.170 at $K=3$ against 0.175), so no design conclusion changes; but §3.6's "correspondingly negligible power" was too strong and is replaced by the measured figures. |
-| 7 | The logit-scale prediction interval that [11] and [12] prescribe was absent from the comparison. | Added as `naive_pi_logit` and `re_pi_logit` and evaluated on every design (E3, E4, E11, E12, E13, E15). | Indistinguishable in coverage on both corpora and **never truncated**, which is the real advantage; but 5% narrower on the microbiome corpus and 11% wider on the transcriptome one, so the width advantage does not replicate (§3.3, §S2.3). |
+| 7 | The logit-scale prediction interval that [15] and [16] prescribe was absent from the comparison. | Added as `naive_pi_logit` and `re_pi_logit` and evaluated on every design (E3, E4, E11, E12, E13, E15). | Indistinguishable in coverage on both corpora and **never truncated**, which is the real advantage; but 5% narrower on the microbiome corpus and 11% wider on the transcriptome one, so the width advantage does not replicate (§3.3, §S2.3). |
 | 8 | The clipping rate of the recommended interval was never reported, and a clipped interval covers on that side by construction. | Truncation and width-above-0.5 rates are recorded per procedure and per cohort count (Table 15) and reported in §3.3. | New limit on the recipe: below about four cohorts the AUROC-scale interval is not worth computing. |
 | 9 | E12 fixed the deployment shift at the median over all twelve E8 rows, four of which were non-estimable cases written as 0 — so component D was tested at 0.0030 instead of the +0.0118 §3.8 reports. | `estimate_deployment_delta` returns NaN for non-estimable cases; E12 takes the median over the estimable rows; a sensitivity sweep over $\delta \in \{0, 0.0030, 0.0118, 0.0245\}$ is written to `results/e12_delta_sensitivity.csv`. | **Survives, now tested at the right magnitude.** Coverage moves only 0.9764 → 0.9783 across the whole sweep, so component D contributes nothing at any shift the study measures. |
 | 10 | §3.7 and §S2.1 gave different values for the same comparison, differing by a factor of two. | The stale main-text triple is replaced by this section's, the subset is named in both places, and all four numbers are now registered claims (see §S2.1). | Corrected. |
@@ -321,6 +376,10 @@ change made, and whether the conclusion survived.
 | 12 | §2 described the real-data design as reusing LOCO fold values, omitting the two-level structure that makes it an estimand-3 test. | §2 states the structure and the resulting low centre; §3.3 reports the miss-direction asymmetry it predicts. | Prediction confirmed. |
 | 13 | "12 task–family combinations" read as a subset of the 42 rather than a restriction to two of the eight families. | Stated wherever the 12 appears, in Limitations (xii) and in the research record's C5. | Scope narrowed. |
 | 14 | Three unexplained denominators (720, 690, 69) for the same fold set. | Defined once on first use in §3.1 and used consistently. | Presentational. |
+| 15 | §1 reserved *validation* of the prediction-interval prescription to this paper ("Prescription is not validation, and it is validation that is missing"). [1] had already validated it: 469 clinical prediction models, 1603 external validations, leave-one-study-out, five procedures, coverage of the held-out study's **observed** AUC against the number of validations. Our own novelty search could not have retrieved it, because its queries required the omics literature's vocabulary. | The claim is withdrawn. §1, the Abstract, Key Points and §4 now state what that paper established and what is left: the refit-per-fold setting, the confidence interval's coverage, and the per-sample decomposition. Their fixed-$\tau$ procedure is added as a ninth arm (§3.3) and their "use empirical Bayes" conclusion is answered in §4. Table S1 positions every piece of prior work. | **Two of four absences withdrawn.** The three that remain are narrower and are stated as such. No result changed. |
+| 16 | §1 claimed novelty for quantifying the **power** of cross-cohort method comparison. That framework is [28], applied with a sample-size table by [30]. | The absence claim is deleted; §3.6 cites the framework and claims only the measured input ($\tau_d$ = 0.0178) and its consequence. | Claim withdrawn; the section's numbers are unchanged. |
+| 17 | The census said six papers mentioned a prediction interval and that **every one** applied it to a gene-level effect size or a hazard ratio — contradicted by the paper's own supplement, which recorded that one was off-target and one was not locatable. The frame also omitted "internal-external cross-validation", the clinical literature's name for this protocol. | The term was added to the frame and the census re-run (248 papers, 9 prediction-interval papers, all re-read); §1 now reports the adjudication the supplement always had. | **Against us, and reported.** Two of the nine *do* apply a prediction interval to cross-study model performance. Neither is an omics benchmark, so the surviving claim is the narrower one in §1 and §S3.3. |
+| 18 | §4 attributed the random-effects prediction interval's shortfall **entirely** to estimand mismatch, with no reference to the known coverage problems of $\tau$-estimating prediction intervals [50]. | §4 reports both mechanisms with the numbers that separate them: in simulation the interval under-covers its own TRUE target (0.858 and 0.830 at $K$ = 8 under moderate and strong heterogeneity), and on real data its shortfall concentrates where $I^2$ > 0.30. | Mechanism narrowed from "entirely" to "dominantly"; the recommendation is unchanged. |
 
 ## S5 Reproducing the numbers in this document
 

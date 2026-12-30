@@ -2,8 +2,8 @@
 
 Every quantitative claim in the manuscript, recomputed from the result files. A claim that cannot be recomputed, or that disagrees with the recomputation, must be corrected in the manuscript — not here.
 
-- claims checked: **198**
-- agreeing with the results: **198**
+- claims checked: **228**
+- agreeing with the results: **228**
 - disagreeing: **0**
 - Results subsections with no registered claim: **1** (3.11)
 
@@ -47,7 +47,7 @@ Every quantitative claim in the manuscript, recomputed from the result files. A 
 | 3.3b: naive_ci coverage varies by 0.0485 across the three shapes | 0.0485 | 0.0485 | OK |
 | 3.3b: E11 confirms the mu shortfall - naive CI covers mu 0.874 at K=3 | 0.874 | 0.874 | OK |
 | 3.3b: and 0.907 at K=12 | 0.907 | 0.906667 | OK |
-| 3.3b: E11 has 48000 interval evaluations | 48000 | 48000 | OK |
+| 3.3b: E11 has 54000 interval evaluations | 54000 | 54000 | OK |
 | 3.4b: E12 evaluates 19 procedures | 19 | 19 | OK |
 | 3.4b: E12 summarises 552 evaluations per procedure, as Table 3 does | 552 | 552 | OK |
 | 3.4b: E12 summarises 10488 evaluations in total | 10488 | 10488 | OK |
@@ -75,17 +75,20 @@ Every quantitative claim in the manuscript, recomputed from the result files. A 
 | 3.13: transcriptome PI is 2.48x the CI width | 2.48 | 2.48131 | OK |
 | 3.13: HKSJ changes the transcriptome interval by exactly 0 | 0 | 0 | OK |
 | 3.13: the transcriptome corpus has 6 cohorts | 6 | 6 | OK |
-| 1: the practice-survey frame holds 234 papers | 234 | 234 | OK |
-| 1: 6 of them mention a prediction interval | 6 | 6 | OK |
-| 1: 67 mention a confidence interval | 67 | 67 | OK |
-| 1: 120 mention an SD or interquartile range | 120 | 120 | OK |
-| 1: none of the six applies a PI to cross-cohort performance | 0 | 0 | OK |
+| 1: the practice-survey frame holds 248 papers | 248 | 248 | OK |
+| S3.1: 233 of the frame's records carry a PMCID | 233 | 233 | OK |
+| 1: 9 of them mention a prediction interval | 9 | 9 | OK |
+| 1: 74 mention a confidence interval | 74 | 74 | OK |
+| 1: 129 mention an SD or interquartile range | 129 | 129 | OK |
+| 1/S3.3: 2 of the nine apply a PI to cross-study model performance | 2 | 2 | OK |
+| 1/S3.3: no omics benchmark paper in the frame applies a PI to its own cross-cohort performance | 0 | 0 | OK |
+| S3.3: the census adjudicates 9 prediction-interval papers | 9 | 9 | OK |
 | 3.13: 138 transcriptome held-out-cohort evaluations per procedure | 138 | 138 | OK |
 | 3.1: pooled CV is optimistic vs LOCO by a median of 0.086 AUROC | 0.086 | 0.0856263 | OK |
 | 3.1: 720 LOCO fold rows | 720 | 720 | OK |
 | 3.3: 552 real coverage evaluations per procedure | 552 | 552 | OK |
-| 3.3: 79992 simulated intervals on normal-effect settings | 79992 | 79992 | OK |
-| 3.3: 32000 further intervals in the two misspecification arms | 32000 | 32000 | OK |
+| 3.3: 89991 simulated intervals on normal-effect settings | 89991 | 89991 | OK |
+| 3.3: 36000 further intervals in the two misspecification arms | 36000 | 36000 | OK |
 | 3.3: coverage of truth changes by at most 1.3pp across effect shapes | 0.013 | 0.015 | OK |
 | 3.3: induced AUROC kurtosis stays near 3 in every arm (max 3.65) | 3.65 | 3.65448 | OK |
 | 3.3: simulated naive-CI coverage of truth at K=3 is 0.864 | 0.864 | 0.863946 | OK |
@@ -206,4 +209,31 @@ Every quantitative claim in the manuscript, recomputed from the result files. A 
 | XX11: only 4 of 69 non-trivial HIV fold evaluations exceed 0.5 | 4 | 4 | OK |
 | XX11: across seven non-trivial families | 7 | 7 | OK |
 | 3.12: simulated deployment bias at K=3 is 0.0245 | 0.0245 | 0.0245366 | OK |
-| 3.9: hardest cohort US-CRC-2 coverage 0.478 over all eight procedures | 0.478 | 0.478261 | OK |
+| 3.9: hardest cohort US-CRC-2 coverage 0.483 over all nine procedures | 0.483 | 0.483092 | OK |
+| 3.3/Abstract: RE PI with tau fixed at 0.055 covers 0.913 | 0.913 | 0.913043 | OK |
+| 3.3/Abstract: its cluster-bootstrap lower bound is 0.813 | 0.813 | 0.813361 | OK |
+| 3.3/Abstract: its cluster-bootstrap upper bound is 0.995 | 0.995 | 0.994565 | OK |
+| 3.3: its mean width is 0.333 | 0.333 | 0.333339 | OK |
+| 3.3/Abstract: it is 28% narrower than the naive t PI | 0.28 | 0.277845 | OK |
+| 3.3: it is never truncated at a bound | 0 | 0 | OK |
+| 3.3: in simulation its coverage of the observed estimate never falls below 0.918 | 0.918 | 0.918 | OK |
+| 3.3: in simulation its coverage of the observed estimate never exceeds 0.992 | 0.992 | 0.992 | OK |
+| 3.3: homogeneous setting at K=12, fixed-tau width 0.283 | 0.283 | 0.282491 | OK |
+| 3.3: homogeneous setting at K=12, naive t PI width 0.209 | 0.209 | 0.20849 | OK |
+| 4: RE PI covers its own TRUE target 0.980 at K=8 when homogeneous | 0.98 | 0.98 | OK |
+| 4: RE PI covers its own TRUE target 0.858 at K=8, moderate heterogeneity | 0.858 | 0.858 | OK |
+| 4: RE PI covers its own TRUE target 0.830 at K=8, strong heterogeneity | 0.83 | 0.83 | OK |
+| 4: on real data the RE PI covers 0.829 where task-family I2 > 0.30 | 0.829 | 0.828571 | OK |
+| 4: on real data the RE PI covers 0.990 where task-family I2 <= 0.30 | 0.99 | 0.990099 | OK |
+| 3.2: the noise share tracks 1 - I2 at Spearman 0.965 | 0.965 | 0.965169 | OK |
+| 3.2: median |noise share - (1 - I2)| is 0.013 | 0.013 | 0.0133333 | OK |
+| 3.13: fixed-tau interval covers 0.877 on the transcriptome corpus | 0.877 | 0.876812 | OK |
+| 3.13: its transcriptome cluster-bootstrap bounds are 0.761 and 0.978 | 0.761 | 0.76087 | OK |
+| 3.13: its transcriptome upper bound is 0.978 | 0.978 | 0.978261 | OK |
+| 3.13: its transcriptome mean width is 0.275 | 0.275 | 0.275301 | OK |
+| 3.3: within the shotgun task the fixed-tau arm covers 0.937 at K'=3 | 0.937 | 0.937198 | OK |
+| 3.3: and 0.942 at K'=8 | 0.942 | 0.942029 | OK |
+| 3.3: its width at K'=3 is 0.337, the same as the confidence interval's | 0.337 | 0.337016 | OK |
+| 3.3: the confidence interval's width at K'=3 is also 0.337 | 0.337 | 0.337431 | OK |
+| 3.3: the confidence interval narrows to 0.131 at K'=8 | 0.131 | 0.131224 | OK |
+| 3.3: the fixed-tau interval only to 0.307 | 0.307 | 0.306856 | OK |

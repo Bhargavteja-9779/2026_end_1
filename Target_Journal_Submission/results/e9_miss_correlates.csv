@@ -47,3 +47,9 @@ re_pi_logit,median_depth,576,point_biserial,0.1025382628,0.01381396565,14270.914
 re_pi_logit,centroid_euclidean_to_rest,576,point_biserial,0.2138039574,2.216894442e-07,0.1342288795,0.0939452559
 re_pi_logit,bray_curtis_to_rest,576,point_biserial,-0.02929543399,0.4828577261,0.3286549346,0.3343671926
 re_pi_logit,prevalence_shift,576,point_biserial,-0.06289848904,0.1316114278,0.07551376033,0.08930449053
+re_pi_tau_fixed,n,576,point_biserial,0.02399756943,0.5654446133,133.25,122.25
+re_pi_tau_fixed,prevalence,576,point_biserial,-0.1744559202,2.551734494e-05,0.516165029,0.5991687363
+re_pi_tau_fixed,median_depth,576,point_biserial,0.1586107658,0.0001320448219,14442.33333,1904.583333
+re_pi_tau_fixed,centroid_euclidean_to_rest,576,point_biserial,-0.09540257325,0.02202635695,0.1270794827,0.1490898403
+re_pi_tau_fixed,bray_curtis_to_rest,576,point_biserial,-0.08586622343,0.03938718885,0.3277001816,0.348201626
+re_pi_tau_fixed,prevalence_shift,576,point_biserial,-0.09267333717,0.02614059943,0.07526001004,0.1001403362

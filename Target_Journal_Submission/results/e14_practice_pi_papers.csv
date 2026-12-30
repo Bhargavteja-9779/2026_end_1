@@ -1,7 +1,10 @@
-pmcid,applies_PI_to,note
-PMC13585864,gene-level effect size,"95% prediction interval for a differential-expression effect, with I2, k and a leave-one-cohort-out range"
-PMC13693928,hazard ratio,random-effects HR with a prediction interval that crosses the null
-PMC13820371,hazard ratio,DerSimonian-Laird pooling with Hartung-Knapp CIs and 95% PIs for per-SD hazard ratios
-PMC13604127,not locatable in retrieved text,the phrase matched the indexed record but not the retrieved body
-PMC13301972,off-target paper,"conformal prediction intervals around individual regression predictions, in a concrete compressive-strength study that passed the omics keyword filter"
-PMC13808996,gene-level effect size,descriptive prediction interval for pooled Hedges' g
+pmcid,applies_PI_to,on_cross_cohort_performance,omics_benchmark_paper,note
+PMC13585864,gene-level effect size,0,1,"95% prediction interval for a differential-expression effect, with I2, k and a leave-one-cohort-out range"
+PMC13693928,hazard ratio,0,1,random-effects HR with a prediction interval that crosses the null
+PMC13820371,hazard ratio,0,1,DerSimonian-Laird pooling with Hartung-Knapp CIs and 95% PIs for per-SD hazard ratios
+PMC13604127,not locatable in retrieved text,0,1,the phrase matched the indexed record but not the retrieved body
+PMC13301972,off-target paper,0,0,"conformal prediction intervals around individual regression predictions, in a concrete compressive-strength study that passed the omics keyword filter"
+PMC13808996,gene-level effect size,0,1,descriptive prediction interval for pooled Hedges' g
+PMC13898538,pooled classifier AUC across published studies,1,0,"diagnostic-accuracy systematic review of oral and gastric microbial classifiers: validated AUCs from four studies pooled on the logit scale by DerSimonian-Laird, reported as 0.899 (95% CI 0.831-0.942), tau2 0.27, I2 73%, with a 95% prediction interval of 0.40-0.99. It pools AUCs published by other groups rather than running a grouped protocol, and its 'leave-one-study-out' is the meta-analysis sensitivity analysis, not cross-study validation"
+PMC10478354,pooled IECV c-statistic and calibration across studies,1,0,"individual-participant-data meta-analysis of ten acute-rhinosinusitis trials with internal-external cross-validation: 'The pooled IECV c-statistic estimate (0.58) did indicate some discriminative ability with a prediction interval (PI) of 0.56-0.62', plus prediction intervals for the calibration intercept [-1.06, 1.11] and slope [0.18, 1.38]. This is the prescription applied to cross-study model performance, by the clinical-prediction literature, in a paper that entered an omics frame on a stray keyword - it is not an omics benchmark"
+PPR1281300,full text not retrievable at re-check,0,0,"medRxiv preprint on bacteraemia prediction; the Europe PMC full-text service returned HTTP 500 for every identifier on 30 December 2026, so the phrase could not be read in context and the paper is counted as unadjudicated rather than assumed"

@@ -48,6 +48,7 @@ PROCEDURE_LABELS = {
     "ncpi": "Next-cohort PI (assembled; not recommended)",
     "naive_pi_logit": "Naive t PI, logit scale",
     "re_pi_logit": "Random-effects PI, logit scale",
+    "re_pi_tau_fixed": "RE PI, tau fixed at 0.055",
 }
 TASK_LABELS = {
     "crc_16s": "CRC (16S)", "ob_16s": "Obesity (16S)", "ibd_16s": "Crohn's (16S)",
@@ -343,7 +344,7 @@ def fig_coverage_real() -> list[str]:
                              "cluster_hi": "hi", "mean_width": "width"})
     n_cohorts = int(g["n_cohorts"].iloc[0])
     order = ["naive_ci", "bootstrap_pi", "re_pi", "re_pi_hksj", "re_pi_logit",
-             "naive_pi", "naive_pi_logit", "ncpi"]
+             "re_pi_tau_fixed", "naive_pi", "naive_pi_logit", "ncpi"]
     g = g.set_index("procedure").reindex([o for o in order if o in set(g["procedure"])]).reset_index()
 
     _style()

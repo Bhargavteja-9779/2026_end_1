@@ -15,9 +15,10 @@ multi-cohort omics. Its output is a set of per-cohort performance estimates, and
 summarised using the statistics of ordinary cross-validation: a mean, a standard
 deviation, a confidence interval, a paired test. Those statistics answer a different
 question from the one readers ask of them. The clinical-prediction-model literature has
-made this point for a decade and prescribes a prediction interval instead; what is missing
-is not the prescription but evidence about how these procedures behave at the cohort counts
-that actually occur.
+made this point for a decade, prescribes a prediction interval instead, and has measured
+how often one covers — for *fixed* models re-validated in new studies. What has not been
+measured is how these procedures behave where the model is refitted for every held-out
+cohort, which is the omics protocol, at the cohort counts that actually occur.
 
 **Results.** We audit the protocol on 36 public cohorts: 30 gut microbiome cohorts
 spanning five diseases and two sequencing technologies, and — to separate a property of
@@ -47,7 +48,11 @@ A simple $t$ prediction interval over the per-cohort estimates is well calibrate
 of its four components finds **none that is even closer to nominal**, let alone closer and
 no wider. The logit-scale prediction interval the clinical-prediction literature
 prescribes matches it in coverage (97.1%, 93.8–99.5) and is never truncated at a bound, but
-is narrower on one corpus and wider on the other. That simple
+is narrower on one corpus and wider on the other. The procedure that performed best in the
+clinical-prediction validation of these intervals — a random-effects interval with $\tau$
+*fixed* at 0.055 rather than estimated — covers 91.3% (81.3–99.5) here while being 28%
+narrower than the simple interval and never truncated, so the two frequentist answers to
+an unestimable $\tau$ trade coverage against width rather than dominating each other. That simple
 interval is also the most robust: when between-cohort heterogeneity is injected directly
 into the AUROC, its coverage moves by 0.004 across distribution shapes spanning kurtosis
 2.5 to 5.3, against 0.049 for the confidence interval the field reports.
@@ -68,9 +73,11 @@ with the paper; all three corpora are public and version-pinned.
 
 - LOCO cross-validation is the recommended multi-cohort omics protocol, but its output is
   summarised with statistics borrowed from i.i.d. cross-validation that target a different
-  estimand. The prediction-interval remedy is established in clinical prediction modelling
-  and has not transferred to omics benchmarking; this paper supplies the missing empirical
-  evidence rather than a new estimator.
+  estimand. The prediction-interval remedy is established in clinical prediction modelling,
+  where its coverage has also been validated by holding out whole studies — for *fixed*
+  models re-validated in new populations [vanleeuwen2025auroc]. It has not transferred to
+  omics benchmarking, and it has not been evaluated where the model is **refitted for every
+  held-out cohort**. This paper supplies that evidence rather than a new estimator.
 - A confidence interval for the mean covers the next cohort 61.1% of the time at nominal
   95%, and gets **worse** as cohorts accumulate. Measured *within* one task, so that the
   trend cannot be a difference between tasks, coverage falls monotonically from 82.3% at
@@ -107,8 +114,11 @@ When several independent cohorts measure the same disease, the field has converg
 single way to evaluate a classifier built from them: train on all cohorts but one, test on
 the cohort held out, repeat for each cohort in turn. The protocol travels under several
 names — leave-one-cohort-out (LOCO), leave-one-dataset-out (LODO), leave-one-study-out,
-cross-study validation, grouped cross-validation — and it is now recommended rather than
-merely used. Cross-study validation was introduced precisely because within-study
+cross-study validation, grouped cross-validation, and in clinical prediction modelling
+**internal-external cross-validation** (IECV) [takada2021iecv; dejong2021clustered] — and
+it is now recommended rather than merely used. The same idea is standard outside
+biomedicine wherever the data have group structure [roberts2017cv]. Cross-study validation
+was introduced precisely because within-study
 cross-validation is optimistic about across-study transfer [bernau2014crossstudy], and
 large microbiome meta-analyses have since made LODO their headline evaluation
 [pasolli2016; duvallet2017; wirbel2019; thomas2019].
@@ -149,38 +159,62 @@ clinical-prediction-model literature has stated the confidence-interval/predicti
 distinction explicitly for a decade: a prediction interval for the c-statistic as "the
 performance expected in a new (external validation) study" [snell2016multivariate], its
 construction on the logit scale [riley2016external], and which scale keeps the
-between-study c-statistic approximately normal [snell2018scale]. Closest of all, Steyerberg
-and colleagues apply leave-one-study-out validation, report a pooled $c$-statistic with
-both a confidence interval and a prediction interval, note that the two coincide when
-heterogeneity is absent, and read the prediction interval as the plausible range in a new
-setting [steyerberg2019heterogeneity]. **The recommendation to prefer a prediction interval
-is therefore not new, and a reader who knows that literature should see us say so on the
-first page rather than in a rebuttal letter.** What that paper does not do — the word
-"coverage" does not occur in it — is ask how often such an interval actually contains the
-next study's realised performance. Prescription is not validation, and it is validation
-that is missing.
+between-study c-statistic approximately normal [snell2018scale]; Steyerberg
+and colleagues apply leave-one-study-out validation and report a pooled $c$-statistic with
+both intervals [steyerberg2019heterogeneity].
 
-What has not happened is the transfer, and that is measurable rather than asserted. In a
-reproducible Europe PMC frame of **234** open-access multi-cohort omics machine-learning
-papers (2019–2026, indexed as of 24 December 2026) whose Methods name a grouped protocol, 120 mention a standard deviation
-or interquartile range and 67 a confidence interval, but only **6 mention a prediction
-interval at all**. Six is small enough to read, and all six were: every one applies it to
-a *gene-level effect size* or a *hazard ratio* — three with random-effects pooling,
-$\tau^2$, $I^2$ and Hartung–Knapp intervals — and none to the cross-cohort performance
-reported in the same paper. The machinery is already in this literature; it is not pointed
-at the benchmark (Supplementary §S3).
+**It has also been validated there, and that validation is the closest prior work to this
+paper.** [vanleeuwen2025auroc] take 469 cardiovascular prediction models with 1603
+published external validations, hold out studies one at a time, build a 95% interval for
+the AUC the held-out study will *report* — their Table 1 adds that study's own sampling
+variance, as our design does — and measure how often it contains it, for five procedures
+against the number of validations used. The interval that estimates $\tau$ under-covers
+badly below five studies; fixing $\tau$ at their registry-wide mean of 0.055, or putting an
+empirical-Bayes prior on it, restores near-nominal coverage, and they recommend the
+Bayesian route. **Neither preferring a prediction interval nor measuring whether one covers
+is new here, and a reader who knows that literature should see us say so on the first page
+rather than in a rebuttal letter.** Their fixed-$\tau$ procedure is added to our comparison
+as an arm (§3.3) and their recommendation is answered in §4.
+
+What their design does not contain is a refitted model: the AUCs are read from published
+papers with no individual patient data, so the meta-analysis is recomputed for each split
+but the model is not. Under LOCO it is refitted for every held-out cohort, which is what
+makes estimand 3 and the deployment gap of §3.8 real. Individual-level scores also make
+the heterogeneity/noise decomposition computable at all (§3.2), and let the *confidence
+interval* — the statistic this literature actually reports — be scored against the next
+cohort, which their design never does.
+
+What has not happened is the transfer to omics benchmarking, and that is measurable rather
+than asserted. In a reproducible Europe PMC frame of **248** open-access multi-cohort omics
+machine-learning papers (2019–2026, indexed as of 30 December 2026) whose Methods name a
+grouped protocol — internal-external cross-validation included — 129 mention a standard
+deviation or interquartile range and 74 a confidence interval, but only **9 mention a
+prediction interval at all**. Nine is small enough to read, and all nine were. Four apply
+it to a *gene-level effect size* or a *hazard ratio*; one is off-target; two could not be
+read in context. **Two do apply a prediction interval to cross-study model performance** —
+a diagnostic-accuracy review pooling other groups' AUCs, and a clinical IPD meta-analysis
+reporting one for its pooled IECV $c$-statistic — and neither is an omics benchmark; both
+entered the frame on a keyword. No paper in it applies a prediction interval to the
+cross-cohort performance of a grouped run it performed itself. The machinery is in this
+literature, and the clinical literature already points it at model performance; omics
+benchmarking does not (Supplementary §S3).
 
 That gap would only justify a tutorial. The questions this paper answers are the empirical
-ones that literature leaves open: how these procedures behave at the cohort counts that
-occur in practice. We are not aware of prior work that (i) **evaluates the empirical coverage** of competing next-cohort procedures by
-holding out whole cohorts and checking whether the interval contained the held-out cohort's
-realised performance, (ii) shows that the confidence interval's coverage of the next cohort
-**degrades as cohorts accumulate**, (iii) **decomposes** the observed cross-cohort spread
-into heterogeneity and within-cohort sampling noise using the per-sample scores a grouped
-run already stores, or (iv) quantifies the **statistical power** of cross-cohort method
-comparison — the cohort count needed to detect a given difference. These are absences we
-searched for and did not find, not proofs of absence; the queries, counts and retrieved
-titles are in the repository, and §4 records their limits.
+ones left open at the cohort counts, and in the setting, that multi-cohort omics actually
+has. We are not aware of prior work that (i) shows the confidence interval's coverage of
+the next cohort **degrades as cohorts accumulate**, measured within a single task with the
+target held fixed (§3.3) — [vanleeuwen2025auroc] give the width mechanism analytically but
+never measure a confidence interval's coverage; (ii) **evaluates the empirical coverage** of
+competing next-cohort procedures where the model is **refitted for every held-out cohort**,
+the setting in which estimand 3 and the deployment gap arise at all; or (iii) reports how
+the **heterogeneity/noise mix is distributed** across tasks and model families, using the
+per-sample scores a grouped run already stores — which a re-analysis of published summary
+AUCs cannot do. The nearest omics work measures coverage of *per-sample* conformal
+prediction sets under leave-one-study-out and leave-one-country-out
+[zhang2026crctrustbench], which is a different quantity from an interval for the next
+cohort's performance. These are absences we searched for and did not find, not proofs of absence;
+the queries, counts and retrieved titles are in the repository, and §4 records their
+limits, including the two claims this list lost at review.
 
 The machinery is all pre-existing. Random-effects meta-analysis supplies heterogeneity
 estimation [dersimonian1986; paule1982], Cochran's $Q$ [cochran1954], $I^2$
@@ -191,11 +225,25 @@ samples [delong1988; sun2014fastdelong]. The second is the key to (iii): a LOCO 
 contains per-sample scores for every held-out cohort, so the within-cohort variance a
 decomposition needs is available at no cost and is simply discarded.
 
-We claim no novelty in these estimators, in the LOCO protocol, or in the
-confidence-versus-prediction-interval distinction itself. The contribution is an
+The design calculation of §3.6 is pre-existing too, and we withdraw a novelty claim here
+that an earlier version made. Boulesteix and colleagues set out hypothesis testing in
+real-data comparison studies with **datasets as the sampling unit**, devote a section to
+power, and give a method for deciding how many datasets a comparison study needs
+[boulesteix2015framework]; they argue the case for designing benchmark studies the way
+clinical trials are designed [boulesteix2017evidence]; and Couronné et al. apply it,
+tabulating the number of datasets required to detect a given difference at a given
+between-dataset variance [couronne2018benchmark]. What that framework needs, and what
+nobody has measured for this protocol, is the between-cohort SD of the *difference*
+between two methods. §3.6 supplies it and reports what follows.
+
+We claim no novelty in these estimators, in the LOCO protocol, in the
+confidence-versus-prediction-interval distinction, in measuring the coverage of a
+next-setting interval, or in the power calculus over datasets. The contribution is an
 inferential audit of the protocol as practised, organised around five questions (RQ1–RQ5,
-§2.7), each bound to a pre-specified experiment. Two of our own pre-registered
-expectations were falsified by the data and are reported as such (§3.12).
+§2.7), each bound to a pre-specified experiment. Supplementary Table S1 sets out, study by
+study, which setting each piece of prior work covers, whether its model is refitted per
+held-out unit, what it targets, and whether it measures coverage. Two of our own
+pre-registered expectations were falsified by the data and are reported as such (§3.12).
 
 ## 2 Methods
 
@@ -335,6 +383,14 @@ in **14 of 42** the heterogeneity is estimated at exactly zero — the entire ob
 cross-cohort spread is consistent with within-cohort sampling noise. In the *C. difficile*
 task the position is almost reversed ($I^2 = 0.888$, noise share 0.108).
 
+**The noise share is not a new statistic.** It is $\bar s^2/(\hat\tau^2 + \bar s^2)$, a
+monotone transform of the same variance ratio $I^2$ summarises [higgins2002quantifying],
+differing only in its ingredients — a Paule–Mandel $\hat\tau^2$ and the mean DeLong
+variance, against Cochran's $Q$ and a typical within-study variance — and across the 42
+combinations it tracks $1 - I^2$ at Spearman 0.965 (median absolute difference 0.013).
+Table 2 reports both. What is new is not the decomposition but where the within-cohort
+term comes from, and that its *distribution* covers the whole range.
+
 Two readings must be kept apart. Where $\hat\tau > 0$ and $Q$ is significant, there is
 evidence of genuine between-cohort heterogeneity. Where $\hat\tau = 0$, **the correct
 statement is that heterogeneity is not distinguishable from zero at this $K$, not that the
@@ -364,6 +420,7 @@ On 552 real nested cohort hold-out evaluations per procedure, at nominal 95%:
 | Random-effects PI, logit scale | *true* | 0.862 | 0.750–0.955 | 0.417 | 0.000 |
 | Random-effects PI | *true* | 0.888 | 0.797–0.962 | 0.437 | 0.270 |
 | Random-effects PI (HKSJ) | *true* | 0.888 | 0.797–0.962 | 0.437 | 0.270 |
+| RE PI, $\tau$ fixed at 0.055 [vanleeuwen2025auroc] | observed | 0.913 | 0.813–0.995 | 0.333 | 0.000 |
 | **Naive $t$ prediction interval** | observed | **0.969** | 0.920–1.000 | 0.462 | 0.225 |
 | **Naive $t$ PI, logit scale** | observed | **0.971** | 0.938–0.995 | 0.438 | 0.000 |
 | Next-cohort PI (assembled) | observed | 0.976 | 0.935–1.000 | 0.589 | 0.487 |
@@ -372,7 +429,7 @@ On 552 real nested cohort hold-out evaluations per procedure, at nominal 95%:
 $\theta_{K+1}$, the next cohort's *true* performance, omitting the new cohort's own sampling
 variance by construction [higgins2009reevaluation]; this design scores against a *measured*
 AUROC that contains it. Those rows are therefore the coverage of procedures answering a
-different question, reported for contrast and not as competitors, and ranking all eight in
+different question, reported for contrast and not as competitors, and ranking all nine in
 one column without that annotation is the error this paper is about. The prevalence
 baseline is excluded here and in every other coverage summary (§2, §3.1). The intervals
 resample **held-out cohorts**, not evaluations: the 552 evaluations are 24 cohorts scored
@@ -381,19 +438,28 @@ too narrow (Supplementary §S1).
 
 **The logit-scale interval the cited literature actually prescribes.** [riley2016external]
 constructs the prediction interval for a $c$-statistic on the logit scale and
-[snell2018scale] identifies that scale as the one keeping the between-study $c$-statistic
-closest to normal. Evaluated here as a seventh and eighth arm, the logit-scale $t$
-prediction interval covers **0.971** [0.938–0.995] against the AUROC-scale interval's 0.969
-[0.920–1.000] — indistinguishable in coverage — while being **5% narrower** (0.438 against
-0.462) and, by construction, **never truncated at a bound** (0.000 against 0.225 clipped).
-**The width advantage does not replicate:** on the transcriptome corpus (§3.13) it covers
-0.891 against 0.906 and is *wider* (0.502 against 0.451). The scale therefore does not
-decide calibration. We keep the AUROC-scale interval as the default, because a reader can
-compute it in one line from quantities already in front of them, and recommend the
-logit-scale form where an interval that cannot degenerate to $[0,1]$ matters — by the
-truncation rates below, at $K \lesssim 4$. The logit-scale *random-effects* interval covers
-0.862 and 0.891 on the two corpora, against 0.888 and 0.870, and answers the TRUE-target
-question throughout (Supplementary §S2.3).
+[snell2018scale] identifies that scale as keeping the between-study $c$-statistic closest
+to normal. Evaluated here, it covers **0.971** [0.938–0.995] against the AUROC-scale
+interval's 0.969 [0.920–1.000] — indistinguishable — while being **5% narrower** (0.438
+against 0.462) and **never truncated** (0.000 against 0.225). **The width advantage does
+not replicate:** on the transcriptome corpus it covers 0.891 against 0.906 and is *wider*
+(0.502 against 0.451), so the scale does not decide calibration. We keep the AUROC-scale
+interval as the default, because a reader can compute it in one line from quantities
+already in front of them, and recommend the logit form where an interval that cannot
+degenerate to $[0,1]$ matters — at $K \lesssim 4$ (Supplementary §S2.3).
+
+**The procedure that won the clinical-prediction comparison, evaluated here.** Fixing
+$\tau$ at 0.055 instead of estimating it gave [vanleeuwen2025auroc] near-nominal coverage
+at every number of studies. Their constant is imported unchanged — never fitted to or
+tuned on these corpora — and lands close to the median $\hat\tau$ of 0.059 measured here.
+As a ninth arm it covers **0.913** [0.813–0.995] against the $t$ prediction interval's
+0.969, while being **28% narrower** (0.333 against 0.462) and **never truncated**. In
+simulation it covers the observed next-cohort estimate between 0.918 and 0.992 across all
+seven settings and four cohort counts, the flattest profile here; but it is the only arm
+that cannot adapt, and in the homogeneous setting at $K$ = 12 it is 0.283 wide against the
+$t$ interval's 0.209, because a fixed $\tau$ cannot shrink when there is nothing to
+shrink. The two frequentist answers to an unestimable $\tau$ trade coverage against width;
+neither dominates, and both beat estimating it (§4).
 
 **How much of this coverage was earned (RQ3; Table 15).** An interval truncated at 0 or 1
 cannot fail on the truncated side, so coverage cannot be read without the truncation rate.
@@ -438,14 +504,19 @@ the nine-cohort shotgun task the naive confidence interval falls monotonically f
 **0.823** at $K'$=3 through 0.734, 0.640, 0.570 and 0.540 to **0.488** at $K'$=8, while the
 naive $t$ prediction interval stays between 0.936 and 0.947 and the cohort bootstrap rises
 from 0.464 to 0.730; the same decline appears in obesity (0.843 → 0.705 → 0.572) and 16S
-CRC (0.861 → 0.687). The claim is right and the evidence first offered for it was not.
+CRC (0.861 → 0.687). The fixed-$\tau$ arm is flat too (0.937 to 0.942), and the comparison
+that makes the mechanism plain is that at $K'$=3 it and the confidence interval have the
+*same* mean width, 0.337, and cover 0.937 against 0.823: the confidence interval is not
+mis-sized, it is pointed at the wrong quantity, and only it narrows as cohorts accumulate
+(0.337 → 0.131, against 0.337 → 0.307). The claim is right and the evidence first offered
+for it was not.
 Second, the simulation below, where $K$ varies at a fixed data-generating process.
 
 The percentile bootstrap over cohorts fails in the opposite direction and for a structural
 reason: resampling $K$ cohort estimates cannot produce an interval outside their observed
 range, so it is anticonservative exactly where $K$ is smallest.
 
-The simulation with known ground truth (79 992 intervals across five settings with normal
+The simulation with known ground truth (89 991 intervals across five settings with normal
 between-cohort effects) agrees and extends the trend (Figure 8, Table 4). Coverage of the
 *true* next-cohort performance by the naive CI falls from 0.864 at $K=3$ to 0.762 at
 $K=12$; of the *observed* estimate, from 0.775 to **0.455**. It falls monotonically with
@@ -469,7 +540,7 @@ as they must, being wider.
 
 **Is the simulation favourable by construction?** A random-effects interval assumes normal
 between-cohort effects and the simulator draws them that way, so we added two
-misspecification arms at the same heterogeneity (32 000 further intervals): Student $t_3$
+misspecification arms at the same heterogeneity (36 000 further intervals): Student $t_3$
 and a contaminated two-point mixture, both scaled to unit variance so any change reflects
 *shape*, not spread. Coverage barely moved — at most **1.3 percentage points** across the
 three shapes, over every procedure.
@@ -567,13 +638,23 @@ $$\mathrm{SE}^2_{\mathrm{HKSJ}} = \frac{1}{k-1}\cdot\frac{\sum_g w_g(\hat\theta_
 
 The ratio is 1.0000 in every Paule–Mandel case we tested across $k \in \{3,5,8,12\}$,
 whereas under DerSimonian–Laird and REML — which do not solve that equation — it reaches
-1.0599 and 1.0646. The identity is enforced by a unit test. We report HKSJ as a
-*non-component* rather than as a contribution; on real data the random-effects PI and its
+1.0599 and 1.0646. The identity is enforced by a unit test. We searched for a prior
+statement of it and did not find one, which is not evidence that there is none: it follows
+in one line from the two definitions and we claim nothing for it beyond an explanation of
+why component B is inert. (Our HKSJ standard error is the modified, ad hoc corrected
+Knapp–Hartung form, never shorter than the inverse-variance one [rover2015hksj]; that is
+why the identity appears as exact equality rather than as a ratio below one.) We report
+HKSJ as a *non-component* rather than as a contribution; on real data the random-effects PI and its
 HKSJ version were identical over all 552 intervals (maximum width difference exactly 0).
 
 ### 3.6 Cross-cohort comparisons are badly underpowered (RQ4; Figure 10, Tables 6–7)
 
-Calibrated to the between-cohort SD of the method difference measured in our own data
+The framework is Boulesteix and colleagues': treat datasets as the sampling unit, test
+over them as a clinical trial tests over patients, and compute how many are needed
+[boulesteix2015framework; boulesteix2017evidence]; Couronné et al. tabulate that number at
+a given between-dataset variance [couronne2018benchmark]. The input it needs is the
+between-cohort SD of the *difference* between two methods in this protocol, which has not
+been measured. Calibrated to that quantity in our own data
 ($\tau_d = 0.0178$, mean within-cohort variance of the difference $0.00232$), the minimum
 difference detectable with 80% power is:
 
@@ -665,7 +746,7 @@ the held-out cohort is from the rest: the point-biserial correlation between cov
 Bray–Curtis distance of the cohort centroid to the remaining cohorts is −0.309
 ($p < 10^{-4}$) for the assembled procedure and −0.266 ($p < 10^{-4}$) for the naive $t$
 PI. Cohort size and sequencing depth are weaker and inconsistent correlates. The single
-hardest cohort is US-CRC-2 in the shotgun task (coverage 0.478 averaged over all eight
+hardest cohort is US-CRC-2 in the shotgun task (coverage 0.483 averaged over all nine
 procedures; $n=56$; the largest Bray–Curtis distance to the rest, 0.486).
 
 All of this is computationally free. Building one interval takes 0.1–0.2 ms for every
@@ -753,7 +834,10 @@ the bootstrap — the confidence interval again under-covers, and the two weakes
 exchange places** (Figure 14). The naive confidence interval covers the
 realised next-cohort AUROC **0.783** of the time [0.601-0.920] at nominal 95%; the naive
 $t$ prediction interval 0.906 [0.804-1.000]; its logit-scale form 0.891; the assembled
-interval 0.964; the random-effects interval 0.870. The cohort bootstrap is **worst here, at
+interval 0.964; the random-effects interval 0.870; and the fixed-$\tau$ interval of
+[vanleeuwen2025auroc] 0.877 [0.761-0.978] at 0.275 width, repeating its microbiome
+behaviour — the narrowest interval of the eight non-degenerate ones, a little below the
+$t$ interval in coverage. The cohort bootstrap is **worst here, at
 0.667**, where on
 the microbiome corpus it is second-worst (0.645) and the confidence interval is last. The
 random-effects interval is again
@@ -771,13 +855,33 @@ halves. We record that rather than invent a replacement. The gap to nominal is s
 
 **What we are and are not claiming.** We claim no new estimator and no credit for the
 confidence-versus-prediction-interval distinction, which predates this work
-[snell2016multivariate; riley2016external; snell2018scale; steyerberg2019heterogeneity].
-Our assembled procedure did not beat the simple interval that literature already implies,
-and no combination of its components did (§3.4) — an argument for adopting the established
-recommendation rather than a new one. The contribution is the audit: what the reported
-statistics estimate, what the spread is made of, how the procedures behave at realistic
-cohort counts, how underpowered the comparisons are, and what it costs to do better
-(almost nothing).
+[snell2016multivariate; riley2016external; snell2018scale; steyerberg2019heterogeneity];
+nor for the idea of measuring whether such an interval covers, which
+[vanleeuwen2025auroc] did first, on 1603 external validations of fixed clinical prediction
+models; nor for the power calculus over datasets, which is
+[boulesteix2015framework; couronne2018benchmark]. Our assembled procedure did not beat the
+simple interval that literature already implies, and no combination of its components did
+(§3.4) — an argument for adopting the established recommendation rather than a new one.
+The contribution is the audit, in the setting where the model is refitted for every
+held-out cohort: what the reported statistics estimate, what the spread is made of, how
+the procedures behave at realistic cohort counts, how underpowered the comparisons are,
+and what it costs to do better (almost nothing). Supplementary Table S1 places each piece
+of prior work against ours on five axes.
+
+**A reply to "use empirical Bayes".** [vanleeuwen2025auroc] conclude that because $\tau$
+cannot be estimated from a handful of studies it should come from a prior, the frequentist
+alternatives having under-covered. We agree with the diagnosis and differ on the remedy.
+The $\tau$-estimating interval does under-cover here, at the observed target (0.888) and
+at its own true target in simulation (0.858 and 0.830 at $K$ = 8). But two frequentist
+procedures that never estimate $\tau$ do not: the textbook $t$ prediction interval covers
+0.969, and their own fixed-$\tau$ procedure 0.913, 28% narrower (§3.3). The $t$ interval
+needs neither a prior nor an external constant, which matters when — as in multi-cohort
+omics — there is no registry of 469 comparable models to estimate one from; the
+fixed-$\tau$ interval is tighter and never degenerates, at the price of importing a
+heterogeneity measured in another field and of being unable to narrow when the cohorts
+really are homogeneous. A proper empirical-Bayes arm would need a prior over $\tau$ from
+many independent benchmarks; with six tasks it would be fitted on the data it is applied
+to, so we do not report one, and that comparison stays open.
 
 **What should change in practice.** Three things, each cheap. Report a *prediction*
 interval over the per-cohort estimates alongside the mean, and stop presenting a confidence
@@ -820,11 +924,28 @@ $\hat\tau^2$. That is the wrong mechanism, and saying so matters in a paper abou
 discipline. The interval of [higgins2009reevaluation] targets $\theta_{K+1}$, the next
 cohort's *true* performance, omitting the new cohort's sampling variance
 $s^2_{\text{new}}$ **by construction**, and both designs here score against a *measured*
-AUROC that carries it. Its 0.888 and 0.870 are the coverage of a procedure answering a
+AUROC that carries it. Its 0.888 and 0.870 are largely the coverage of a procedure answering a
 different question, as §3.5's ablation confirms: adding $s^2_{\text{new}}$ alone moves
 coverage of the observed estimate from 0.867 to 0.984, while the HKSJ standard error
-changes it by less than $10^{-3}$. Tables 3 and 12 now carry a Target column, because one
-coverage column that ranks these together compares answers to different questions.
+changes it by less than $10^{-3}$.
+
+**Largely, but not entirely; the qualification is new at revision.** Prediction
+intervals that estimate $\tau$ are known to under-cover on their own terms:
+[partlett2017coverage] find the conventional interval reliable after REML only when
+heterogeneity is large and study sizes similar, and [nagashima2019pi] propose an
+alternative for the same reason. That second mechanism is present in our data but is not
+the one driving Table 3. In simulation the random-effects interval covers its own TRUE
+target 0.980 at $K$ = 8 when cohorts are homogeneous, but 0.858 and 0.830 under moderate
+and strong heterogeneity — a shortfall with no estimand mismatch to explain it. On real
+data it covers 0.829 where the task–family $I^2$ exceeds 0.30 and 0.990 where it does not.
+Both locate the problem in the high-heterogeneity regime, the *opposite* of the low-$I^2$,
+unequal-size regime [partlett2017coverage] identify, so their precise mechanism is
+probably not ours — and the 0.990 is unearned anyway, every three-cohort interval in that
+stratum being the whole of $[0,1]$ (Table 15). The omitted $s^2_{\text{new}}$ is the
+dominant term, a $\tau$-estimating interval's own fragility a second, and the
+recommendation follows from either. Tables 3 and 12 carry a Target
+column for the same reason: one coverage column that ranks these procedures together
+compares answers to different questions.
 
 **Why a negative result about our own procedure is the useful one.** We assembled a
 next-cohort interval from published components expecting it to beat the naive one. It did
@@ -848,15 +969,19 @@ practice, but not a controlled variable. (vi) Subject-level overlap can be check
 the level of identifiers the sources publish. (vii) Within-cohort batch structure cannot be
 assessed, as sequencing-run identifiers are not published consistently, so some of what we
 attribute to between-cohort heterogeneity may be within-cohort batch effect
-[gibbons2018batch]. (viii) The four absences in §1 rest on a reproducible keyword search, not a systematic
-review: queries, counts and retrieved titles are in the repository and no record refutes
-any of the four, but keyword recall is unknown and one search returned only five records,
-as consistent with a narrow query as with a real absence. (ix) "The next cohort" is a draw from the same population as
-the $K$ observed. A clinician wants performance at *their* institution, which is not an
-exchangeable draw from published research cohorts. §3.9 points the same way: coverage
-degrades with compositional distance from the training cohorts ($r = -0.309$), so a site
-unlike them is exactly where the interval fails. Our interval is a *lower bound* on
-deployment uncertainty; a confidence interval for the mean is not even that. (x) The
+[gibbons2018batch]. (viii) The absences in §1 rest on a reproducible keyword search, not a systematic review,
+and that search has already failed once: its queries required an omics term or the omics
+literature's names for the protocol, so they could not retrieve [vanleeuwen2025auroc],
+which is clinical and says leave-one-study-out, or [boulesteix2015framework;
+couronne2018benchmark], which say "benchmark experiment" and "datasets". A referee found
+both; two of the four absences claimed in the submitted version were withdrawn, and §1 now
+states what they established. The queries have been renumbered to match §1, re-run with
+those terms added and with a prior-art check for each (repository record) — but keyword
+recall is still unknown, and this limitation has now been shown to bite. (ix) "The next cohort" is a draw from the same population as
+the $K$ observed, whereas a clinician wants performance at *their* institution, which is
+not an exchangeable draw from published research cohorts; §3.9 points the same way
+(coverage degrades with compositional distance, $r = -0.309$). Our interval is a *lower
+bound* on deployment uncertainty; a confidence interval for the mean is not even that. (x) The
 AUROC-level simulator must clip at the bounds of the AUROC scale, so the heavy-tailed arm
 loses a little spread (realised SD 0.067 against 0.075; 1.4% of draws clipped), which makes
 that arm mildly easier to cover and our stability result there slightly optimistic.
@@ -864,8 +989,8 @@ that arm mildly easier to cover and our stability result there slightly optimist
 little power there, and we flag this wherever the value appears. (xii) RQ5 — the
 deployment gap — rests on **two of the eight model families** (L2 logistic regression and
 random forest) across the six tasks, because the learning-curve estimate needs $O(K^2)$
-extra fits; the "12 task–family combinations" of §3.8 are those two families, not twelve of
-the 42, so read the direction as established for two representative learners.
+extra fits; §3.8's "12 task–family combinations" are those two families, not twelve of the
+42.
 (xiii) The within-task analysis (Table 14) isolates the interval's cohort-count dependence
 at a fixed target; it is not a simulation of running the study at smaller $K$, since a
 model trained on three cohorts would also be a worse model. E4, where $K$ varies end to

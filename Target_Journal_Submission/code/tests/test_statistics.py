@@ -308,6 +308,42 @@ def test_logit_re_pi_targets_true_unless_given_a_sampling_term():
     assert wide.target == "OBSERVED" and wide.width > re_pi_logit(theta, s2).width
 
 
+def test_tau_fixed_arm_is_the_published_formula_and_does_not_estimate_tau():
+    """The comparator arm from [vanleeuwen2025auroc], pinned to their Table 1.
+
+    Three things are tested, because all three are load-bearing for the comparison
+    the manuscript draws in SS3.3 and SS4:
+
+    1. the half-width is exactly ``z * sqrt(1/sum w + tau_bar^2 + s2_new)`` with
+       ``w = 1/(s_g^2 + tau_bar^2)`` - the published formula, not a re-derivation;
+    2. tau is **fixed**, so the interval does not collapse when the data are
+       homogeneous enough that an estimator would return tau-hat = 0, which is the
+       failure mode their paper and SS3.2 of ours both document;
+    3. the constant is 0.055, the external value, and it is not read from the data.
+    """
+    from scipy import stats as _st
+
+    from src.statistics.intervals import (TAU_FIXED_EXTERNAL, re_pi, re_pi_tau_fixed)
+
+    assert TAU_FIXED_EXTERNAL == 0.055
+    theta = np.array([0.61, 0.70, 0.74, 0.66])
+    s2 = np.full(4, 2e-3)
+    t2 = TAU_FIXED_EXTERNAL ** 2
+    w = 1.0 / (s2 + t2)
+    mu = float((w * theta).sum() / w.sum())
+    half = _st.norm.ppf(0.975) * np.sqrt(1.0 / w.sum() + t2 + float(np.median(s2)))
+    iv = re_pi_tau_fixed(theta, s2)
+    assert abs(iv.centre - mu) < 1e-12
+    assert abs(iv.lower - (mu - half)) < 1e-12
+    assert abs(iv.upper - (mu + half)) < 1e-12
+
+    # a homogeneous set: Paule-Mandel returns tau-hat = 0, the fixed arm does not.
+    flat = np.full(4, 0.70)
+    assert re_pi(flat, s2).extra["tau2"] == 0.0
+    assert re_pi_tau_fixed(flat, s2).extra["tau_fixed"] == TAU_FIXED_EXTERNAL
+    assert re_pi_tau_fixed(flat, s2).width > re_pi(flat, s2).width
+
+
 def test_every_registered_procedure_declares_the_target_it_aims_at():
     """ALL_PROCEDURES and PROCEDURE_TARGET must not drift apart.
 
