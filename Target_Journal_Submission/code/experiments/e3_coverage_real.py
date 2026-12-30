@@ -19,8 +19,30 @@ Nested hyperparameter selection is switched off in this experiment (it would mul
 the number of fits by the grid size for every one of the K outer repetitions); E7
 checks on one task that this choice does not change the conclusions.
 
+Three things are recorded alongside coverage, because a coverage number alone cannot be
+read:
+
+  * ``target`` - which estimand the procedure's construction aims at. The TRUE-target
+    procedures omit the new cohort's own sampling variance by design, so on this design,
+    whose target is a *measured* AUROC, they are expected to under-cover. Ranking them
+    against the OBSERVED-target procedures in one column without saying so compares
+    answers to different questions.
+  * ``clipped`` / ``wide`` - whether the interval was truncated at a bound of the AUROC
+    scale (an interval ending at 0 or 1 cannot fail on that side) and whether its width
+    exceeds 0.5. A procedure that degenerates to [0, 1] covers everything, and a reader
+    needs to know at which K that happens before using the recipe.
+  * ``miss_direction`` - for a miss, whether the realised AUROC fell above the upper bound
+    or below the lower one. The interval is centred on LOCO estimates from models trained
+    on |S|-1 cohorts while the target comes from a model trained on all of S, so the
+    centre is low by the one-step deployment gain and the misses should be asymmetric.
+    That is a testable consequence of the design and is reported rather than assumed.
+
 Outputs
   results/e3_coverage_real.csv      one row per (task, model, seed, cohort, procedure)
+  results/e3_coverage_summary.csv   per-procedure coverage, width, clipping, target
+  results/e3_miss_direction.csv     misses above vs below, per procedure and per K
+  results/e3_inner_estimates.csv    the inner LOCO (theta, s2) vector behind each row,
+                                    so re-analyses need not refit the models (used by E15)
 """
 from __future__ import annotations
 
@@ -48,7 +70,7 @@ def _one(task: str, model: str, seed: int, j_name: str, cfg: Config):
     S = [c for c in cohorts if c.name != j_name]
     j = next(c for c in cohorts if c.name == j_name)
     if len(S) < 3 or len(np.unique(j.y)) < 2:
-        return []
+        return [], None
 
     inner, _ = run_loco(S, model, transform=cfg.transform, seed=seed, nested=False,
                         min_prevalence=cfg.min_prevalence, store_predictions=False)
@@ -57,7 +79,7 @@ def _one(task: str, model: str, seed: int, j_name: str, cfg: Config):
     ok = np.isfinite(theta) & np.isfinite(s2)
     theta, s2 = theta[ok], s2[ok]
     if len(theta) < 3:
-        return []
+        return [], None
 
     # deployed model: trained on every cohort except the future one
     Xtr = np.vstack([c.X for c in S]); ytr = np.concatenate([c.y for c in S])
@@ -81,10 +103,24 @@ def _one(task: str, model: str, seed: int, j_name: str, cfg: Config):
                      "width": iv.width, "realised_auroc": realised,
                      "realised_var_delong": realised_var,
                      "covered": int(iv.covers(realised)),
+                     "clipped": int(iv.lower <= 1e-9 or iv.upper >= 1.0 - 1e-9),
+                     "wide": int(iv.width > 0.5),
+                     "miss_direction": ("none" if iv.covers(realised)
+                                        else ("above" if realised > iv.upper else "below")),
                      "inner_mean": float(np.mean(theta)),
                      "inner_sd": float(np.std(theta, ddof=1)),
                      "n_future": int(j.n), "prevalence_future": round(float(j.y.mean()), 4)})
-    return rows
+
+    # The inner estimates themselves, so any re-analysis of how the interval behaves as a
+    # function of the number of cohorts it is built from (E15) can be done without
+    # refitting a single model.
+    inner_row = {"task": task, "model": model, "seed": seed, "future_cohort": j_name,
+                 "k_inner": int(len(theta)),
+                 "inner_theta": ";".join(f"{v:.10f}" for v in theta),
+                 "inner_s2": ";".join(f"{v:.12g}" for v in s2),
+                 "realised_auroc": realised, "realised_var_delong": realised_var,
+                 "n_future": int(j.n)}
+    return rows, inner_row
 
 
 def run(cfg: Config) -> dict:
@@ -102,8 +138,11 @@ def run(cfg: Config) -> dict:
     LOG.info("E3: %d held-out-cohort evaluations", len(jobs))
     out = Parallel(n_jobs=cfg.n_jobs, verbose=5)(
         delayed(_one)(t, m, s, j, cfg) for t, m, s, j in jobs)
-    df = pd.DataFrame([r for rows in out for r in rows])
+    df = pd.DataFrame([r for rows, _inner in out for r in rows])
     p = save_table(df, "e3_coverage_real")
+    inner_df = pd.DataFrame([inner for _rows, inner in out if inner is not None])
+    p_inner = save_table(inner_df, "e3_inner_estimates")
+    LOG.info("E3 wrote %s (%d inner estimate vectors)", p_inner, len(inner_df))
 
     # Coverage summary with a cluster bootstrap over held-out cohorts.
     #
@@ -118,16 +157,38 @@ def run(cfg: Config) -> dict:
     for proc, g in x.groupby("procedure"):
         c = cluster_coverage(g["covered"].to_numpy(), g["cluster"].to_numpy(),
                              alpha=cfg.alpha, seed=0)
-        rows.append({"procedure": proc, "n_evaluations": c["n"],
+        rows.append({"procedure": proc, "target": g["target"].iloc[0],
+                     "n_evaluations": c["n"],
                      "n_cohorts": c["n_clusters"], "coverage": c["coverage"],
                      "cluster_lo": c["coverage_lo"], "cluster_hi": c["coverage_hi"],
                      "mean_width": float(g["width"].mean()),
-                     "median_width": float(g["width"].median())})
+                     "median_width": float(g["width"].median()),
+                     "clip_rate": float(g["clipped"].mean()),
+                     "wide_rate": float(g["wide"].mean()),
+                     "miss_above": int((g["miss_direction"] == "above").sum()),
+                     "miss_below": int((g["miss_direction"] == "below").sum())})
         for k, gk in g.groupby("k_used"):
             ck = cluster_coverage(gk["covered"].to_numpy(), gk["cluster"].to_numpy(),
                                   alpha=cfg.alpha, seed=0)
             rows[-1][f"coverage_k{int(k)}"] = ck["coverage"]
+            rows[-1][f"clip_rate_k{int(k)}"] = float(gk["clipped"].mean())
+            rows[-1][f"wide_rate_k{int(k)}"] = float(gk["wide"].mean())
     p2 = save_table(pd.DataFrame(rows), "e3_coverage_summary")
+
+    # Miss direction, per procedure and per cohort count. The design's centre is one
+    # cohort short of the model it is judged against, so a systematic excess of misses
+    # above the upper bound is the signature the deployment gap predicts.
+    md = []
+    for (proc, k), g in x.groupby(["procedure", "k_used"]):
+        above = int((g["miss_direction"] == "above").sum())
+        below = int((g["miss_direction"] == "below").sum())
+        md.append({"procedure": proc, "k_used": int(k), "n": int(len(g)),
+                   "n_miss": above + below, "miss_above": above, "miss_below": below,
+                   "share_of_misses_above": (above / (above + below)
+                                             if above + below else float("nan")),
+                   "mean_signed_gap": float((g["realised_auroc"] - g["centre"]).mean())})
+    p3 = save_table(pd.DataFrame(md), "e3_miss_direction")
+    LOG.info("E3 wrote %s", p3)
 
     LOG.info("E3 wrote %s (%d rows) and %s", p, len(df), p2)
     return {"rows": len(df), "summary_rows": len(rows)}

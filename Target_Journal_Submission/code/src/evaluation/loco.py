@@ -231,10 +231,17 @@ def estimate_deployment_delta(cohorts: list[Cohort], model: str, transform: str 
 
     A log-linear cohort learning curve is an assumption, so the fitted slope and the
     raw means at both m are returned alongside delta for inspection.
+
+    Non-estimable cases return ``delta = nan``, not 0. Coding "cannot be estimated" as
+    "estimated to be zero" is silent: a downstream median over the returned values then
+    mixes four fabricated zeros with the real estimates and halves the result, which is
+    exactly what happened to the deployment-shift component of the E12 search. Callers
+    that need a number must substitute one explicitly and say so.
     """
     K = len(cohorts)
     if K < 4:
-        return {"delta": 0.0, "slope": float("nan"), "mu_K_minus_2": float("nan"),
+        return {"delta": float("nan"), "slope": float("nan"),
+                "mu_K_minus_2": float("nan"),
                 "mu_K_minus_1": float("nan"), "n_fits": 0,
                 "note": "K<4: not estimable"}
     rows = []
@@ -260,7 +267,8 @@ def estimate_deployment_delta(cohorts: list[Cohort], model: str, transform: str 
                 except Exception:
                     continue
     if not rows:
-        return {"delta": 0.0, "slope": float("nan"), "mu_K_minus_2": float("nan"),
+        return {"delta": float("nan"), "slope": float("nan"),
+                "mu_K_minus_2": float("nan"),
                 "mu_K_minus_1": float("nan"), "n_fits": 0,
                 "note": "no successful fits"}
     arr = np.array(rows, dtype=float)

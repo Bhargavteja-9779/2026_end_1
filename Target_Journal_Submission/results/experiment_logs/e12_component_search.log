@@ -12,3 +12,10 @@
 2026-12-23 23:49:29,346 e12_component_search INFO E12: hiv_16s has 3 cohorts, needs >=4 - skipped
 2026-12-23 23:49:29,434 e12_component_search INFO E12: 576 fold evaluations x 18 procedures
 2026-12-23 23:58:00,021 e12_component_search INFO E12: 0 of 17 procedures beat the simple t PI on both criteria: none
+2026-12-30 10:55:35,837 e12_component_search INFO E12: deployment shift from 8 estimable of 12 E8 rows
+2026-12-30 10:55:35,838 e12_component_search INFO E12: deployment shift fixed at delta=0.01175
+2026-12-30 10:55:35,858 e12_component_search INFO E12: cdi_16s has 3 cohorts, needs >=4 - skipped
+2026-12-30 10:55:35,861 e12_component_search INFO E12: hiv_16s has 3 cohorts, needs >=4 - skipped
+2026-12-30 10:55:35,934 e12_component_search INFO E12: 576 fold evaluations x 19 procedures + 4 sensitivity arms
+2026-12-30 11:02:41,709 e12_component_search INFO E12: summarising 12696 of 13248 rows (552 prevalence-baseline rows excluded)
+2026-12-30 11:02:42,747 e12_component_search INFO E12: 0 of 18 procedures beat the simple t PI on both criteria: none

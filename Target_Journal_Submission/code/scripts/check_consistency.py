@@ -27,6 +27,10 @@ import sys
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PKG = os.path.dirname(HERE)
 MANUSCRIPT = os.path.join(PKG, "manuscript", "manuscript_v1.md")
+#: The supplement was outside every gate until review 1, which is how a citation added
+#: there could have gone undefined and how S2.1 drifted away from the main text. Its
+#: citation keys are checked here; its numbers are checked in check_package_docs.py.
+SUPPLEMENT = os.path.join(PKG, "manuscript", "supplementary.md")
 REFERENCES = os.path.join(PKG, "manuscript", "references.json")
 REPORT = os.path.join(PKG, "manuscript", "consistency_audit.md")
 
@@ -68,13 +72,24 @@ def main() -> int:
     flat = re.sub(r"\s+", " ", text)
     problems, notes = [], []
 
-    # 1 & 2 - references
+    # 1 & 2 - references. Keys may be cited in the supplement only (e.g. provenance
+    # sources), so "defined but never cited" is judged against both documents while
+    # "cited but not defined" is checked in each.
+    supp = open(SUPPLEMENT, encoding="utf-8").read() if os.path.exists(SUPPLEMENT) else ""
+    supp_flat = re.sub(r"\s+", " ", supp)
     used = used_keys(flat)
+    used_supp = used_keys(supp_flat)
     defined = {e["key"] for e in json.load(open(REFERENCES))}
     if used - defined:
         problems.append(f"cited but not defined in references.json: {sorted(used - defined)}")
-    if defined - used:
-        problems.append(f"defined but never cited (remove or cite): {sorted(defined - used)}")
+    if used_supp - defined:
+        problems.append("cited in the supplement but not defined in references.json: "
+                        f"{sorted(used_supp - defined)}")
+    if defined - used - used_supp:
+        problems.append("defined but never cited in either document (remove or cite): "
+                        f"{sorted(defined - used - used_supp)}")
+    notes.append(f"supplement cites {len(used_supp)} keys, all defined"
+                 if not (used_supp - defined) else "supplement has undefined keys")
 
     # 3 - figures
     fig_cited = cited_numbers(flat, "Figure")

@@ -5,9 +5,9 @@ ob_16s,logreg_l2,6,0.01696153256,0.09303086734,0.6220783156,0.6428375537,36,
 ob_16s,random_forest,6,-0.01388771442,-0.07617154366,0.6614161021,0.6444189133,36,
 ibd_16s,logreg_l2,4,0.04166841445,0.1448418878,0.6893139947,0.7480423264,16,
 ibd_16s,random_forest,4,0.01131970182,0.039347957,0.7066942943,0.7226485179,16,
-cdi_16s,logreg_l2,3,0,,,,0,K<4: not estimable
-cdi_16s,random_forest,3,0,,,,0,K<4: not estimable
-hiv_16s,logreg_l2,3,0,,,,0,K<4: not estimable
-hiv_16s,random_forest,3,0,,,,0,K<4: not estimable
+cdi_16s,logreg_l2,3,,,,,0,K<4: not estimable
+cdi_16s,random_forest,3,,,,,0,K<4: not estimable
+hiv_16s,logreg_l2,3,,,,,0,K<4: not estimable
+hiv_16s,random_forest,3,,,,,0,K<4: not estimable
 wirbel_crc_species,logreg_l2,9,-0.001040256762,-0.008831974458,0.7345560926,0.7333767467,63,
 wirbel_crc_species,random_forest,9,0.005963513337,0.0506313435,0.8041185867,0.8108794605,63,

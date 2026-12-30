@@ -1,0 +1,4 @@
+2026-12-30 10:52:13,044 e15_within_task_k INFO E15: 552 inner estimate vectors over 4 tasks
+2026-12-30 10:55:35,794 e15_within_task_k INFO E15 wrote /home/user/2026_end_1/Target_Journal_Submission/results/e15_within_task_k.csv (232576 rows) and /home/user/2026_end_1/Target_Journal_Submission/results/e15_within_task_summary.csv
+2026-12-30 10:55:35,794 e15_within_task_k INFO E15 shotgun naive_ci: K'=3:0.823, K'=4:0.734, K'=5:0.640, K'=6:0.570, K'=7:0.540, K'=8:0.488
+2026-12-30 10:55:35,795 e15_within_task_k INFO E15 shotgun naive_pi: K'=3:0.940, K'=4:0.942, K'=5:0.938, K'=6:0.936, K'=7:0.946, K'=8:0.947

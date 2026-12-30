@@ -15,6 +15,24 @@ supplies it. Each replicate:
 
 Varying tau_beta (signal heterogeneity), shift (covariate/batch shift), prevalence
 heterogeneity and K maps out where each procedure is calibrated and where it fails.
+
+Three estimands, not two
+------------------------
+The paper's argument is that the confidence interval answers a *different* question from
+the one readers ask of it, so it has to be judged on its own question as well. That
+question is estimand 1:
+
+    mu(setting, K) = E[ theta ] over both the population of cohorts and the draw of the
+                     K-1 training cohorts a LOCO fold uses,
+
+i.e. the quantity a t confidence interval on the K fold estimates actually targets. It is
+a single number per (setting, K), not a per-replicate one, because the K fold estimates
+come from K different training sets of size K-1. Each replicate therefore also fits one
+extra model on K-1 of its cohorts and scores it against a fresh cohort's own distribution
+on 20 000 samples; averaged over replicates that is an unbiased, low-variance estimate of
+mu, and every interval is then additionally scored for whether it contains it
+(``covers_mu``). Without this the claim "the CI answers a different question" is asserted
+rather than shown.
 """
 from __future__ import annotations
 
@@ -31,7 +49,7 @@ from src.evaluation.loco import run_loco, estimate_deployment_delta
 from src.evaluation.metrics import auroc, delong_variance
 from src.models.zoo import build_pipeline, predict_scores
 from src.simulation.generator import CohortSimulator, SimConfig
-from src.statistics.intervals import ALL_PROCEDURES
+from src.statistics.intervals import ALL_PROCEDURES, annotate_estimand_coverage
 from src.training.runner import Config, get_logger, save_table, ensure_dirs
 
 LOG = get_logger("e4_coverage_sim")
@@ -80,6 +98,8 @@ def _replicate(setting: dict, K: int, rep: int, model: str, cfg: Config,
         delta = float(estimate_deployment_delta(cohorts, model, transform="none",
                                                 seed=seed, min_prevalence=0.0,
                                                 n_draws=3).get("delta", 0.0))
+    if not np.isfinite(delta):          # not estimable -> no correction
+        delta = 0.0
 
     # deployed model, fitted on all K cohorts
     Xtr = np.vstack([c.X for c in cohorts]); ytr = np.concatenate([c.y for c in cohorts])
@@ -94,6 +114,20 @@ def _replicate(setting: dict, K: int, rep: int, model: str, cfg: Config,
     sc_new = predict_scores(pipe, new_cohort.X)
     obs_theta = float(auroc(new_cohort.y, sc_new))
     obs_var = float(delong_variance(new_cohort.y, sc_new))
+
+    # One draw of the quantity a confidence interval for the mean actually targets:
+    # the true performance, in a fresh cohort, of a model trained on K-1 cohorts - which
+    # is the training size every LOCO fold estimate has. Averaged over replicates within
+    # a (setting, K) cell this estimates mu. The cohort dropped is the last one, which is
+    # exchangeable with the others by construction.
+    pipe_km1 = build_pipeline(model, "none", seed, 0.0)
+    Xk1 = np.vstack([c.X for c in cohorts[:-1]])
+    yk1 = np.concatenate([c.y for c in cohorts[:-1]])
+    mu_draw = float("nan")
+    if len(np.unique(yk1)) >= 2:
+        pipe_km1.fit(Xk1, yk1)
+        mu_draw = sim.true_auroc(pipe_km1, new_lat, n_eval=20000, rng=rng,
+                                 predict_fn=predict_scores)
 
     rows = []
     for pname, fn in ALL_PROCEDURES.items():
@@ -113,11 +147,17 @@ def _replicate(setting: dict, K: int, rep: int, model: str, cfg: Config,
                      "width": iv.width, "centre": iv.centre,
                      "true_theta": true_theta, "observed_theta": obs_theta,
                      "observed_var": obs_var, "delta_used": delta,
+                     "mu_draw": mu_draw,
                      "covers_true": int(iv.covers(true_theta)) if np.isfinite(true_theta) else np.nan,
                      "covers_observed": int(iv.covers(obs_theta)),
                      "loco_mean": float(np.mean(theta)), "loco_sd": float(np.std(theta, ddof=1)),
                      "n_future": n_new})
     return rows
+
+
+def _add_mu_coverage(df: pd.DataFrame) -> pd.DataFrame:
+    """Attach mu (estimand 1), its coverage, and the degeneracy diagnostics."""
+    return annotate_estimand_coverage(df, ["setting", "K"])
 
 
 def run(cfg: Config) -> dict:
@@ -132,14 +172,19 @@ def run(cfg: Config) -> dict:
     out = Parallel(n_jobs=cfg.n_jobs, verbose=5, batch_size=8)(
         delayed(_replicate)(st, K, rep, model, cfg) for st, K, rep in jobs)
     df = pd.DataFrame([r for rows in out for r in rows])
+    df = _add_mu_coverage(df)
     p = save_table(df, "e4_coverage_sim")
 
     summ = (df.groupby(["setting", "K", "procedure", "nominal_target"])
               .agg(n=("covers_true", "size"),
+                   coverage_mu=("covers_mu", "mean"),
                    coverage_true=("covers_true", "mean"),
                    coverage_observed=("covers_observed", "mean"),
                    mean_width=("width", "mean"),
                    mean_true_theta=("true_theta", "mean"),
+                   mu_population=("mu_population", "mean"),
+                   clip_rate=("clipped", "mean"),
+                   wide_rate=("wide", "mean"),
                    mean_loco=("loco_mean", "mean"))
               .reset_index())
     p2 = save_table(summ, "e4_coverage_sim_summary")

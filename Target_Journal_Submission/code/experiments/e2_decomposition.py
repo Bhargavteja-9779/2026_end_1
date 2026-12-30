@@ -66,7 +66,16 @@ def run(cfg: Config) -> dict:
                 "naive_pi_width": pi.width,
                 "re_pi_lo": rp.lower, "re_pi_hi": rp.upper, "re_pi_width": rp.width,
                 "ncpi_lo": np_.lower, "ncpi_hi": np_.upper, "ncpi_width": np_.width,
+                # Three different intervals were all being called "the PI" in section
+                # 3.2. Each ratio is now named after the procedure in its numerator, and
+                # the headline width penalty is quoted for the RECOMMENDED interval
+                # (naive_pi), not for the random-effects one the paper does not
+                # recommend. `pi_over_ci_width` is kept, unchanged, as the
+                # random-effects ratio under its original name.
                 "pi_over_ci_width": float(rp.width / ci.width) if ci.width > 0 else np.nan,
+                "re_pi_over_ci_width": float(rp.width / ci.width) if ci.width > 0 else np.nan,
+                "naive_pi_over_ci_width": float(pi.width / ci.width) if ci.width > 0 else np.nan,
+                "ncpi_over_ci_width": float(np_.width / ci.width) if ci.width > 0 else np.nan,
             })
     df = pd.DataFrame(rows)
     p1 = save_table(df, "e2_decomposition")

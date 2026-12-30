@@ -22,6 +22,7 @@ PROC_LABELS = {
     "naive_ci": "Naive CI for the mean", "naive_pi": "Naive t prediction interval",
     "re_pi": "Random-effects PI", "re_pi_hksj": "Random-effects PI (HKSJ)",
     "bootstrap_pi": "Cohort percentile bootstrap", "ncpi": "Next-cohort PI (assembled; not recommended)",
+    "naive_pi_logit": "Naive t PI, logit scale", "re_pi_logit": "Random-effects PI, logit scale",
 }
 
 
@@ -78,19 +79,29 @@ def table_decomposition():
                 noise_share=("noise_fraction_of_implied", "mean"),
                 i2=("i2", "mean"),
                 ci_width=("ci_width", "mean"),
-                pi_width=("ncpi_width", "mean"),
-                pi_over_ci=("pi_over_ci_width", "mean"))
+                naive_pi_width=("naive_pi_width", "mean"),
+                ncpi_width=("ncpi_width", "mean"),
+                naive_pi_over_ci=("naive_pi_over_ci_width", "mean"),
+                re_pi_over_ci=("pi_over_ci_width", "mean"))
            .reset_index())
     g["task"] = g["task"].map(TASK_LABELS)
     g = g.rename(columns={
         "task": "Task", "k": "K", "models": "Models", "loco_mean": "Mean LOCO AUROC",
         "observed_sd": "Observed SD", "tau": "tau (heterogeneity)",
         "within_sd": "Within-cohort SD", "noise_share": "Noise share",
-        "i2": "I2", "ci_width": "CI width", "pi_width": "Next-cohort PI width",
-        "pi_over_ci": "PI / CI"})
+        "i2": "I2", "ci_width": "naive CI width",
+        "naive_pi_width": "naive t PI width",
+        "ncpi_width": "assembled PI width",
+        "naive_pi_over_ci": "naive t PI / naive CI",
+        "re_pi_over_ci": "random-effects PI / naive CI"})
     return _emit(g, "table2_decomposition",
                  "Table 2. Decomposition of cross-cohort performance variance, averaged "
-                 "over model families (Paule-Mandel estimator).")
+                 "over model families (Paule-Mandel estimator). Every width column names "
+                 "the procedure it belongs to: three different intervals were previously "
+                 "all labelled 'PI' in this table and in the text around it. The ratio "
+                 "the manuscript quotes is the one for the RECOMMENDED interval, the "
+                 "naive t PI; the random-effects ratio is reported beside it because the "
+                 "earlier version of this table used it.")
 
 
 def table_coverage_real():
@@ -170,21 +181,34 @@ def table_design():
     req = d[d["k_required"].notna()] if "k_required" in d else pd.DataFrame()
     out = []
     if len(mde):
-        out += _emit(mde[["k", "tau_d", "s2_d", "target_power", "mde"]]
+        cols = ["k", "tau_d", "s2_d", "target_power", "mde"]
+        if "test" in mde:
+            cols.append("test")
+        out += _emit(mde[cols]
                      .rename(columns={"k": "K cohorts", "tau_d": "tau_d",
                                       "s2_d": "mean within variance",
                                       "target_power": "Target power",
-                                      "mde": "Minimum detectable dAUROC"}),
+                                      "mde": "Minimum detectable dAUROC",
+                                      "test": "Test"}),
                      "table6_mde",
-                     "Table 6. Smallest AUROC difference detectable with 80% power.")
+                     "Table 6. Smallest AUROC difference detectable with 80% power, by "
+                     "test. The paired t-test is the primary column: it is the test that "
+                     "holds its nominal level across this grid (section 3.6) and the one "
+                     "the 27-of-312 significance count comes from. The random-effects "
+                     "HKSJ figures are reported beside it because an earlier version of "
+                     "this table quoted them without naming the test.")
     if len(req):
-        out += _emit(req[["mu_d", "tau_d", "s2_d", "target_power", "k_required"]]
+        cols = ["mu_d", "tau_d", "s2_d", "target_power", "k_required"]
+        if "test" in req:
+            cols.append("test")
+        out += _emit(req[cols]
                      .rename(columns={"mu_d": "True dAUROC", "tau_d": "tau_d",
                                       "s2_d": "mean within variance",
                                       "target_power": "Target power",
-                                      "k_required": "Cohorts required"}),
+                                      "k_required": "Cohorts required",
+                                      "test": "Test"}),
                      "table7_required_cohorts",
-                     "Table 7. Number of cohorts required for 80% power.")
+                     "Table 7. Number of cohorts required for 80% power, by test.")
     return out
 
 
@@ -268,16 +292,32 @@ def table_component_search():
         lambda r: f"{r.coverage:.3f} ({r.ci_lo:.3f}-{r.ci_hi:.3f})", axis=1)
     d["Procedure"] = d.procedure.map(lambda p: PROC_LABELS.get(p, p))
     d["Beats simple t PI"] = d.beats_naive_pi.map({1: "yes", 0: "no"})
-    out = d[["Procedure", "Coverage (95% cluster CI)", "mean_width",
+    # A variant without the s2new switch omits the new cohort's sampling variance and so
+    # targets the TRUE next-cohort performance, not the measured one this design scores
+    # against. Saying which estimand each row aims at is the point of the paper.
+    d["Target"] = np.where(d.procedure.str.contains("s2new")
+                           | d.procedure.isin(["naive_pi", "naive_ci",
+                                               "naive_pi_logit"]),
+                           "observed", "true")
+    n_eval = int(d.n_evaluations.iloc[0])
+    n_clust = int(d.n_clusters.iloc[0])
+    out = d[["Procedure", "Target", "Coverage (95% cluster CI)", "mean_width",
              "Beats simple t PI"]].rename(columns={"mean_width": "Mean width"})
     return _emit(out, "table11_component_search",
                  "Table 11. Every combination of the four components, against the simple "
-                 "t prediction interval, on the nested cohort hold-out design "
-                 "(10368 evaluations, 24 held-out cohorts). A combination counts as "
-                 "beating the simple interval only if its coverage is closer to nominal "
-                 "AND it is not wider; the rule was fixed before the run. None does. The "
-                 "eight pairs differing only in the HKSJ switch are identical, as the "
-                 "algebra in section 3.5 requires.")
+                 "t prediction interval and its logit-scale counterpart, on the nested "
+                 f"cohort hold-out design ({n_eval} evaluations per procedure, {n_clust} "
+                 "held-out cohorts; the prevalence baseline is excluded from every "
+                 "coverage summary here exactly as it is in Table 3, because its "
+                 "zero-width interval at 0.5 is covered by construction). A combination "
+                 "counts as beating the simple interval only if its coverage is closer to "
+                 "nominal AND it is not wider; the rule was fixed before the run. None "
+                 "does. The pairs differing only in the HKSJ switch are identical, as the "
+                 "algebra in section 3.5 requires. 'Target' records which estimand a "
+                 "variant's construction aims at: variants without the sampling-variance "
+                 "switch omit the new cohort's own sampling variance by design and are "
+                 "therefore not calibrated for the measured AUROC this design scores "
+                 "against.")
 
 
 def table_transcriptome_replication():
@@ -298,10 +338,107 @@ def table_transcriptome_replication():
                  "n = 157-300, four countries; 138 evaluations). Dense continuous "
                  "expression replaces sparse compositional counts and country replaces "
                  "sequencing protocol as the reason cohorts differ. The ordering of the "
-                 "procedures is unchanged, the confidence interval again under-covers, "
-                 "and the random-effects interval is again identical with and without "
+                 "four next-cohort procedures is unchanged and the confidence interval "
+                 "again under-covers, but the two weakest procedures exchange places: the "
+                 "cohort bootstrap is worst here and second-worst on the microbiome "
+                 "corpus. The random-effects interval is again identical with and without "
                  "HKSJ. The finding is a property of multi-cohort evaluation, not of 16S "
                  "data.")
+
+
+def table_three_estimands():
+    """E4: coverage of all three estimands, for every procedure and every K.
+
+    The paper's organising claim is that the confidence interval answers a different
+    question from the one readers ask of it. That has to be checked on the CI's OWN
+    question too, which is mu - the mean performance over the population of cohorts - and
+    it was not: the result files recorded coverage of the true and of the observed next
+    cohort and nothing else. This table reports all three side by side, so a reader can
+    see whether the interval is right about anything.
+    """
+    s = _read("e4_coverage_sim_summary")
+    if s is None or "coverage_mu" not in s.columns:
+        return None
+    s = s[~s.setting.str.contains("effects")]        # normal-effect settings only
+    g = (s.groupby(["procedure", "K"])
+           .apply(lambda q: pd.Series({
+               "Coverage of mu": np.average(q["coverage_mu"], weights=q["n"]),
+               "Coverage of theta_K+1 (true)": np.average(q["coverage_true"],
+                                                          weights=q["n"]),
+               "Coverage of theta-hat_K+1 (observed)": np.average(
+                   q["coverage_observed"], weights=q["n"]),
+               "Mean width": np.average(q["mean_width"], weights=q["n"]),
+               "Truncated at a bound": np.average(q["clip_rate"], weights=q["n"]),
+           }), include_groups=False)
+           .reset_index())
+    g["procedure"] = g["procedure"].map(lambda p: PROC_LABELS.get(p, p))
+    g = g.rename(columns={"procedure": "Procedure"})
+    return _emit(g.sort_values(["Procedure", "K"]), "table13_three_estimands",
+                 "Table 13. Coverage of all three estimands in simulation, over the five "
+                 "normal-effect settings, nominal 95%. mu is the mean true AUROC over the "
+                 "population of cohorts for a model trained on K-1 cohorts - the quantity "
+                 "a confidence interval for the mean actually targets - estimated within "
+                 "each (setting, K) cell from one fresh-cohort oracle draw per replicate. "
+                 "theta_K+1 is the deployed model's true performance in the next cohort "
+                 "and theta-hat_K+1 is what that cohort would report at its own finite "
+                 "size. 'Truncated at a bound' is the fraction of intervals clipped at 0 "
+                 "or 1, which cannot fail on the clipped side.")
+
+
+def table_within_task_k():
+    """E15: coverage against cohort count with task, assay and heterogeneity fixed."""
+    d = _read("e15_within_task_summary")
+    if d is None:
+        return None
+    keep = ["naive_ci", "naive_pi", "naive_pi_logit", "ncpi", "bootstrap_pi"]
+    d = d[d.procedure.isin(keep)].copy()
+    d["Procedure"] = d.procedure.map(lambda p: PROC_LABELS.get(p, p))
+    d["Task"] = d.task.map(lambda t: TASK_LABELS.get(t, t))
+    out = (d.pivot_table(index=["Task", "Procedure"], columns="k_used",
+                         values="coverage").reset_index())
+    out.columns = [c if isinstance(c, str) else f"K'={int(c)}" for c in out.columns]
+    return _emit(out, "table14_within_task_k",
+                 "Table 14. Coverage of the realised next-cohort AUROC against the number "
+                 "of cohort estimates the interval was built from, WITHIN a single task. "
+                 "The four columns of the section 3.3 trend table are four different "
+                 "tasks, because the E3 design fixes the available cohort count at K-1 "
+                 "per task; here the task, the assay, the feature space, the model, the "
+                 "seed and the target are all held fixed and only K' varies, by taking "
+                 "random subsets of the inner LOCO estimates E3 already computed. No "
+                 "model is refitted, so the deployed model the interval is judged against "
+                 "is the same at every K'; what is measured is the interval's cohort-count "
+                 "dependence at fixed data, which is the mechanism the paper claims.")
+
+
+def table_degeneracy():
+    """E3: how often the recommended interval degenerates, and which way misses fall."""
+    c = _read("e3_coverage_summary")
+    m = _read("e3_miss_direction")
+    if c is None or "clip_rate" not in c.columns:
+        return None
+    out = pd.DataFrame({
+        "Procedure": c["procedure"].map(lambda p: PROC_LABELS.get(p, p)),
+        "Target": c.get("target", pd.Series([""] * len(c))),
+        "Coverage": c["coverage"],
+        "Mean width": c["mean_width"],
+        "Truncated at a bound": c["clip_rate"],
+        "Width > 0.5": c["wide_rate"],
+        "Misses above": c["miss_above"],
+        "Misses below": c["miss_below"],
+    })
+    if m is not None and len(m):
+        tot = m.groupby("procedure")[["miss_above", "miss_below"]].sum()
+        share = (tot.miss_above / (tot.miss_above + tot.miss_below)).rename("share")
+        out["Share of misses above"] = c["procedure"].map(share).values
+    return _emit(out.sort_values("Coverage"), "table15_degeneracy",
+                 "Table 15. What the real-data coverage of Table 3 is made of. An interval "
+                 "truncated at 0 or 1 cannot fail on that side, and an interval wider than "
+                 "0.5 AUROC is close to uninformative, so a coverage figure cannot be read "
+                 "without both rates. Miss direction is a check on the design: the "
+                 "interval is centred on LOCO estimates from models trained on |S|-1 "
+                 "cohorts while the target comes from a model trained on all of S, so the "
+                 "centre is low by the measured one-step deployment gain and misses should "
+                 "fall above the upper bound more often than below the lower one.")
 
 
 def run(cfg=None) -> dict:
@@ -309,7 +446,8 @@ def run(cfg=None) -> dict:
     for fn in (table_cohorts, table_decomposition, table_coverage_real,
                table_coverage_sim, table_ablation, table_design, table_efficiency,
                table_deployment_delta, table_auroc_level, table_component_search,
-               table_transcriptome_replication):
+               table_transcriptome_replication, table_three_estimands,
+               table_within_task_k, table_degeneracy):
         try:
             out = fn()
             (made if out else skipped).append(fn.__name__)

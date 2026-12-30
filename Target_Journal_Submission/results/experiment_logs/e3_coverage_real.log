@@ -18,3 +18,9 @@
 2026-12-23 22:56:22,423 e3_coverage_real INFO E3: skipping hiv_16s (K=3, needs >=4)
 2026-12-23 22:56:22,518 e3_coverage_real INFO E3: 576 held-out-cohort evaluations
 2026-12-23 23:06:25,624 e3_coverage_real INFO E3 wrote /home/user/2026_end_1/Target_Journal_Submission/results/e3_coverage_real.csv (3456 rows) and /home/user/2026_end_1/Target_Journal_Submission/results/e3_coverage_summary.csv
+2026-12-30 10:44:01,891 e3_coverage_real INFO E3: skipping cdi_16s (K=3, needs >=4)
+2026-12-30 10:44:01,894 e3_coverage_real INFO E3: skipping hiv_16s (K=3, needs >=4)
+2026-12-30 10:44:01,971 e3_coverage_real INFO E3: 576 held-out-cohort evaluations
+2026-12-30 10:52:09,618 e3_coverage_real INFO E3 wrote /home/user/2026_end_1/Target_Journal_Submission/results/e3_inner_estimates.csv (576 inner estimate vectors)
+2026-12-30 10:52:13,037 e3_coverage_real INFO E3 wrote /home/user/2026_end_1/Target_Journal_Submission/results/e3_miss_direction.csv
+2026-12-30 10:52:13,038 e3_coverage_real INFO E3 wrote /home/user/2026_end_1/Target_Journal_Submission/results/e3_coverage_real.csv (4608 rows) and /home/user/2026_end_1/Target_Journal_Submission/results/e3_coverage_summary.csv

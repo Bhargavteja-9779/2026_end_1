@@ -27,7 +27,12 @@ truth. A
 confidence interval for the mean across cohorts contains the next cohort's performance
 61.1% of the time (95% cluster bootstrap over held-out cohorts 48.2–73.4) at a nominal 95%, and — because it narrows
 towards the mean while next-cohort uncertainty does not — this **degrades as cohorts
-accumulate**, from 84.8% at three cohorts to 48.8% at eight. Separating the observed
+accumulate**. Measured *within* the nine-cohort shotgun task — task, assay, model and
+target held fixed, only the number of cohort estimates entering the interval varied —
+coverage falls monotonically from **82.3% at three cohorts to 48.8% at eight**, and in
+simulation at a fixed data-generating process from 79.2% at $K$=3 to 54.6% at $K$=8. The
+corresponding trend across tasks (84.8% to 48.8%) is confounded with task and is not
+offered as evidence. Separating the observed
 cross-cohort spread into between-cohort heterogeneity and within-cohort sampling noise, we
 find the mix spans the entire possible range: the noise share runs from 9.4% to 100%
 across task–model combinations, and in 14 of 42 the heterogeneity is estimated at zero. A
@@ -39,7 +44,10 @@ own cohort count, and 54 cohorts would be needed to detect a 0.02 AUROC differen
 A simple $t$ prediction interval over the per-cohort estimates is well calibrated
 (96.9%, 92.0–100); a more elaborate procedure we assembled from published components was
 **not** better (97.6%, 93.5–100) and was 27% wider, and a search over all 16 combinations
-of its four components finds none that is both closer to nominal and no wider. That simple
+of its four components finds **none that is even closer to nominal**, let alone closer and
+no wider. The logit-scale prediction interval the clinical-prediction literature
+prescribes matches it in coverage (97.1%, 93.8–99.5) and is never truncated at a bound, but
+is narrower on one corpus and wider on the other. That simple
 interval is also the most robust: when between-cohort heterogeneity is injected directly
 into the AUROC, its coverage moves by 0.004 across distribution shapes spanning kurtosis
 2.5 to 5.3, against 0.049 for the confidence interval the field reports.
@@ -64,7 +72,10 @@ with the paper; all three corpora are public and version-pinned.
   and has not transferred to omics benchmarking; this paper supplies the missing empirical
   evidence rather than a new estimator.
 - A confidence interval for the mean covers the next cohort 61.1% of the time at nominal
-  95%, and gets **worse** as cohorts accumulate (84.8% at $K$=3 → 48.8% at $K$=8).
+  95%, and gets **worse** as cohorts accumulate. Measured *within* one task, so that the
+  trend cannot be a difference between tasks, coverage falls monotonically from 82.3% at
+  three cohorts to 48.8% at eight on the shotgun corpus, and the same decline appears in
+  simulation at a fixed data-generating process.
 - The split between genuine between-cohort heterogeneity and within-cohort sampling noise
   spans the full range in this corpus (noise share 9.4%–100%); it is computable from the
   per-sample scores a LOCO run already produces, and is not computable from a reported
@@ -74,12 +85,17 @@ with the paper; all three corpora are public and version-pinned.
   learner (up to 0.089 AUROC) exceeds the median difference between learners (0.031).
 - The whole pattern repeats on a different assay. On six blood-transcriptome cohorts —
   dense expression instead of sparse counts, country instead of sequencing protocol as the
-  batch — the ordering of the six procedures is unchanged and the confidence interval again
-  under-covers (78.3% at nominal 95%).
+  batch — the grouping of the procedures is unchanged, the confidence interval again
+  under-covers (78.3% at nominal 95%), and the two weakest procedures exchange places: the
+  cohort bootstrap is worst on the transcriptome corpus and second-worst on the microbiome
+  one.
 - Report a prediction interval, not a confidence interval. The simple $t$ prediction
-  interval matched the elaborate procedure we built to beat it; no combination of that
-  procedure's four components improves on it without being wider, and it is the least
-  sensitive of all the procedures tested to the shape of the between-cohort distribution.
+  interval matched the elaborate procedure we built to beat it; **no combination of that
+  procedure's four components is even closer to nominal**, and it is the least sensitive of
+  all the procedures tested to the shape of the between-cohort distribution. Its
+  logit-scale form matches it in coverage on both corpora and is the one to use below four
+  cohorts, because it cannot degenerate to $[0,1]$ — which on the AUROC scale it does in 27%
+  of three-cohort intervals.
 
 ---
 
@@ -234,10 +250,29 @@ a percentile bootstrap over cohorts; and an assembled next-cohort procedure whos
 components are ablated individually (§3.5). $\tau^2$ is reported under DerSimonian–Laird,
 Paule–Mandel (primary) and REML.
 
-**Judging the procedures.** Two designs. *Nested cohort hold-out on real data*: remove one
-cohort entirely, build each interval from the remaining $K-1$, record whether it contains
-the removed cohort's observed AUROC, rotate. This requires $K \ge 4$, so the two
-three-cohort tasks are excluded from it. *Simulation with known ground truth*: a
+**Inference procedures, continued.** Two further arms were added in revision because the
+literature this paper credits prescribes them and the comparison had omitted them: the
+same $t$ prediction interval computed on the **logit scale** and back-transformed by
+`expit`, which is the construction of [riley2016external] and the scale
+[snell2018scale] identifies as keeping the between-study $c$-statistic closest to normal;
+and a random-effects prediction interval on the logit scale, with the within-cohort
+variances carried over by the delta method. Neither can leave $[0,1]$, so neither needs
+the clipping the AUROC-scale procedures require.
+
+**Judging the procedures.** Two designs. *Nested cohort hold-out on real data*: remove
+cohort $j$ entirely; run LOCO **within** the remaining set $S$ of $K-1$ cohorts, so each
+of the $|S|$ estimates the interval is built from comes from a model trained on $|S|-1 =
+K-2$ cohorts; then fit the **deployed** model on all of $S$ and score it on cohort $j$;
+record whether each interval contains that realised AUROC; rotate. The two levels matter
+and are easy to miss: the target is a deployed model's performance (estimand 3) while the
+interval's centre is one cohort short of it, so the centre is low by the one-step
+deployment gain §3.8 measures (median +0.0118 on real data), and the misses should
+consequently fall above the upper bound more often than below the lower one — a testable
+consequence we report in Table 15 rather than assume. The design requires $K \ge 4$, so the
+two three-cohort tasks are excluded from it. The prevalence baseline is excluded from every
+coverage summary: it returns a zero-width interval at exactly 0.5 against a realised AUROC
+of exactly 0.5 and is therefore counted as covered by construction. *Simulation with known
+ground truth*: a
 hierarchical simulator with controlled heterogeneity and prevalence variation, cohort
 sizes drawn from the real data, and the true next-cohort AUROC computed on 20 000 fresh
 samples; settings homogeneous/mild/moderate/strong/moderate+prevalence,
@@ -259,9 +294,9 @@ the method *difference* measured in our own data.
 
 | RQ | Question | Experiment | Outcome measure |
 |---|---|---|---|
-| RQ1 | What does the LOCO mean estimate; is its CI a next-cohort statement? | E3, E4 | Coverage of the held-out / next cohort, with cluster bootstrap intervals |
+| RQ1 | What does the LOCO mean estimate; is its CI a next-cohort statement, and is it a correct statement about $\mu$? | E3, E4, E11 | Coverage of $\mu$, of the true next cohort and of the held-out cohort's measured AUROC, with cluster bootstrap intervals |
 | RQ2 | How much of the spread is heterogeneity vs sampling noise? | E2 | $\tau^2$, $I^2$, $Q$, noise share |
-| RQ3 | Are next-cohort intervals informative at realistic $K$? | E3, E4 | Interval width and coverage vs $K$ |
+| RQ3 | Are next-cohort intervals informative at realistic $K$? | E3, E4, E15 | Interval width, coverage vs $K$ (across tasks and within one task), truncation rate |
 | RQ4 | How many cohorts does a comparison need? | E6 | Power vs $K$; minimum detectable effect; required $K$ |
 | RQ5 | By how much does LOCO understate the deployed model? | E8, E4 | Extrapolated one-step gain; LOCO mean minus true $\theta$ |
 
@@ -270,7 +305,13 @@ the method *difference* measured in our own data.
 ### 3.1 The protocol's own by-products are enough (Figure 1, Figure 2, Table 1)
 
 720 LOCO folds were evaluated across 6 tasks × 8 model families × seeds, with 720 matching
-pooled cross-validation folds. Cohort-ignorant pooled cross-validation is optimistic
+pooled cross-validation folds. Of those, **690 folds come from the seven non-trivial
+families**; the prevalence baseline's 30 folds (one per cohort) are excluded from every
+performance summary, decomposition and coverage figure in this paper, because a constant
+predictor scores exactly 0.5 in every cohort and so contributes a zero-width interval at
+0.5 that is covered by construction. 690 is the denominator used throughout, and 69 is
+HIV's share of it (23 model–seed combinations × 3 cohorts). Cohort-ignorant pooled
+cross-validation is optimistic
 relative to LOCO by a median of **0.086 AUROC** (interquartile range 0.051–0.165;
 Figure 3), reproducing the motivation for the protocol [bernau2014crossstudy] on this
 corpus and confirming that the grouped design is doing real work.
@@ -280,9 +321,9 @@ corpus and confirming that the grouped design is doing real work.
 Decomposing each task–family run with the DeLong within-cohort variances gives a result
 that is more useful than a single headline. Medians over the seven non-trivial families:
 
-| Task | $K$ | median $\hat\tau$ | median $I^2$ | median noise share | median CI width | median PI width |
+| Task | $K$ | median $\hat\tau$ | median $I^2$ | median noise share | median naive CI width | median naive $t$ PI width |
 |---|---|---|---|---|---|---|
-| *C. difficile* (16S) | 3 | 0.146 | 0.888 | 0.108 | 0.542 | 0.940 |
+| *C. difficile* (16S) | 3 | 0.146 | 0.888 | 0.108 | 0.542 | 0.941 |
 | Obesity (16S) | 6 | 0.094 | 0.856 | 0.340 | 0.230 | 0.607 |
 | CRC (shotgun) | 9 | 0.058 | 0.583 | 0.440 | 0.130 | 0.408 |
 | HIV (16S) | 3 | 0.002 | 0.002 | 0.998 | 0.329 | 0.658 |
@@ -303,52 +344,132 @@ five cohorts" cannot tell whether the ±0.04 is heterogeneity that will persist 
 cohort or noise that would vanish with larger cohorts — and at these cohort counts, often
 neither can the analysis.
 
-Honest next-cohort intervals are consequently 1.12 to 3.47 times wider than the
-confidence interval usually reported (median ratio **2.29**; Figure 6).
+Honest next-cohort intervals are consequently wider than the confidence interval usually
+reported. For the interval this paper recommends — the naive $t$ prediction interval —
+the ratio to the naive confidence interval runs from **1.28 to 3.16** with a median of
+**2.33**, taken over the 42 task–family combinations as the mean across seeds of each
+combination, Paule–Mandel only (Figure 6). Every width statement in this paper names its
+procedure, and Table 2 reports all three side by side; the ratio for the random-effects PI,
+which §3.3 and §4 conclude under-covers and do not recommend, is 1.12 to 3.47 (median
+2.28).
 
 ### 3.3 The confidence interval is not a next-cohort statement, and gets worse with more cohorts (RQ1, RQ3; Figure 7, Table 3)
 
 On 552 real nested cohort hold-out evaluations per procedure, at nominal 95%:
 
-| Procedure | Coverage | 95% cluster bootstrap CI | Mean width |
-|---|---|---|---|
-| Naive CI for the mean | **0.611** | 0.482–0.734 | 0.195 |
-| Cohort percentile bootstrap | 0.645 | 0.529–0.755 | 0.192 |
-| Random-effects PI | 0.888 | 0.797–0.962 | 0.437 |
-| Random-effects PI (HKSJ) | 0.888 | 0.797–0.962 | 0.437 |
-| **Naive $t$ prediction interval** | **0.969** | 0.920–1.000 | 0.462 |
-| Next-cohort PI (assembled) | 0.976 | 0.935–1.000 | 0.589 |
+| Procedure | Target | Coverage | 95% cluster bootstrap CI | Mean width | Truncated at a bound |
+|---|---|---|---|---|---|
+| Naive CI for the mean | observed | **0.611** | 0.482–0.734 | 0.195 | 0.000 |
+| Cohort percentile bootstrap | observed | 0.645 | 0.529–0.755 | 0.192 | 0.000 |
+| Random-effects PI, logit scale | *true* | 0.862 | 0.750–0.955 | 0.417 | 0.000 |
+| Random-effects PI | *true* | 0.888 | 0.797–0.962 | 0.437 | 0.270 |
+| Random-effects PI (HKSJ) | *true* | 0.888 | 0.797–0.962 | 0.437 | 0.270 |
+| **Naive $t$ prediction interval** | observed | **0.969** | 0.920–1.000 | 0.462 | 0.225 |
+| **Naive $t$ PI, logit scale** | observed | **0.971** | 0.938–0.995 | 0.438 | 0.000 |
+| Next-cohort PI (assembled) | observed | 0.976 | 0.935–1.000 | 0.589 | 0.487 |
 
-The confidence intervals here resample **held-out cohorts**, not individual evaluations:
-the 552 evaluations are 24 cohorts each scored once per (model family, seed), so a Wilson
-interval over all 552 would treat those repeats as independent trials and be roughly three
-times too narrow (Supplementary §S1).
+**The Target column is not decoration.** The random-effects prediction intervals target
+$\theta_{K+1}$, the next cohort's *true* performance, omitting the new cohort's own sampling
+variance by construction [higgins2009reevaluation]; this design scores against a *measured*
+AUROC that contains it. Those rows are therefore the coverage of procedures answering a
+different question, reported for contrast and not as competitors, and ranking all eight in
+one column without that annotation is the error this paper is about. The prevalence
+baseline is excluded here and in every other coverage summary (§2, §3.1). The intervals
+resample **held-out cohorts**, not evaluations: the 552 evaluations are 24 cohorts scored
+once per (model family, seed), so a Wilson interval over all 552 would be about three times
+too narrow (Supplementary §S1).
 
-The decisive observation is not the pooled number but its trend with cohort count:
+**The logit-scale interval the cited literature actually prescribes.** [riley2016external]
+constructs the prediction interval for a $c$-statistic on the logit scale and
+[snell2018scale] identifies that scale as the one keeping the between-study $c$-statistic
+closest to normal. Evaluated here as a seventh and eighth arm, the logit-scale $t$
+prediction interval covers **0.971** [0.938–0.995] against the AUROC-scale interval's 0.969
+[0.920–1.000] — indistinguishable in coverage — while being **5% narrower** (0.438 against
+0.462) and, by construction, **never truncated at a bound** (0.000 against 0.225 clipped).
+**The width advantage does not replicate:** on the transcriptome corpus (§3.13) it covers
+0.891 against 0.906 and is *wider* (0.502 against 0.451). The scale therefore does not
+decide calibration. We keep the AUROC-scale interval as the default, because a reader can
+compute it in one line from quantities already in front of them, and recommend the
+logit-scale form where an interval that cannot degenerate to $[0,1]$ matters — by the
+truncation rates below, at $K \lesssim 4$. The logit-scale *random-effects* interval covers
+0.862 and 0.891 on the two corpora, against 0.888 and 0.870, and answers the TRUE-target
+question throughout (Supplementary §S2.3).
+
+**How much of this coverage was earned (RQ3; Table 15).** An interval truncated at 0 or 1
+cannot fail on the truncated side, so coverage cannot be read without the truncation rate.
+The assembled procedure's apparently perfect 1.000 at three cohorts is produced *entirely*
+by intervals that are the whole of $[0,1]$ — 100% truncated, 100% wider than 0.5 — as is the
+random-effects PI's. The naive $t$ prediction interval is truncated in 27.2% of its
+three-cohort intervals (46.7% wider than 0.5); the confidence interval never is, because it
+is never wide enough. **Below about four cohorts the recommended interval is not worth
+computing on the AUROC scale**: report the per-cohort estimates, $K$ and the decomposition,
+and say no interval is informative at that count — or use the logit-scale version.
+
+**Which way the misses fall.** The interval's centre is one cohort short of the model it is
+judged against (§2), so it is low by the deployment gain of §3.8 and the misses should be
+asymmetric upward. They are: 130 of the naive confidence interval's 215 misses (60.5%) fall
+above the upper bound, 137 of the bootstrap's 196 (69.9%) and 46 of the random-effects PI's
+62 (74.2%). This is a property of the design, and it means these real-data coverages are if
+anything *optimistic* about an interval used to forecast a deployed model.
+
+The pooled number also has a trend with cohort count, **but on real data that trend is
+perfectly confounded with task and must not be read as a cohort-count effect**:
 
 | cohorts used to build the interval | 3 | 4 | 5 | 8 |
 |---|---|---|---|---|
+| *the only task with this count* | Crohn's (16S) | CRC (16S) | Obesity (16S) | CRC (shotgun) |
 | Naive CI for the mean | 0.848 | 0.687 | 0.572 | **0.488** |
 | Cohort percentile bootstrap | 0.565 | 0.522 | 0.674 | 0.729 |
 | Naive $t$ prediction interval | 0.946 | 0.991 | 1.000 | 0.947 |
 
-**Collecting more cohorts makes the confidence interval a worse forecast of the next
-cohort, not a better one** — at eight cohorts it is wrong more often than it is right.
-This is the predicted mechanism made visible: the interval narrows towards the mean while
-next-cohort uncertainty stays at $\tau$. The percentile bootstrap over cohorts fails in
-the opposite direction and for a structural reason: resampling $K$ cohort estimates cannot
-produce an interval outside their observed range, so it is anticonservative exactly where
-$K$ is smallest.
+The nested design fixes the cohorts available to an interval at $K-1$ per task and no two
+tasks share a $K$, so **each column is one task** — a different disease, assay, feature
+space and heterogeneity. The alternative explanation is in §3.2's own table: the $K$=3
+column is Crohn's ($\hat\tau = 0.000$, noise share 1.000) and the $K$=8 column is shotgun
+CRC ($\hat\tau = 0.058$, $I^2 = 0.583$), so the task with the most cohorts is also the most
+heterogeneous, which would produce this pattern on its own. The submitted version called
+this table "the decisive observation"; it is not evidence for a cohort-count effect.
 
-The simulation with known ground truth (59 994 intervals across five settings with normal
+Two designs that *can* separate them follow, and both support the claim. First, within one
+task: building each interval from a random subset of $K'$ of the inner LOCO estimates E3
+already computed holds task, assay, feature space, model, seed and target fixed while
+varying only the cohort count (E15, Table 14). **The trend survives the de-confounding.** On
+the nine-cohort shotgun task the naive confidence interval falls monotonically from
+**0.823** at $K'$=3 through 0.734, 0.640, 0.570 and 0.540 to **0.488** at $K'$=8, while the
+naive $t$ prediction interval stays between 0.936 and 0.947 and the cohort bootstrap rises
+from 0.464 to 0.730; the same decline appears in obesity (0.843 → 0.705 → 0.572) and 16S
+CRC (0.861 → 0.687). The claim is right and the evidence first offered for it was not.
+Second, the simulation below, where $K$ varies at a fixed data-generating process.
+
+The percentile bootstrap over cohorts fails in the opposite direction and for a structural
+reason: resampling $K$ cohort estimates cannot produce an interval outside their observed
+range, so it is anticonservative exactly where $K$ is smallest.
+
+The simulation with known ground truth (79 992 intervals across five settings with normal
 between-cohort effects) agrees and extends the trend (Figure 8, Table 4). Coverage of the
 *true* next-cohort performance by the naive CI falls from 0.864 at $K=3$ to 0.762 at
 $K=12$; of the *observed* estimate, from 0.775 to **0.455**. It falls monotonically with
 heterogeneity too: 0.921 (homogeneous) to 0.706 (strong).
 
+**Does the confidence interval at least answer its own question? (RQ1; Table 13.)** The
+claim that it "answers a different question" has to be checked against *its* question too,
+and in the submitted version it was not: no result file recorded coverage of $\mu$. Each
+replicate now contributes one fresh-cohort oracle draw of $\mu$, the mean true AUROC over
+the population of cohorts for a model trained on $K-1$ cohorts. **The confidence interval
+under-covers $\mu$ as well, mildly and at every $K$**: 0.883, 0.896, 0.891 and 0.918 at
+$K$ = 3, 5, 8 and 12 against a nominal 0.95, reproduced independently by the AUROC-level
+simulator (0.874 to 0.907). This is the shortfall the cross-validation literature predicts
+— LOCO folds share training cohorts, so the fold estimates are positively dependent and the
+naive $t$ standard error is biased downward [bates2024cv] — and unlike the next-cohort
+shortfall it does **not** grow with $K$. The two failures are of different orders, 0.88–0.92
+for $\mu$ against **0.46–0.78** for the next cohort's measured AUROC, so the sentence this
+interval supports is "approximately right about the population of cohorts, badly wrong
+about the next one". The prediction intervals cover $\mu$ conservatively (0.966–1.000),
+as they must, being wider.
+
 **Is the simulation favourable by construction?** A random-effects interval assumes normal
 between-cohort effects and the simulator draws them that way, so we added two
-misspecification arms at the same heterogeneity (24 000 further intervals): Student $t_3$
+misspecification arms at the same heterogeneity (32 000 further intervals): Student $t_3$
 and a contaminated two-point mixture, both scaled to unit variance so any change reflects
 *shape*, not spread. Coverage barely moved — at most **1.3 percentage points** across the
 three shapes, over every procedure.
@@ -363,7 +484,7 @@ So we built the generator that does test it (Table 10). A binormal construction 
 the class separation achieving a requested per-cohort AUROC, $d_g = \sqrt{2}\,\Phi^{-1}
 (\theta_g)$, setting the between-cohort AUROC distribution directly at matched mean and
 spread. Realised kurtosis then spans **2.54** (bimodal) to **5.32** (heavy-tailed) against
-3.01 for the normal arm. Over 36 000 further evaluations **the recommended simple $t$
+3.01 for the normal arm. Over 48 000 further evaluations **the recommended simple $t$
 prediction interval moves by 0.004 across the three shapes** (0.929/0.930/0.933); the
 random-effects PI moves by 0.030 and the naive confidence interval by 0.049. The procedure
 the field uses is the one most sensitive to a distributional assumption it never states.
@@ -385,22 +506,39 @@ prediction interval over the per-cohort estimates, which any group can compute t
 
 A marginal ablation cannot establish that, because some *other* combination of the same
 components might do better. We therefore searched the whole space: the four switches give
-16 procedures, all evaluated against the simple $t$ interval on the same nested cohort
-hold-out design (10 368 evaluations over 24 held-out cohorts, 18 procedures; Table 11).
-The rule was fixed before the run — a combination beats the simple interval only if its
-coverage is closer to nominal **and** it is not wider, since width alone buys coverage.
+16 procedures, evaluated against the simple $t$ interval, its logit-scale counterpart and
+the naive confidence interval on the same nested cohort hold-out design — 19 procedures ×
+552 held-out-cohort evaluations over 24 cohorts, 10 488 in all (Table 11). The rule was
+fixed before the run: a combination beats the simple interval only if its coverage is
+closer to nominal **and** it is not wider, since width alone buys coverage. The
+deployment shift is held at the median over E8's **estimable** rows, $\delta = 0.0118$
+(§3.8), and a sensitivity sweep over $\delta \in \{0, 0.0030, 0.0118, 0.0245\}$ is
+released with the results.
 
-**No combination beats it.** Six variants do land closer to nominal — the best,
-`[hksj+s2new+delta]`, reaches 0.939 against the simple interval's 0.971 — but every one of
-them is wider, the best by 43% (0.631 vs 0.442). A reader who values nominal calibration
-above width may legitimately prefer one of those six, and we report them for that reason;
-a reader who wants the most coverage per unit width should use the simple interval, whose
-error is in the conservative direction. The naive confidence interval, which is what the
-field actually reports, covers 0.627. The HKSJ switch is again exactly inert: all **8**
-pairs of variants differing only in it are identical in both coverage and width, which is
-the algebraic identity of §3.5 confirmed across the whole space rather than at one point.
+**No combination beats it, and none even gets closer to nominal.** The simple $t$
+prediction interval covers 0.969 and is the closest of all 19 procedures to nominal; the
+closest *variant* reaches 0.976 and is 25.4% wider (0.579 against 0.462). The naive
+confidence interval, which is what the field actually reports, covers 0.611.
 
-### 3.5 Only one of the four components does any work (Figure 9, Table 5)
+**This reverses a sub-conclusion of the submitted version.** That version reported that
+"six variants do land closer to nominal", the best reaching 0.939, and invited a reader who
+values calibration over width to prefer one of them. There are no such variants. The six
+were exactly the six deployment-shift variants, and their apparent closeness was an
+artefact of the prevalence baseline, which E12's summary included and E3's had always
+excluded: that baseline's interval has width 0 at exactly 0.5 against a realised AUROC of
+exactly 0.5, so **without** a shift it is counted as covered 24 times out of 24 and **with**
+one as missed 24 times out of 24. The contamination ran in opposite directions for the two
+halves of the search, deflating precisely the shift-on variants, and that is what produced
+the ordering. With the baseline excluded, every coverage here matches Table 3 exactly where
+the two previously disagreed (0.969 and 0.611 against 0.971 and 0.627), and the shift moves
+coverage by 0.002 across the whole $\delta$ sweep. Component D does nothing at any magnitude
+the study measures — the submitted conclusion, reached for the wrong reason.
+
+The HKSJ switch is again exactly inert: all **8** pairs of variants differing only in it
+are identical in both coverage and width, which is the algebraic identity of §3.5
+confirmed across the whole space rather than at one point.
+
+### 3.5 Only one of the four components does any work, and it is a choice of estimand (Figure 9, Table 5)
 
 The $2^4$ ablation in simulation isolates each switch (coverage of the observed
 next-cohort estimate; coverage of the true next-cohort performance; mean width):
@@ -411,6 +549,14 @@ next-cohort estimate; coverage of the true next-cohort performance; mean width):
 | B: HKSJ standard error | 0.9252 / 0.9772 / 0.3569 | 0.9253 / 0.9772 / 0.3572 | **none** |
 | C: new cohort's sampling variance | 0.867 / 0.955 / 0.291 | 0.984 / 0.999 / 0.423 | **the one that matters** |
 | D: deployment shift | 0.926 / 0.978 / 0.358 | 0.925 / 0.976 / 0.357 | negligible |
+
+**Component C is not an empirical tuning win; it is which estimand the interval targets.**
+With the new cohort's sampling variance on, the procedure targets $\hat\theta_{K+1}$, the
+AUROC a finite new cohort would report, which is what both designs score against; with it
+off it targets $\theta_{K+1}$, the new cohort's true performance, and is then correctly
+narrower. The 0.867 → 0.984 jump is the estimand being redefined, and reading it as a
+component that "works" would be the conflation this paper is about. The same applies to the
+random-effects prediction intervals, marked TRUE in Table 3 for that reason.
 
 Component B has *no* effect, to four decimal places, and this is not a numerical accident.
 Under a Paule–Mandel $\tau^2$ the HKSJ standard error is **algebraically identical** to the
@@ -433,16 +579,21 @@ difference detectable with 80% power is:
 
 | cohorts $K$ | 3 | 5 | 8 | 9 | 12 | 20 |
 |---|---|---|---|---|---|---|
-| minimum detectable $\Delta$AUROC | **0.175** | 0.090 | 0.065 | 0.060 | 0.050 | 0.035 |
+| paired $t$-test (primary) | **0.170** | 0.085 | 0.060 | 0.055 | 0.045 | 0.035 |
+| random-effects HKSJ test | 0.175 | 0.090 | 0.065 | 0.060 | 0.050 | 0.035 |
 
-Equivalently, 80% power requires **54 cohorts** to detect a 0.02 AUROC difference, 11 for
-0.05 and 5 for 0.10.
+The submitted version printed only the second row without naming its test. We report both,
+with the paired $t$-test as primary because it is the one that holds its nominal level
+(below); they agree to within 0.005 everywhere, so the design conclusion does not depend on
+the choice. Equivalently, 80% power requires **53 cohorts** (54 by the random-effects test)
+to detect a 0.02 AUROC difference, 11 for 0.05 and 5 for 0.10.
 
 Set against the differences actually observed: across 312 model-family pairs (every pair
 of the eight families, in each of the six tasks, at every seed each family was run with)
 the median absolute difference is 0.031, and **86% of the observed differences fall below
-the difference detectable at their own cohort count** (93.3% at $K=3$, 82.7% at $K=5$,
-75.0% at $K=9$). Only 27 of 312 comparisons are significant after Benjamini–Hochberg
+the difference detectable at their own cohort count** by the paired $t$-test (93.3% at
+$K=3$, 80.8% at $K=5$, 75.0% at $K=9$; 86.1% overall by the random-effects test, so this
+too is insensitive to the choice). Only 27 of 312 comparisons are significant after Benjamini–Hochberg
 correction by the paired $t$-test, and 16 of 312 by the random-effects test.
 
 Two tests behave very differently at small $K$, evaluated at the same measured
@@ -450,8 +601,13 @@ $\tau_d = 0.0178$. The paired $t$-test holds its nominal level throughout (type-
 0.041–0.051 across $K$). The random-effects test is severely conservative exactly where it
 is most needed: its type-I error is **0.000 at $K=3$** (0 of 2000 simulated null datasets
 rejected), rising only to 0.013 at $K=8$, 0.039 at $K=30$ and 0.045 at $K=50$ — it does not
-reach the nominal 5% anywhere in the grid, with correspondingly negligible power. A test
-that never rejects is not a conservative choice; it is an uninformative one.
+reach the nominal 5% anywhere in the grid. The power cost at $K=3$ is severe but not, as
+the submitted version said, "negligible": 0.006 against the paired test's 0.160 at
+$\Delta = 0.05$ and 0.176 against 0.458 at $\Delta = 0.10$, converging only at
+$\Delta = 0.15$ (0.652 against 0.726) — five times the median observed difference of 0.031.
+So the random-effects test is not useless at small $K$; it is unusable at the effect sizes
+this literature actually tests. A test that essentially never rejects where the real
+questions live is not a conservative choice; it is an uninformative one.
 
 An independent route to the same conclusion costs nothing to check. Changing only the
 random seed moves a fold's AUROC by up to **0.089** for random forest and **0.061** for
@@ -460,8 +616,11 @@ difference between learners.**
 
 ### 3.7 Robustness (E7; full detail in Supplementary §S2)
 
-The decomposition does not depend on the variance estimator: median $\hat\tau$ is 0.0306
-(DeLong), 0.0314 (bootstrap), 0.0317 (Hanley–McNeil) [hanley1982]. It is sensitive, as it
+The decomposition does not depend on the variance estimator: across the 60 configurations
+in which every other setting is held fixed and only the within-cohort variance estimator
+changes, median $\hat\tau$ is 0.0572 (DeLong), 0.0581 (bootstrap) and 0.0583
+(Hanley–McNeil) [hanley1982], and the largest paired difference from DeLong in any single
+configuration is 0.0133 (Supplementary §S2.1). It is sensitive, as it
 should be, to choices that change the data: the rank transform gives a higher median
 $\hat\tau$ (0.058) than log (0.029) or CLR (0.034); the prevalence filter moves it from
 0.087 unfiltered to 0.000 at 20%; and subsampling every cohort to $n=50$ drives the noise
@@ -471,7 +630,10 @@ $I^2$, which is scale-free, agrees almost exactly across scales (Spearman 0.992)
 
 Two specific threats were checked and dismissed. **Tuning:** E3 measures coverage at
 default hyperparameters while E1 reports tuned models, but paired by task–family,
-$\hat\tau$ is **identical in 7 of 12 combinations** and changes by at most 0.0107.
+$\hat\tau$ is **identical in 7 of 12 combinations** and changes by at most 0.0107. The
+twelve are two representative families (L2 logistic regression and random forest) across
+the six tasks, not a sample of the 42 task–family combinations; the restriction is a cost
+constraint, because nested selection multiplies the number of fits by the grid size.
 **Harmonisation:** aligning cohorts on the union of genera makes a median third to half of
 columns all-zero in any one cohort, but restricting to the core set present everywhere
 *raises* $\hat\tau$ (0.0141 → 0.0340) rather than lowering it, so the heterogeneity is
@@ -485,12 +647,16 @@ The log-linear extrapolation recovers this well at $K \ge 5$ (estimated 0.0100 a
 true 0.0082 at $K=5$; 0.0041 against 0.0045 at $K=8$; 0.0020 against 0.0015 at $K=12$) but
 is **not estimable at $K=3$**, which is exactly where the bias is largest.
 
-On real data the estimate is available for 8 of 12 task–family combinations (the two
-three-cohort tasks are excluded) and is small and noisy: median **+0.0118**, range
-**−0.0139 to +0.0417**, with two of the eight negative. We therefore report the
-deployment gap as real in direction but too noisy at these cohort counts to be worth
-correcting for, and we do not recommend applying the correction — consistent with
-component D contributing nothing in the ablation (§3.5).
+On real data the estimate is available for 8 of 12 task–family combinations and is small
+and noisy: median **+0.0118**, range **−0.0139 to +0.0417**, two of the eight negative. The
+twelve are **two representative families (L2 logistic regression and random forest) across
+the six tasks**, not twelve of the 42 — RQ5 rests on a quarter of the model families, which
+is a limitation, not a sample (§4, (xii)). The four missing values are the two three-cohort
+tasks, where the one-step extrapolation does not exist; they are recorded as not estimable
+rather than zero, which matters because a median counting them as zero would be 0.0030, a
+factor of four low (§3.4). We therefore report the deployment gap as real in direction but
+too noisy at these cohort counts to correct for, consistent with component D moving
+coverage very little once tested at the magnitude actually measured.
 
 ### 3.9 Which cohorts fall outside, and what it costs (Figure 12, Figure 13, Table 8)
 
@@ -499,8 +665,8 @@ the held-out cohort is from the rest: the point-biserial correlation between cov
 Bray–Curtis distance of the cohort centroid to the remaining cohorts is −0.309
 ($p < 10^{-4}$) for the assembled procedure and −0.266 ($p < 10^{-4}$) for the naive $t$
 PI. Cohort size and sequencing depth are weaker and inconsistent correlates. The single
-hardest cohort is US-CRC-2 in the shotgun task (coverage 0.435; $n=56$; the largest
-Bray–Curtis distance to the rest, 0.486).
+hardest cohort is US-CRC-2 in the shotgun task (coverage 0.478 averaged over all eight
+procedures; $n=56$; the largest Bray–Curtis distance to the rest, 0.486).
 
 All of this is computationally free. Building one interval takes 0.1–0.2 ms for every
 procedure except the bootstrap (24 ms), which is 0.0008%–0.004% of the model-fitting time
@@ -527,15 +693,15 @@ cohorts (§3.3); for calibration the same exercise would be worse still. We repo
 direction rather than developing it, because the decomposition machinery used here depends
 on DeLong's closed-form within-cohort variance, which exists for AUROC and not for the Brier
 score — building the equivalent for calibration is a separate piece of work and we do not
-claim to have done it. (Brier is missing for the RBF-SVM folds — 29 of 690 — because that
+claim to have done it. (Brier is missing for the RBF-SVM folds — 29 of the 690 non-trivial folds (§3.1) — because that
 estimator provides a decision function rather than calibrated probabilities under the
 scikit-learn version pinned here; AUROC, being rank-based, is unaffected.)
 
 ### 3.11 A finding that constrains how these cohorts should be used
 
 Every model family transfers **below chance** on the HIV task: LOCO AUROC 0.345–0.446
-averaged over folds, individual folds as low as 0.222, only 4 of 69 fold evaluations above
-0.5, consistently across all seven non-trivial families and all three held-out cohorts. A
+averaged over folds, individual folds as low as 0.222, only 4 of its 69 non-trivial fold evaluations above
+0.5 (23 model–seed combinations × 3 cohorts; §3.1), consistently across all seven non-trivial families and all three held-out cohorts. A
 model trained on two of these cohorts systematically ranks cases *below* controls in the
 third. This is neither noise nor a pipeline bug: the same code transfers sensibly on the
 other five tasks. The explanation is documented in the source literature — in these
@@ -560,31 +726,46 @@ too noisy to correct for (§3.8).
 ### 3.13 None of this is a property of 16S data (E13; Figure 14, Table 12)
 
 Every result above comes from gut microbiome cohorts, so the obvious objection is that we
-are describing sparse compositional count data rather than multi-cohort evaluation. We
-tested that on a corpus sharing none of its features: six whole-blood microarray cohorts
+describe sparse compositional count data rather than multi-cohort evaluation. We tested
+that on a corpus sharing none of its features: six whole-blood microarray cohorts
 for active tuberculosis (GPL10558, 47231 shared probes, $n$ = 157-300) from Malawi, South
 Africa, Kenya and the UK, adults and children, HIV prevalence 0-52%
 [kaforou2013tb, anderson2014childhood, blankley2016signature, barrett2013geo]. Dense
 continuous expression replaces sparse counts; country and age replace sequencing protocol
 as the reason cohorts differ.
 
-The task is harder and *more* heterogeneous than the microbiome tasks: median LOCO AUROC
-0.788, median $\hat\tau$ **0.0605** against 0.0306, median $I^2$ **0.856**, noise share
-**0.216** — here heterogeneity dominates sampling noise, where in the 16S corpus the two
-were comparable. The prediction interval is 2.48 times the confidence interval's width.
+The task is harder, and the **composition** of its cross-cohort spread is different.
+Median LOCO AUROC is 0.788 (against 0.716 over the microbiome corpus's 42 task–family
+combinations); median $\hat\tau$ is **0.0605**, **not** materially larger than the
+microbiome corpus's 0.0591 computed the same way (Paule–Mandel, AUROC scale, baseline
+excluded, median over task–family combinations). An earlier version called this corpus
+"more heterogeneous" on the strength of a comparison against a stale figure from a
+superseded E7 run (§S4); on the like-for-like comparison the two $\hat\tau$ are **close to
+equal** and that part of the claim does not survive. What replicates, and is the part that
+matters, is the *mix*: median $I^2$ **0.867** against 0.570 and noise share **0.216**
+against 0.485 — between-cohort heterogeneity dominates sampling noise here, where in the 16S
+corpus the two are comparable: the same $\hat\tau$ reached with much less noise around it.
+The naive $t$ prediction interval is 2.48 times the confidence interval's width.
 
-Across 138 held-out-cohort evaluations the ordering of the six procedures is unchanged
-(Figure 14). The naive confidence interval covers the realised next-cohort AUROC **0.783**
-of the time [0.601-0.920] at nominal 95%; the naive $t$ prediction interval 0.906
-[0.804-1.000]; the assembled interval 0.964; the cohort bootstrap is worst at 0.667. The
-random-effects interval is again **exactly identical** with and without HKSJ, as §3.5
-requires. With six cohorts the bootstrap intervals are wide and we claim no precision for
-the point estimates — the claim is the ordering and the direction, and both replicate.
+Across 138 held-out-cohort evaluations **the grouping of the procedures is unchanged — the
+prediction intervals above the random-effects intervals above the confidence interval and
+the bootstrap — the confidence interval again under-covers, and the two weakest procedures
+exchange places** (Figure 14). The naive confidence interval covers the
+realised next-cohort AUROC **0.783** of the time [0.601-0.920] at nominal 95%; the naive
+$t$ prediction interval 0.906 [0.804-1.000]; its logit-scale form 0.891; the assembled
+interval 0.964; the random-effects interval 0.870. The cohort bootstrap is **worst here, at
+0.667**, where on
+the microbiome corpus it is second-worst (0.645) and the confidence interval is last. The
+random-effects interval is again
+**exactly identical** with and without HKSJ, as §3.5 requires. With six cohorts the
+bootstrap intervals are wide and we claim no precision for the point estimates.
 
 One difference cuts against us: the confidence interval under-covers *less* badly here
-(0.783 against 0.611). With $K=6$ and $\hat\tau$ twice as large it is wider relative to
-the spread it must contain. The gap to nominal is still 0.167, and it still answers a
-different question than the one asked.
+(0.783 against 0.611, or against 0.572 at the matched cohort count of five inner cohorts).
+We have no mechanism the data supports — the transcriptome confidence interval is in fact
+**narrower** at that matched count (0.210 against 0.254), so the explanation previously
+given, that a larger $\hat\tau$ made it wider relative to the spread, is wrong in both
+halves. We record that rather than invent a replacement. The gap to nominal is still 0.167.
 
 ## 4 Discussion
 
@@ -614,8 +795,11 @@ $\bar\theta$ their mean and $s$ their sample standard deviation, report
 
 $$\bar\theta \;\pm\; t_{K-1,\,1-\alpha/2}\; s\sqrt{1 + 1/K}$$
 
-as the interval for the next cohort, instead of (or beside) the confidence interval
-$\bar\theta \pm t_{K-1,1-\alpha/2}\, s/\sqrt{K}$. The two differ only by
+as the interval for the next cohort, **instead of** the confidence interval
+$\bar\theta \pm t_{K-1,1-\alpha/2}\, s/\sqrt{K}$. An earlier version said "instead of (or
+beside)"; the "or beside" is withdrawn, because §3.3 shows the confidence interval is
+mildly anticonservative even for the population mean it targets (0.88–0.92 against a
+nominal 0.95 across $K$ = 3–12). The two differ only by
 $\sqrt{K+1}$, so no new quantity is needed and nothing has to be re-run. Alongside it,
 report $\hat\tau^2$ and the mean within-cohort sampling variance
 $\bar s^2 = K^{-1}\sum_g s_g^2$, taking $s_g^2$ from DeLong on the held-out cohort's
@@ -628,9 +812,19 @@ $\hat\tau^2$ is badly determined at realistic cohort counts — exactly zero in 
 fits here, an artefact of small $K$ rather than evidence of homogeneity. The interval
 above never forms $\hat\tau^2$ at all: it uses only $s$, whose uncertainty the $t$
 quantile absorbs by construction. Heterogeneity enters only through the diagnostics
-reported beside it, where a noisy estimate is reported as noisy rather than acted on. The
-procedures that *do* depend on $\hat\tau^2$ are the random-effects ones, and they are the
-ones that under-covered, on the microbiome and the transcriptomic corpora alike.
+reported beside it, where a noisy estimate is reported as noisy rather than acted on.
+
+**Why the random-effects prediction intervals under-covered, and why it is not
+$\hat\tau^2$'s fault.** An earlier version attributed their shortfall to a badly determined
+$\hat\tau^2$. That is the wrong mechanism, and saying so matters in a paper about estimand
+discipline. The interval of [higgins2009reevaluation] targets $\theta_{K+1}$, the next
+cohort's *true* performance, omitting the new cohort's sampling variance
+$s^2_{\text{new}}$ **by construction**, and both designs here score against a *measured*
+AUROC that carries it. Its 0.888 and 0.870 are the coverage of a procedure answering a
+different question, as §3.5's ablation confirms: adding $s^2_{\text{new}}$ alone moves
+coverage of the observed estimate from 0.867 to 0.984, while the HKSJ standard error
+changes it by less than $10^{-3}$. Tables 3 and 12 now carry a Target column, because one
+coverage column that ranks these together compares answers to different questions.
 
 **Why a negative result about our own procedure is the useful one.** We assembled a
 next-cohort interval from published components expecting it to beat the naive one. It did
@@ -645,21 +839,19 @@ three-cohort tasks — where the problem is most acute — contribute to the dec
 not to the real-data coverage analysis. (iii) The eight families include no neural network;
 at these sample sizes boosting and regularised linear models are the appropriate strong
 baselines for tabular data, and §3.6 shows between-family differences are mostly
-undetectable here anyway. (iv) Two assays, not many. §3.13 replicates the whole comparison on six
-blood-transcriptome cohorts, and the simulations (§3.3) contain no omics structure at all,
-so the finding is not an artefact of 16S data. But six cohorts give wide cluster-bootstrap
-intervals, all three corpora are case–control, and we have not tested proteomic, imaging or
-electronic-health-record cohorts, where the batch structure differs again. (v) Each dataset's processing pipeline is fixed by its authors, so cross-cohort
+undetectable here anyway. (iv) Two assays, not many. §3.13 replicates the comparison on six blood-transcriptome
+cohorts and the simulations contain no omics structure, so the finding is not an artefact
+of 16S data; but six cohorts give wide intervals, all three corpora are case–control, and
+proteomic, imaging and electronic-health-record cohorts are untested. (v) Each dataset's processing pipeline is fixed by its authors, so cross-cohort
 differences include their processing decisions — representative of real re-analysis
 practice, but not a controlled variable. (vi) Subject-level overlap can be checked only at
 the level of identifiers the sources publish. (vii) Within-cohort batch structure cannot be
 assessed, as sequencing-run identifiers are not published consistently, so some of what we
 attribute to between-cohort heterogeneity may be within-cohort batch effect
-[gibbons2018batch]. (viii) The four absences in §1 rest on a keyword search, not a
-systematic review. It is reproducible — queries, counts and retrieved titles are in the
-repository with our reading of each, and no record refutes any of the four — but keyword
-recall is unknown and one search returned only five records, as consistent with a narrow
-query as with a real absence. (ix) "The next cohort" is a draw from the same population as
+[gibbons2018batch]. (viii) The four absences in §1 rest on a reproducible keyword search, not a systematic
+review: queries, counts and retrieved titles are in the repository and no record refutes
+any of the four, but keyword recall is unknown and one search returned only five records,
+as consistent with a narrow query as with a real absence. (ix) "The next cohort" is a draw from the same population as
 the $K$ observed. A clinician wants performance at *their* institution, which is not an
 exchangeable draw from published research cohorts. §3.9 points the same way: coverage
 degrades with compositional distance from the training cohorts ($r = -0.309$), so a site
@@ -669,7 +861,16 @@ AUROC-level simulator must clip at the bounds of the AUROC scale, so the heavy-t
 loses a little spread (realised SD 0.067 against 0.075; 1.4% of draws clipped), which makes
 that arm mildly easier to cover and our stability result there slightly optimistic.
 (xi) $\hat\tau = 0$ at small $K$ should never be read as "homogeneous"; the test has
-little power there, and we flag this wherever the value appears.
+little power there, and we flag this wherever the value appears. (xii) RQ5 — the
+deployment gap — rests on **two of the eight model families** (L2 logistic regression and
+random forest) across the six tasks, because the learning-curve estimate needs $O(K^2)$
+extra fits; the "12 task–family combinations" of §3.8 are those two families, not twelve of
+the 42, so read the direction as established for two representative learners.
+(xiii) The within-task analysis (Table 14) isolates the interval's cohort-count dependence
+at a fixed target; it is not a simulation of running the study at smaller $K$, since a
+model trained on three cohorts would also be a worse model. E4, where $K$ varies end to
+end, includes that second effect. (xiv) $\mu$ is unobservable on real data, so Table 13 is
+a simulation result only, and its $\mu$ carries a small Monte-Carlo error.
 
 **Conclusion.** Leave-one-cohort-out cross-validation is the right protocol, summarised
 with the wrong statistics. The mean and its confidence interval describe a population of

@@ -1,45 +1,105 @@
 {
- "figures": {
+ "e2": {
   "status": "ok",
-  "seconds": 9.8,
+  "seconds": 0.8,
   "result": {
-   "figures": {
-    "made": [
-     "fig_design",
-     "fig_cohorts",
-     "fig_forest",
-     "fig_decomposition",
-     "fig_ci_vs_pi",
-     "fig_coverage_real",
-     "fig_coverage_sim",
-     "fig_ablation",
-     "fig_power",
-     "fig_optimism",
-     "fig_learning_curve",
-     "fig_error_analysis",
-     "fig_efficiency",
-     "fig_transcriptome_replication"
-    ],
-    "skipped": []
-   },
-   "tables": {
-    "made": [
-     "table_cohorts",
-     "table_decomposition",
-     "table_coverage_real",
-     "table_coverage_sim",
-     "table_ablation",
-     "table_design",
-     "table_efficiency",
-     "table_deployment_delta",
-     "table_auroc_level",
-     "table_component_search",
-     "table_transcriptome_replication"
-    ],
-    "skipped": []
-   }
+   "decomposition_rows": 432,
+   "optimism_rows": 144
   }
  },
- "_total_seconds": 9.8,
+ "e8": {
+  "status": "ok",
+  "seconds": 414.9,
+  "result": {
+   "curve_rows": 1820,
+   "delta_rows": 12,
+   "paths": [
+    "/home/user/2026_end_1/Target_Journal_Submission/results/e8_learning_curve.csv",
+    "/home/user/2026_end_1/Target_Journal_Submission/results/e8_deployment_delta.csv"
+   ]
+  }
+ },
+ "e3": {
+  "status": "ok",
+  "seconds": 491.2,
+  "result": {
+   "rows": 4608,
+   "summary_rows": 8
+  }
+ },
+ "e15": {
+  "status": "ok",
+  "seconds": 202.8,
+  "result": {
+   "rows": 232576,
+   "tasks": 4
+  }
+ },
+ "e12": {
+  "status": "ok",
+  "seconds": 426.9,
+  "result": {
+   "procedures": 19,
+   "evaluations": 13248,
+   "evaluations_summarised": 10488,
+   "beat_naive_pi": [],
+   "delta_used": 0.011751734005
+  }
+ },
+ "e13": {
+  "status": "ok",
+  "seconds": 1221.4,
+  "result": {
+   "table": "/home/user/2026_end_1/Target_Journal_Submission/results/e13_tb_summary.csv",
+   "n_eval": 1152
+  }
+ },
+ "e4": {
+  "status": "ok",
+  "seconds": 695.2,
+  "result": {
+   "rows": 111992
+  }
+ },
+ "e11": {
+  "status": "ok",
+  "seconds": 287.9,
+  "result": {
+   "rows": 48000,
+   "settings": 3,
+   "Ks": [
+    3,
+    5,
+    8,
+    12
+   ],
+   "reps": 500
+  }
+ },
+ "e6": {
+  "status": "ok",
+  "seconds": 537.3,
+  "result": {
+   "pairs": 312,
+   "power_points": 320,
+   "tau_d_real": 0.017836644997740063,
+   "s2_d_real": 0.0023230430671962463
+  }
+ },
+ "e9": {
+  "status": "ok",
+  "seconds": 0.3,
+  "result": {
+   "rows": 4608
+  }
+ },
+ "e10": {
+  "status": "ok",
+  "seconds": 96.5,
+  "result": {
+   "rows": 96
+  }
+ },
+ "_total_seconds": 4375.2,
  "_mode": "full"
 }

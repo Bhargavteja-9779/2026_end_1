@@ -8,9 +8,9 @@
 | Obesity (16S)                | Random forest          |   6 |          0.661 |          0.644 |  -0.076 |  -0.014 |                    |
 | Crohn's disease (16S)        | L2 logistic regression |   4 |          0.689 |          0.748 |   0.145 |   0.042 |                    |
 | Crohn's disease (16S)        | Random forest          |   4 |          0.707 |          0.723 |   0.039 |   0.011 |                    |
-| C. difficile infection (16S) | L2 logistic regression |   3 |        nan     |        nan     | nan     |   0.000 | K<4: not estimable |
-| C. difficile infection (16S) | Random forest          |   3 |        nan     |        nan     | nan     |   0.000 | K<4: not estimable |
-| HIV (16S)                    | L2 logistic regression |   3 |        nan     |        nan     | nan     |   0.000 | K<4: not estimable |
-| HIV (16S)                    | Random forest          |   3 |        nan     |        nan     | nan     |   0.000 | K<4: not estimable |
+| C. difficile infection (16S) | L2 logistic regression |   3 |        nan     |        nan     | nan     | nan     | K<4: not estimable |
+| C. difficile infection (16S) | Random forest          |   3 |        nan     |        nan     | nan     | nan     | K<4: not estimable |
+| HIV (16S)                    | L2 logistic regression |   3 |        nan     |        nan     | nan     | nan     | K<4: not estimable |
+| HIV (16S)                    | Random forest          |   3 |        nan     |        nan     | nan     | nan     | K<4: not estimable |
 | Colorectal cancer (shotgun)  | L2 logistic regression |   9 |          0.735 |          0.733 |  -0.009 |  -0.001 |                    |
 | Colorectal cancer (shotgun)  | Random forest          |   9 |          0.804 |          0.811 |   0.051 |   0.006 |                    |

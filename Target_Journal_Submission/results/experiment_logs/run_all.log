@@ -359,3 +359,47 @@ TypeError: _inner_select() takes 5 positional arguments but 6 were given
 2026-12-24 13:55:34,929 run_all INFO mode=full tasks=['crc_16s', 'ob_16s', 'ibd_16s', 'cdi_16s', 'hiv_16s', 'wirbel_crc_species'] models=['prevalence', 'logreg_l2', 'logreg_l1', 'elasticnet', 'random_forest', 'gradient_boost', 'svm_rbf', 'knn'] seeds=[0, 1, 2, 3, 4]
 2026-12-24 13:55:34,929 run_all INFO === stage figures ===
 2026-12-24 13:55:44,719 run_all INFO stage figures finished in 9.8s
+2026-12-30 10:34:07,560 run_all INFO mode=quick tasks=['cdi_16s', 'crc_16s'] models=['prevalence', 'logreg_l2', 'random_forest'] seeds=[0]
+2026-12-30 10:34:07,611 run_all INFO === stage e3 ===
+2026-12-30 10:34:13,874 run_all INFO stage e3 finished in 6.3s
+2026-12-30 10:34:13,874 run_all INFO === stage e15 ===
+2026-12-30 10:34:14,397 run_all INFO stage e15 finished in 0.5s
+2026-12-30 10:34:14,398 run_all INFO === stage e8 ===
+2026-12-30 10:34:40,458 run_all INFO stage e8 finished in 26.1s
+2026-12-30 10:34:40,458 run_all INFO === stage e12 ===
+2026-12-30 10:34:44,314 run_all INFO stage e12 finished in 3.9s
+2026-12-30 10:34:44,314 run_all INFO === stage e13 ===
+2026-12-30 10:36:26,161 run_all INFO stage e13 finished in 101.8s
+2026-12-30 10:36:26,161 run_all INFO === stage e4 ===
+2026-12-30 10:36:35,981 run_all INFO stage e4 finished in 9.8s
+2026-12-30 10:36:35,981 run_all INFO === stage e11 ===
+2026-12-30 10:36:42,473 run_all INFO stage e11 finished in 6.5s
+2026-12-30 10:36:42,473 run_all INFO === stage e6 ===
+2026-12-30 10:36:46,187 run_all INFO stage e6 finished in 3.7s
+2026-12-30 10:36:46,187 run_all INFO === stage e9 ===
+2026-12-30 10:36:46,241 run_all INFO stage e9 finished in 0.1s
+2026-12-30 10:36:46,241 run_all INFO === stage e10 ===
+2026-12-30 10:36:47,115 run_all INFO stage e10 finished in 0.9s
+2026-12-30 10:37:06,153 run_all INFO mode=full tasks=['crc_16s', 'ob_16s', 'ibd_16s', 'cdi_16s', 'hiv_16s', 'wirbel_crc_species'] models=['prevalence', 'logreg_l2', 'logreg_l1', 'elasticnet', 'random_forest', 'gradient_boost', 'svm_rbf', 'knn'] seeds=[0, 1, 2, 3, 4]
+2026-12-30 10:37:06,153 run_all INFO === stage e2 ===
+2026-12-30 10:37:06,923 run_all INFO stage e2 finished in 0.8s
+2026-12-30 10:37:06,923 run_all INFO === stage e8 ===
+2026-12-30 10:44:01,864 run_all INFO stage e8 finished in 414.9s
+2026-12-30 10:44:01,864 run_all INFO === stage e3 ===
+2026-12-30 10:52:13,041 run_all INFO stage e3 finished in 491.2s
+2026-12-30 10:52:13,041 run_all INFO === stage e15 ===
+2026-12-30 10:55:35,834 run_all INFO stage e15 finished in 202.8s
+2026-12-30 10:55:35,835 run_all INFO === stage e12 ===
+2026-12-30 11:02:42,752 run_all INFO stage e12 finished in 426.9s
+2026-12-30 11:02:42,753 run_all INFO === stage e13 ===
+2026-12-30 11:23:04,141 run_all INFO stage e13 finished in 1221.4s
+2026-12-30 11:23:04,141 run_all INFO === stage e4 ===
+2026-12-30 11:34:39,344 run_all INFO stage e4 finished in 695.2s
+2026-12-30 11:34:39,345 run_all INFO === stage e11 ===
+2026-12-30 11:39:27,276 run_all INFO stage e11 finished in 287.9s
+2026-12-30 11:39:27,276 run_all INFO === stage e6 ===
+2026-12-30 11:48:24,600 run_all INFO stage e6 finished in 537.3s
+2026-12-30 11:48:24,600 run_all INFO === stage e9 ===
+2026-12-30 11:48:24,866 run_all INFO stage e9 finished in 0.3s
+2026-12-30 11:48:24,866 run_all INFO === stage e10 ===
+2026-12-30 11:50:01,336 run_all INFO stage e10 finished in 96.5s

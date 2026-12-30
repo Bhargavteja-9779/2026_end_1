@@ -1,0 +1,12 @@
+**Table 15. What the real-data coverage of Table 3 is made of. An interval truncated at 0 or 1 cannot fail on that side, and an interval wider than 0.5 AUROC is close to uninformative, so a coverage figure cannot be read without both rates. Miss direction is a check on the design: the interval is centred on LOCO estimates from models trained on |S|-1 cohorts while the target comes from a model trained on all of S, so the centre is low by the measured one-step deployment gain and misses should fall above the upper bound more often than below the lower one.**
+
+| Procedure                                   | Target   |   Coverage |   Mean width |   Truncated at a bound |   Width > 0.5 |   Misses above |   Misses below |   Share of misses above |
+|:--------------------------------------------|:---------|-----------:|-------------:|-----------------------:|--------------:|---------------:|---------------:|------------------------:|
+| Naive CI for the mean                       | OBSERVED |      0.611 |        0.195 |                  0.000 |         0.018 |            130 |             85 |                   0.605 |
+| Cohort percentile bootstrap                 | OBSERVED |      0.645 |        0.192 |                  0.000 |         0.000 |            137 |             59 |                   0.699 |
+| Random-effects PI, logit scale              | TRUE     |      0.862 |        0.417 |                  0.000 |         0.332 |             63 |             13 |                   0.829 |
+| Random-effects PI                           | TRUE     |      0.888 |        0.437 |                  0.270 |         0.353 |             46 |             16 |                   0.742 |
+| Random-effects PI (HKSJ)                    | TRUE     |      0.888 |        0.437 |                  0.270 |         0.353 |             46 |             16 |                   0.742 |
+| Naive t prediction interval                 | OBSERVED |      0.969 |        0.462 |                  0.225 |         0.332 |              6 |             11 |                   0.353 |
+| Naive t PI, logit scale                     | OBSERVED |      0.971 |        0.438 |                  0.000 |         0.286 |              9 |              7 |                   0.562 |
+| Next-cohort PI (assembled; not recommended) | OBSERVED |      0.976 |        0.589 |                  0.487 |         0.565 |              1 |             12 |                   0.077 |

@@ -121,16 +121,28 @@ def run(cfg: Config) -> dict:
     grid = pd.DataFrame(out)
     p1 = save_table(grid, "e6_power_grid")
 
+    # Minimum detectable difference and required cohort count, for BOTH tests.
+    #
+    # These were previously computed only under `random_effects_hksj`, and the test was
+    # named in the result file but nowhere in the manuscript. That is the wrong default:
+    # the same section shows the random-effects test does not reach its nominal level
+    # anywhere in this grid, and the 27-of-312 significance count is from the paired t.
+    # Quoting an MDE from a test the paper tells readers not to use, without saying so,
+    # is not defensible, and running both costs one extra Monte-Carlo sweep.
+    tests = ("paired_t", "random_effects_hksj")
     design = []
     for td in tau_grid:
-        for k in ([3, 5, 8, 9, 12, 20] if cfg.mode == "full" else [5]):
-            design.append({**minimum_detectable_effect(
-                k, td, s2_d_real, power=0.8, alpha=cfg.alpha,
-                n_sim=max(cfg.n_sim_power // 2, 200), seed=11_000 + k)})
-        for mu in ([0.02, 0.05, 0.10] if cfg.mode == "full" else [0.05]):
-            design.append({**cohorts_required(
-                mu, td, s2_d_real, power=0.8, alpha=cfg.alpha,
-                n_sim=max(cfg.n_sim_power // 2, 200), seed=12_000)})
+        for test in tests:
+            for k in ([3, 5, 8, 9, 12, 20] if cfg.mode == "full" else [5]):
+                design.append({**minimum_detectable_effect(
+                    k, td, s2_d_real, power=0.8, alpha=cfg.alpha,
+                    n_sim=max(cfg.n_sim_power // 2, 200), seed=11_000 + k, test=test),
+                    "test": test})
+            for mu in ([0.02, 0.05, 0.10] if cfg.mode == "full" else [0.05]):
+                design.append({**cohorts_required(
+                    mu, td, s2_d_real, power=0.8, alpha=cfg.alpha,
+                    n_sim=max(cfg.n_sim_power // 2, 200), seed=12_000, test=test),
+                    "test": test})
     p2 = save_table(pd.DataFrame(design), "e6_design")
 
     LOG.info("E6 wrote %s and %s", p1, p2)

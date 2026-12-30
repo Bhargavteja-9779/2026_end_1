@@ -63,14 +63,13 @@ def _truth() -> dict[str, int]:
     e7 = os.path.join(PKG, "results", "e7_robustness.csv")
     if os.path.exists(e7):
         import pandas as pd
+        sys.path.insert(0, os.path.join(PKG, "code"))
+        from src.statistics.views import e7_variance_estimator_table
         d = pd.read_csv(e7)
-        b = d[(d["scale"] == "auroc") & (d["method"] == "paule_mandel")
-              & (d["subsample"] == 0) & (d["nested"] == 0)
-              & (d["feature_space"] == "union")]
-        keys = ["task", "model", "seed", "transform", "min_prevalence",
-                "variance_estimator"]
-        w = (b[keys + ["tau"]].drop_duplicates()
-             .set_index(keys)["tau"].unstack("variance_estimator").dropna())
+        # The subsetting rule is shared with the claim audit rather than restated here:
+        # the main text and this supplement drifted apart precisely because the same
+        # comparison was recomputed twice from two copies of the logic.
+        w = e7_variance_estimator_table(d)
         t["ve_configs"] = len(w)
         for est, key in (("delong", "tau_delong"), ("bootstrap", "tau_bootstrap"),
                          ("hanley_mcneil", "tau_hanley")):
@@ -121,6 +120,35 @@ def _truth() -> dict[str, int]:
         t["wilson_width"] = round(2 * half, 3)
         t["cluster_width"] = round(float(r.cluster_hi) - float(r.cluster_lo), 3)
         t["n_evaluations"] = n
+        t["e3_auroc_clip"] = round(float(pd.read_csv(e3).set_index("procedure")
+                                        .loc["naive_pi", "clip_rate"]), 3)
+
+    # S2.3's logit-scale arms, added in revision. The supplement was ungated once before,
+    # which is how the S2.1 triple drifted; these are gated from the start.
+    e3s = os.path.join(PKG, "results", "e3_coverage_summary.csv")
+    e13s = os.path.join(PKG, "results", "e13_tb_summary.csv")
+    e4s = os.path.join(PKG, "results", "e4_coverage_sim_summary.csv")
+    if os.path.exists(e3s) and os.path.exists(e13s) and os.path.exists(e4s):
+        import pandas as pd
+        a = pd.read_csv(e3s).set_index("procedure")
+        b = pd.read_csv(e13s).set_index("procedure")
+        t["logit_cov_micro"] = round(float(a.loc["naive_pi_logit", "coverage"]), 3)
+        t["logit_cov_tb"] = round(float(b.loc["naive_pi_logit", "coverage"]), 3)
+        t["logit_width_micro"] = round(float(a.loc["naive_pi_logit", "mean_width"]), 3)
+        t["logit_width_tb"] = round(float(b.loc["naive_pi_logit", "mean_width"]), 3)
+        t["logit_clip_micro"] = round(float(a.loc["naive_pi_logit", "clip_rate"]), 3)
+        t["re_logit_cov_micro"] = round(float(a.loc["re_pi_logit", "coverage"]), 3)
+        t["re_logit_cov_tb"] = round(float(b.loc["re_pi_logit", "coverage"]), 3)
+        d = pd.read_csv(e4s)
+        d = d[~d.setting.str.contains("effects")]
+        cols = ["coverage_observed", "coverage_true", "coverage_mu"]
+        g1 = d[d.procedure == "naive_pi"].groupby("K")[cols].mean()
+        g2 = d[d.procedure == "naive_pi_logit"].groupby("K")[cols].mean()
+        t["logit_sim_maxdiff"] = round(float((g1 - g2).abs().max().max()), 4)
+        t["logit_sim_clip_k3"] = round(float(d[(d.procedure == "naive_pi_logit")
+                                               & (d.K == 3)].clip_rate.mean()), 3)
+        t["auroc_sim_clip_k3"] = round(float(d[(d.procedure == "naive_pi")
+                                               & (d.K == 3)].clip_rate.mean()), 3)
 
     pdf = os.path.join(PKG, "submission", "Final_Manuscript.pdf")
     if os.path.exists(pdf):
@@ -171,6 +199,27 @@ CHECKS = [
     ("manuscript/supplementary.md", r"\| prevalence filter 20% \| (\d+\.\d+) \|", "arm_prev20"),
     ("manuscript/supplementary.md", r"n=50\$ \| (\d+\.\d+) \|", "arm_sub50"),
     ("manuscript/supplementary.md", r"noise share (\d+\.\d+)", "arm_sub50_noise"),
+    # S2.3, the logit-scale arms.
+    ("manuscript/supplementary.md",
+     r"logit-scale \$t\$ PI covers (\d\.\d+)\s*\n?\s*\[0\.938", "logit_cov_micro"),
+    ("manuscript/supplementary.md",
+     r"transcriptome corpus\s*\n?\s*(\d\.\d+) against 0\.906", "logit_cov_tb"),
+    ("manuscript/supplementary.md",
+     r"agree to within (\d\.\d+) at every", "logit_sim_maxdiff"),
+    ("manuscript/supplementary.md",
+     r"truncated, in any design: (\d\.\d+)\s*\n?\s*against", "logit_clip_micro"),
+    ("manuscript/supplementary.md",
+     r"against (\d\.\d+) of the AUROC-scale intervals", "e3_auroc_clip"),
+    ("manuscript/supplementary.md",
+     r"and 0\.000 against (\d\.\d+) at \$K=3\$", "auroc_sim_clip_k3"),
+    ("manuscript/supplementary.md",
+     r"5% narrower on the microbiome\s*\n?\s*corpus \((\d\.\d+) against", "logit_width_micro"),
+    ("manuscript/supplementary.md",
+     r"\*\*wider\*\* on the transcriptome corpus \((\d\.\d+) against", "logit_width_tb"),
+    ("manuscript/supplementary.md",
+     r"`re_pi_logit` covers (\d\.\d+) \(microbiome\)", "re_logit_cov_micro"),
+    ("manuscript/supplementary.md",
+     r"and (\d\.\d+) \(transcriptome\) against", "re_logit_cov_tb"),
     ("manuscript/supplementary.md", r"\(width (\d+\.\d+)\) against the cluster",
      "wilson_width"),
     ("manuscript/supplementary.md", r"cluster bootstrap's [\d.–-]+ \(width (\d+\.\d+)\)",

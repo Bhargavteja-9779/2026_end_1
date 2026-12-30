@@ -2,9 +2,10 @@
 
 Every quantitative claim in the manuscript, recomputed from the result files. A claim that cannot be recomputed, or that disagrees with the recomputation, must be corrected in the manuscript — not here.
 
-- claims checked: **111**
-- agreeing with the results: **111**
+- claims checked: **198**
+- agreeing with the results: **198**
 - disagreeing: **0**
+- Results subsections with no registered claim: **1** (3.11)
 
 | claim | in manuscript | recomputed | |
 |---|---|---|---|
@@ -44,22 +45,33 @@ Every quantitative claim in the manuscript, recomputed from the result files. A 
 | 3.3b: E11 realised AUROC kurtosis, normal arm, is 3.01 | 3.01 | 3.012 | OK |
 | 3.3b: naive_pi coverage varies by at most 0.004 across the three shapes | 0.004 | 0.004 | OK |
 | 3.3b: naive_ci coverage varies by 0.0485 across the three shapes | 0.0485 | 0.0485 | OK |
-| 3.3b: E11 has 36000 interval evaluations | 36000 | 36000 | OK |
-| 3.4b: E12 evaluates 18 procedures | 18 | 18 | OK |
-| 3.4b: E12 has 10368 evaluations over 24 held-out cohorts | 10368 | 10368 | OK |
+| 3.3b: E11 confirms the mu shortfall - naive CI covers mu 0.874 at K=3 | 0.874 | 0.874 | OK |
+| 3.3b: and 0.907 at K=12 | 0.907 | 0.906667 | OK |
+| 3.3b: E11 has 48000 interval evaluations | 48000 | 48000 | OK |
+| 3.4b: E12 evaluates 19 procedures | 19 | 19 | OK |
+| 3.4b: E12 summarises 552 evaluations per procedure, as Table 3 does | 552 | 552 | OK |
+| 3.4b: E12 summarises 10488 evaluations in total | 10488 | 10488 | OK |
 | 3.4b: no component combination beats the simple t PI on both criteria | 0 | 0 | OK |
-| 3.4b: six variants are closer to nominal than the simple t PI | 6 | 6 | OK |
-| 3.4b: the closest variant is 43% wider | 43 | 42.5607 | OK |
-| 3.4b: simple t PI coverage in E12 is 0.9705 | 0.9705 | 0.970486 | OK |
-| 3.4b: naive CI coverage in E12 is 0.6267 | 0.6267 | 0.626736 | OK |
+| 3.4b: NO procedure is closer to nominal than the simple t PI (was 6) | 0 | 0 | OK |
+| 3.4b: the closest variant is 25.4% wider | 25.4 | 25.4247 | OK |
+| 3.4b: the closest variant covers 0.976 | 0.976 | 0.976449 | OK |
+| 3.4b: all 8 HKSJ pairs are identical in coverage and width | 8 | 8 | OK |
+| 3.4b: simple t PI coverage in E12 equals Table 3's 0.9692 | 0.9692 | 0.969203 | OK |
+| 3.4b: naive CI coverage in E12 equals Table 3's 0.6105 | 0.6105 | 0.610507 | OK |
+| 3.4b: logit-scale t PI coverage in E12 is 0.9710 | 0.971 | 0.971014 | OK |
+| 3.4b: the deployment-shift sweep at delta=0 covers 0.976 | 0.9764 | 0.976449 | OK |
+| 3.4b: at the measured delta=0.0118 it covers 0.978 | 0.9783 | 0.978261 | OK |
+| 3.4b: at delta=0.0245 it covers 0.978 | 0.9783 | 0.978261 | OK |
+| 3.4b: the prevalence baseline was covered 24/24 without a shift | 24 | 24 | OK |
+| 3.4b: and 0/24 with one - the contamination ran both ways | 0 | 0 | OK |
 | 3.13: transcriptome naive CI coverage is 0.783 | 0.783 | 0.782609 | OK |
 | 3.13: transcriptome naive t PI coverage is 0.906 | 0.906 | 0.905797 | OK |
 | 3.13: transcriptome assembled next-cohort PI coverage is 0.964 | 0.964 | 0.963768 | OK |
 | 3.13: transcriptome cohort bootstrap coverage is 0.667 | 0.667 | 0.666667 | OK |
-| 3.13: transcriptome median tau is 0.0605 | 0.0605 | 0.0605204 | OK |
-| 3.13: transcriptome median I-squared is 0.856 | 0.856 | 0.855518 | OK |
+| 3.13: transcriptome median tau is 0.0605 | 0.0605 | 0.0605404 | OK |
+| 3.13: transcriptome median I-squared is 0.867 (baseline excluded) | 0.867 | 0.86716 | OK |
 | 3.13: transcriptome median noise share is 0.216 | 0.216 | 0.215518 | OK |
-| 3.13: transcriptome median LOCO AUROC is 0.788 | 0.788 | 0.787872 | OK |
+| 3.13: transcriptome median LOCO AUROC is 0.788 | 0.788 | 0.788355 | OK |
 | 3.13: transcriptome PI is 2.48x the CI width | 2.48 | 2.48131 | OK |
 | 3.13: HKSJ changes the transcriptome interval by exactly 0 | 0 | 0 | OK |
 | 3.13: the transcriptome corpus has 6 cohorts | 6 | 6 | OK |
@@ -72,8 +84,8 @@ Every quantitative claim in the manuscript, recomputed from the result files. A 
 | 3.1: pooled CV is optimistic vs LOCO by a median of 0.086 AUROC | 0.086 | 0.0856263 | OK |
 | 3.1: 720 LOCO fold rows | 720 | 720 | OK |
 | 3.3: 552 real coverage evaluations per procedure | 552 | 552 | OK |
-| 3.3: 59994 simulated intervals on normal-effect settings | 59994 | 59994 | OK |
-| 3.3: 24000 further intervals in the two misspecification arms | 24000 | 24000 | OK |
+| 3.3: 79992 simulated intervals on normal-effect settings | 79992 | 79992 | OK |
+| 3.3: 32000 further intervals in the two misspecification arms | 32000 | 32000 | OK |
 | 3.3: coverage of truth changes by at most 1.3pp across effect shapes | 0.013 | 0.015 | OK |
 | 3.3: induced AUROC kurtosis stays near 3 in every arm (max 3.65) | 3.65 | 3.65448 | OK |
 | 3.3: simulated naive-CI coverage of truth at K=3 is 0.864 | 0.864 | 0.863946 | OK |
@@ -85,12 +97,25 @@ Every quantitative claim in the manuscript, recomputed from the result files. A 
 | 3.5: HKSJ off/on coverage of observed differs by <1e-3 | 0 | 4.16667e-05 | OK |
 | 3.5: component C raises coverage of observed from 0.867 to 0.984 | 0.984 | 0.98375 | OK |
 | 3.5: without component C coverage of observed is 0.867 | 0.867 | 0.866792 | OK |
-| 3.6: minimum detectable difference at K=3 is 0.175 | 0.175 | 0.175 | OK |
-| 3.6: minimum detectable difference at K=9 is 0.060 | 0.06 | 0.06 | OK |
-| 3.6: 54 cohorts needed to detect a 0.02 AUROC difference | 54 | 54 | OK |
-| 3.6: 11 cohorts needed for 0.05 | 11 | 11 | OK |
-| 3.6: 5 cohorts needed for 0.10 | 5 | 5 | OK |
-| 3.6: 86% of observed differences fall below the MDE at their own K | 0.861 | 0.860577 | OK |
+| 3.6: paired-t minimum detectable difference at K=3 is 0.170 | 0.17 | 0.17 | OK |
+| 3.6: and 0.085 at K=5 | 0.085 | 0.085 | OK |
+| 3.6: and 0.055 at K=9 | 0.055 | 0.055 | OK |
+| 3.6: 53 cohorts needed by the paired t to detect 0.02 | 53 | 53 | OK |
+| 3.6: 11 for 0.05, both tests | 11 | 11 | OK |
+| 3.6: 5 for 0.10, both tests | 5 | 5 | OK |
+| 3.6: RE-HKSJ power at K=3, delta=0.05 is 0.006 | 0.006 | 0.0065 | OK |
+| 3.6: against the paired t's 0.160 | 0.16 | 0.16 | OK |
+| 3.6: RE-HKSJ power at K=3, delta=0.10 is 0.1755 | 0.1755 | 0.1755 | OK |
+| 3.6: against the paired t's 0.458 | 0.458 | 0.458 | OK |
+| 3.6: they converge at delta=0.15 - 0.652 against 0.726 | 0.652 | 0.652 | OK |
+| 3.6: paired t at delta=0.15, K=3 is 0.7265 | 0.7265 | 0.7265 | OK |
+| 3.6: random-effects minimum detectable difference at K=3 is 0.175 | 0.175 | 0.175 | OK |
+| 3.6: random-effects minimum detectable difference at K=9 is 0.060 | 0.06 | 0.06 | OK |
+| 3.6: 54 cohorts needed by the random-effects test to detect 0.02 | 54 | 54 | OK |
+| 3.6: 11 cohorts needed for 0.05, random-effects test | 11 | 11 | OK |
+| 3.6: 5 cohorts needed for 0.10, random-effects test | 5 | 5 | OK |
+| 3.6: 86% of observed differences fall below the paired-t MDE at their own K | 0.856 | 0.855769 | OK |
+| 3.6: 86.1% by the random-effects test | 0.861 | 0.860577 | OK |
 | 3.6: RE test type-I error at K=3 and measured tau_d is 0.000 | 0 | 0 | OK |
 | 3.6: RE test type-I error at K=30 is 0.039 | 0.039 | 0.039 | OK |
 | 3.6: RE test type-I error at K=50 is 0.045, still below nominal | 0.045 | 0.045 | OK |
@@ -118,4 +143,67 @@ Every quantitative claim in the manuscript, recomputed from the result files. A 
 | 3.7: union median noise share 0.783 | 0.783 | 0.783266 | OK |
 | 3.10: lowest single HIV fold AUROC is 0.222 | 0.222 | 0.222222 | OK |
 | 3.10: only 4 of 69 HIV fold evaluations exceed 0.5 | 4 | 4 | OK |
-| 3.9: hardest cohort US-CRC-2 coverage 0.435 | 0.435 | 0.434783 | OK |
+| 3.3: the naive CI covers mu 0.883 of the time at K=3 | 0.883 | 0.883153 | OK |
+| 3.3: 0.896 at K=5 | 0.896 | 0.8964 | OK |
+| 3.3: 0.891 at K=8 | 0.891 | 0.8908 | OK |
+| 3.3: 0.918 at K=12 - it does not degrade with K | 0.918 | 0.9184 | OK |
+| 3.3: the naive t PI covers mu 0.966 at K=3 | 0.966 | 0.965986 | OK |
+| 3.3: and 1.000 at K=12 | 1 | 1 | OK |
+| 3.3: simulated naive-CI coverage of the observed estimate at K=3 is 0.775 | 0.775 | 0.77471 | OK |
+| 3.3: 34.3% of simulated naive t PIs at K=3 are truncated at a bound | 0.3425 | 0.342537 | OK |
+| 3.3: every simulated assembled interval at K=3 is truncated | 1 | 1 | OK |
+| 3.3: the simulated logit-scale t PI is never truncated | 0 | 0 | OK |
+| 3.7/S2.1: 60 configurations vary only the variance estimator | 60 | 60 | OK |
+| 3.7/S2.1: median tau-hat under DeLong is 0.0572 | 0.0572 | 0.0572063 | OK |
+| 3.7/S2.1: median tau-hat under the bootstrap is 0.0581 | 0.0581 | 0.0581197 | OK |
+| 3.7/S2.1: median tau-hat under Hanley-McNeil is 0.0583 | 0.0583 | 0.0582541 | OK |
+| 3.7/S2.1: largest paired difference from DeLong is 0.0133 | 0.0133 | 0.0133403 | OK |
+| 3.2: naive t PI / naive CI width ratio, median 2.33 | 2.33 | 2.33334 | OK |
+| 3.2: naive t PI / naive CI width ratio, minimum 1.28 | 1.28 | 1.28399 | OK |
+| 3.2: naive t PI / naive CI width ratio, maximum 3.16 | 3.16 | 3.16228 | OK |
+| 3.2: random-effects PI / naive CI width ratio, median 2.28 | 2.28 | 2.28273 | OK |
+| 3.2 table: cdi_16s median naive t PI width 0.941 | 0.941 | 0.940615 | OK |
+| 3.3: logit-scale t PI coverage 0.971 | 0.971 | 0.971014 | OK |
+| 3.3: logit-scale t PI width 0.438 | 0.438 | 0.437985 | OK |
+| 3.3: logit-scale random-effects PI coverage 0.862 | 0.862 | 0.862319 | OK |
+| 3.3: the logit-scale t PI is never truncated at a bound | 0 | 0 | OK |
+| 3.3: the logit-scale t PI is 5% narrower than the AUROC-scale one | -0.05 | -0.0511368 | OK |
+| 3.3: 22.5% of naive t PI intervals are truncated at a bound | 0.2246 | 0.224638 | OK |
+| 3.3: 27.2% of its three-cohort intervals are truncated | 0.2717 | 0.271739 | OK |
+| 3.3: 46.7% of its three-cohort intervals exceed width 0.5 | 0.4674 | 0.467391 | OK |
+| 3.3: every assembled-procedure interval at three cohorts is truncated | 1 | 1 | OK |
+| 3.3: every random-effects PI at three cohorts is truncated | 1 | 1 | OK |
+| 3.3: the naive CI is never truncated | 0 | 0 | OK |
+| 3.3: 130 of the naive CI's misses fall above the upper bound | 130 | 130 | OK |
+| 3.3: 85 fall below the lower bound | 85 | 85 | OK |
+| 3.3: 60.5% of the naive CI's misses are above | 0.6047 | 0.604651 | OK |
+| 3.3: 69.9% of the cohort bootstrap's misses are above | 0.699 | 0.69898 | OK |
+| 3.3: 74.2% of the random-effects PI's misses are above | 0.7419 | 0.741935 | OK |
+| 3.3: within the shotgun task the naive CI covers 0.823 at K'=3 | 0.823 | 0.822947 | OK |
+| 3.3: and 0.488 at K'=8, the same value as the across-task table | 0.488 | 0.487923 | OK |
+| 3.3: the naive t PI stays at 0.940 at K'=3 within the shotgun task | 0.94 | 0.939614 | OK |
+| 3.3: and 0.947 at K'=8 | 0.947 | 0.94686 | OK |
+| 3.3: within the obesity task the naive CI falls 0.843 -> 0.573 | 0.843 | 0.842754 | OK |
+| 3.3: obesity naive CI at K'=5 is 0.572 | 0.572 | 0.572464 | OK |
+| 3.3: within the 16S CRC task the naive CI falls 0.861 -> 0.687 | 0.861 | 0.86087 | OK |
+| 3.3: 16S CRC naive CI at K'=4 is 0.687 | 0.687 | 0.686957 | OK |
+| 3.8/3.4: median deployment shift over the 8 estimable rows is +0.0118 | 0.0118 | 0.0117517 | OK |
+| 3.4: counting the 4 non-estimable rows as zero would give 0.0030 instead | 0.003 | 0.00298176 | OK |
+| 3.8: 8 of the 12 rows are estimable | 8 | 8 | OK |
+| 3.13: microbiome median tau-hat over 42 task-family combinations is 0.0591 | 0.0591 | 0.0590594 | OK |
+| 3.13: microbiome median I-squared is 0.570 | 0.57 | 0.570161 | OK |
+| 3.13: microbiome median noise share is 0.485 | 0.485 | 0.484643 | OK |
+| 3.13: microbiome median LOCO AUROC is 0.716 | 0.716 | 0.716227 | OK |
+| 3.13: logit-scale t PI coverage on the transcriptome corpus is 0.891 | 0.891 | 0.891304 | OK |
+| 3.13: and it is WIDER there, 0.502 against the AUROC-scale 0.451 | 0.502 | 0.502215 | OK |
+| 3.13: transcriptome random-effects PI coverage is 0.870 | 0.87 | 0.869565 | OK |
+| 3.13: microbiome naive CI coverage at the matched k=5 is 0.572 | 0.572 | 0.572464 | OK |
+| 3.13: transcriptome naive CI mean width 0.210 | 0.21 | 0.210342 | OK |
+| 3.13: microbiome naive CI mean width at k=5 is 0.254 | 0.254 | 0.253931 | OK |
+| XX11: HIV fold AUROCs run from 0.345 to 0.446 by family | 0.3454 | 0.345409 | OK |
+| XX11: upper end 0.446 | 0.4455 | 0.445538 | OK |
+| XX11: the worst single fold is 0.222 | 0.2222 | 0.222222 | OK |
+| XX11: only 4 of 69 non-trivial HIV fold evaluations exceed 0.5 | 4 | 4 | OK |
+| XX11: across seven non-trivial families | 7 | 7 | OK |
+| 3.12: simulated deployment bias at K=3 is 0.0245 | 0.0245 | 0.0245366 | OK |
+| 3.9: hardest cohort US-CRC-2 coverage 0.478 over all eight procedures | 0.478 | 0.478261 | OK |

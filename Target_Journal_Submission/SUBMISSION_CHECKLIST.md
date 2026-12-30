@@ -16,15 +16,25 @@ each other. **Open the guidelines and confirm:**
       is an empirical audit of evaluation methodology; **Case Study** is the least bad
       fit but the fit is not clean. Confirm the right category, and change it if the
       editorial office would.
-- [ ] **Word limit for that type.** Reported figures: Reviews 2000–7000, Letters
-      500–1000, Case Studies 5000 (aggregators only, unconfirmed). **The body is 5666
-      words** (title page, abstract, references, legends and supplement excluded). A
-      snippet of the official page says manuscripts exceeding the limit by 1000 words or
-      more are usually returned immediately — so 5666 is safe against a 5000 limit by
-      that rule, but not comfortably. Trim if the real limit is lower than 5000.
+- [ ] **Word limit for that type. OPEN RISK, WORSE AFTER REVISION 1.** Reported figures:
+      Reviews 2000–7000, Letters 500–1000, Case Studies 5000 (aggregators only,
+      unconfirmed). **The body is 7892 words** (title page, abstract, references, legends
+      and supplement excluded), up from 5666 at first submission. The growth is the seven
+      new analysis arms Review 1 asked for (coverage of mu, the two logit-scale arms, the
+      truncation and miss-direction audits, the within-task cohort-count design, the
+      deployment-shift sensitivity sweep and the two-test power analysis) plus the
+      provenance of three corrected claims. A snippet of the official page says
+      manuscripts exceeding the limit by 1000 words or more are usually returned
+      immediately, so under a 5000 limit this would now be returned on sight; under a 7000
+      limit it is 892 over, inside that threshold. **Resolve the limit before resubmitting.**
+      If it is 5000, the editable margin is Section 3.3 (1545 words): moving the
+      mu-coverage, truncation and miss-direction sub-analyses wholesale into the
+      supplement recovers about 700 words without losing a finding, and the Limitations
+      list recovers about 400 more. That still would not reach 5000, so a 5000 limit means
+      choosing which results leave the main text — an author decision, not a trimming one.
 - [ ] **Whether the word count includes** the abstract, references, legends and tables.
       Ours excludes all four.
-- [ ] **Limits on figures, tables and references.** We have 14 figures, 12 tables, 41
+- [ ] **Limits on figures, tables and references.** We have 14 figures, 15 tables, 41
       references. No limit could be verified.
 - [ ] **Structured-abstract headings and Key Points.** Ours follow the format seen in
       recent issues, not a guideline we could read.
@@ -53,12 +63,12 @@ to upload.
 
 ## Already done — no action needed
 
-- [x] Every quantitative claim recomputed from released result files (111/111).
+- [x] Every quantitative claim recomputed from released result files (198/111).
 - [x] Internal consistency checked across manuscript, figures and tables (0 problems).
 - [x] All 41 references verified against Crossref/PubMed by DOI (0 need attention).
 - [x] Every page of all three documents scanned for markdown or LaTeX that leaked through
       the converter (0 problems over 35 pages).
-- [x] Test suite: 61 tests, none skipped.
+- [x] Test suite: 73 tests, none skipped.
 - [x] Both DOCX files pass OOXML schema validation and open cleanly.
 
 ## Known risks the submitter should be aware of

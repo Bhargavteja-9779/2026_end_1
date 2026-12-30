@@ -23,6 +23,13 @@
 | Naive t prediction interval                 | moderate, heavy-tailed effects      | 0.926 | 0.928 | 0.924 | 0.950 |
 | Naive t prediction interval                 | moderate, two-subpopulation effects | 0.898 | 0.928 | 0.936 | 0.968 |
 | Naive t prediction interval                 | strong                              | 0.892 | 0.932 | 0.932 | 0.936 |
+| Naive t PI, logit scale                     | homogeneous                         | 0.916 | 0.936 | 0.930 | 0.924 |
+| Naive t PI, logit scale                     | mild                                | 0.934 | 0.918 | 0.908 | 0.948 |
+| Naive t PI, logit scale                     | moderate                            | 0.918 | 0.938 | 0.920 | 0.942 |
+| Naive t PI, logit scale                     | moderate+prevalence                 | 0.922 | 0.932 | 0.920 | 0.922 |
+| Naive t PI, logit scale                     | moderate, heavy-tailed effects      | 0.924 | 0.928 | 0.920 | 0.936 |
+| Naive t PI, logit scale                     | moderate, two-subpopulation effects | 0.896 | 0.916 | 0.928 | 0.950 |
+| Naive t PI, logit scale                     | strong                              | 0.890 | 0.930 | 0.922 | 0.932 |
 | Next-cohort PI (assembled; not recommended) | homogeneous                         | 1.000 | 0.986 | 0.966 | 0.934 |
 | Next-cohort PI (assembled; not recommended) | mild                                | 1.000 | 0.990 | 0.960 | 0.946 |
 | Next-cohort PI (assembled; not recommended) | moderate                            | 1.000 | 0.990 | 0.948 | 0.952 |
@@ -44,3 +51,10 @@
 | Random-effects PI (HKSJ)                    | moderate, heavy-tailed effects      | 1.000 | 0.802 | 0.688 | 0.682 |
 | Random-effects PI (HKSJ)                    | moderate, two-subpopulation effects | 1.000 | 0.770 | 0.728 | 0.676 |
 | Random-effects PI (HKSJ)                    | strong                              | 1.000 | 0.830 | 0.710 | 0.734 |
+| Random-effects PI, logit scale              | homogeneous                         | 0.994 | 0.786 | 0.662 | 0.552 |
+| Random-effects PI, logit scale              | mild                                | 0.998 | 0.796 | 0.612 | 0.556 |
+| Random-effects PI, logit scale              | moderate                            | 0.998 | 0.806 | 0.682 | 0.652 |
+| Random-effects PI, logit scale              | moderate+prevalence                 | 1.000 | 0.780 | 0.680 | 0.608 |
+| Random-effects PI, logit scale              | moderate, heavy-tailed effects      | 1.000 | 0.788 | 0.670 | 0.652 |
+| Random-effects PI, logit scale              | moderate, two-subpopulation effects | 1.000 | 0.750 | 0.706 | 0.648 |
+| Random-effects PI, logit scale              | strong                              | 1.000 | 0.814 | 0.674 | 0.706 |

@@ -21,9 +21,9 @@
 
 | Gate | Command | Result |
 |---|---|---|
-| Every manuscript number recomputed from result files | `audit_claims.py --strict` | **111 / 111 verified** |
+| Every manuscript number recomputed from result files | `audit_claims.py --strict` | **198 / 198 verified** |
 | Internal consistency | `check_consistency.py --strict` | **0 problems** |
-| Test suite | `pytest tests/` | **61 passed, 0 skipped** |
+| Test suite | `pytest tests/` | **73 passed, 0 skipped** |
 | Rendered pages scanned for markdown/LaTeX leakage | `check_rendered_docx.py --strict` | **0 problems over 35 pages, 3 documents** |
 | Citations | `verify_citations.py` | **41 verified, 0 need attention** (the 2 JMLR entries now checked against jmlr.org) |
 | Pipeline from clean state | `run_all.py --mode quick` | **exit 0** (211 s on this container; timing is machine-dependent) |
@@ -115,11 +115,11 @@ Stated in the manuscript, not only here:
 
 | | |
 |---|---|
-| `submission/Final_Manuscript.docx` | 27 pages, US Letter, double-spaced, continuous line numbers, 12 tables, 41 numbered references |
+| `submission/Final_Manuscript.docx` | 27 pages, US Letter, double-spaced, continuous line numbers, 15 tables, 41 numbered references |
 | `submission/Supplementary_Material.docx` | 6 pages, S0-S4, numbered against the main text's reference order |
 | `submission/Cover_Letter.docx` | 2 pages |
 | `figures/` | 14 PDFs, citation-ordered, colour-vision-deficiency validated |
-| `code/` | Complete, 61 tests, quick and full modes |
+| `code/` | Complete, 73 tests, quick and full modes |
 | `FILE_MANIFEST.md` | 358 files, 44.8 MB |
 | `SUBMISSION_CHECKLIST.md` | What a human must verify in a browser before submitting |
 

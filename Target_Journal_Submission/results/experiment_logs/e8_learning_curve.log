@@ -4,3 +4,5 @@
 2026-12-23 21:31:05,869 e8_learning_curve INFO E8 wrote /home/user/2026_end_1/Target_Journal_Submission/results/e8_learning_curve.csv (1820 rows) and /home/user/2026_end_1/Target_Journal_Submission/results/e8_deployment_delta.csv (12 rows)
 2026-12-23 23:34:02,198 e8_learning_curve INFO E8: 12 (task, model) cohort learning curves
 2026-12-23 23:42:45,502 e8_learning_curve INFO E8 wrote /home/user/2026_end_1/Target_Journal_Submission/results/e8_learning_curve.csv (1820 rows) and /home/user/2026_end_1/Target_Journal_Submission/results/e8_deployment_delta.csv (12 rows)
+2026-12-30 10:37:06,993 e8_learning_curve INFO E8: 12 (task, model) cohort learning curves
+2026-12-30 10:44:01,862 e8_learning_curve INFO E8 wrote /home/user/2026_end_1/Target_Journal_Submission/results/e8_learning_curve.csv (1820 rows) and /home/user/2026_end_1/Target_Journal_Submission/results/e8_deployment_delta.csv (12 rows)

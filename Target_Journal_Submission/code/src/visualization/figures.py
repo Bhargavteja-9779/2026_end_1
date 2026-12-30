@@ -46,6 +46,8 @@ PROCEDURE_LABELS = {
     "re_pi_hksj": "Random-effects PI (HKSJ)",
     "bootstrap_pi": "Cohort percentile bootstrap",
     "ncpi": "Next-cohort PI (assembled; not recommended)",
+    "naive_pi_logit": "Naive t PI, logit scale",
+    "re_pi_logit": "Random-effects PI, logit scale",
 }
 TASK_LABELS = {
     "crc_16s": "CRC (16S)", "ob_16s": "Obesity (16S)", "ibd_16s": "Crohn's (16S)",
@@ -340,7 +342,8 @@ def fig_coverage_real() -> list[str]:
     g = summ.rename(columns={"coverage": "cov", "cluster_lo": "lo",
                              "cluster_hi": "hi", "mean_width": "width"})
     n_cohorts = int(g["n_cohorts"].iloc[0])
-    order = ["naive_ci", "bootstrap_pi", "re_pi", "re_pi_hksj", "naive_pi", "ncpi"]
+    order = ["naive_ci", "bootstrap_pi", "re_pi", "re_pi_hksj", "re_pi_logit",
+             "naive_pi", "naive_pi_logit", "ncpi"]
     g = g.set_index("procedure").reindex([o for o in order if o in set(g["procedure"])]).reset_index()
 
     _style()
@@ -384,13 +387,22 @@ def fig_coverage_sim() -> list[str]:
         return []
     settings = [x for x in ["homogeneous", "mild", "moderate", "strong",
                             "moderate+prevalence"] if x in set(s["setting"])]
-    procs = ["naive_ci", "bootstrap_pi", "naive_pi", "re_pi", "ncpi"]
+    procs = ["naive_ci", "bootstrap_pi", "naive_pi", "naive_pi_logit", "re_pi", "ncpi"]
     procs = [p for p in procs if p in set(s["procedure"])]
+    # Three rows, not two. The paper's claim is that the confidence interval answers a
+    # different question from the one it is read as answering, so the figure has to show
+    # how it does on its OWN question (mu) as well as on the two next-cohort ones.
+    targets = [t for t in ["coverage_mu", "coverage_true", "coverage_observed"]
+               if t in s.columns]
+    row_labels = {"coverage_mu": "coverage of $\\mu$\n(population mean)",
+                  "coverage_true": "coverage of TRUE\nnext-cohort AUROC",
+                  "coverage_observed": "coverage of OBSERVED\nnext-cohort AUROC"}
     _style()
-    fig, axes = plt.subplots(2, len(settings), figsize=(1.75 * len(settings) + 1.1, 4.6),
+    fig, axes = plt.subplots(len(targets), len(settings),
+                             figsize=(1.75 * len(settings) + 1.1, 1.6 * len(targets) + 1.4),
                              sharex=True, sharey=True)
     axes = np.atleast_2d(axes)
-    for r, target in enumerate(["coverage_true", "coverage_observed"]):
+    for r, target in enumerate(targets):
         for c, st in enumerate(settings):
             ax = axes[r, c]
             sub = s[s.setting == st]
@@ -407,12 +419,12 @@ def fig_coverage_sim() -> list[str]:
             if r == 0:
                 ax.set_title(st, fontsize=8)
             if c == 0:
-                ax.set_ylabel(("coverage of TRUE\nnext-cohort AUROC" if r == 0
-                               else "coverage of OBSERVED\nnext-cohort AUROC"), fontsize=7.5)
-            if r == 1:
+                ax.set_ylabel(row_labels.get(target, target), fontsize=7.5)
+            if r == len(targets) - 1:
                 ax.set_xlabel("number of cohorts $K$")
     axes[0, 0].legend(fontsize=6.3, loc="lower right")
-    fig.suptitle("Interval calibration against known ground truth", fontsize=9, x=0.01, ha="left")
+    fig.suptitle("Interval calibration against known ground truth, for all three estimands",
+                 fontsize=9, x=0.01, ha="left")
     return _save(fig, "fig7_coverage_sim")
 
 
@@ -685,7 +697,8 @@ def fig_transcriptome_replication() -> list[str]:
         return []
     mb = mb.rename(columns={"cluster_lo": "lo", "cluster_hi": "hi"})
     tx = tx.rename(columns={"coverage_lo": "lo", "coverage_hi": "hi"})
-    order = ["naive_ci", "bootstrap_pi", "re_pi", "re_pi_hksj", "naive_pi", "ncpi"]
+    order = ["naive_ci", "bootstrap_pi", "re_pi", "re_pi_hksj", "re_pi_logit",
+             "naive_pi", "naive_pi_logit", "ncpi"]
     order = [o for o in order if o in set(mb["procedure"]) and o in set(tx["procedure"])]
     mb = mb.set_index("procedure").reindex(order)
     tx = tx.set_index("procedure").reindex(order)
@@ -713,8 +726,8 @@ def fig_transcriptome_replication() -> list[str]:
     ax.set_xlabel("empirical coverage of the realised next-cohort AUROC\n"
                   "(95% cluster bootstrap over held-out cohorts)")
     ax.grid(axis="y", visible=False)
-    ax.set_title("The ordering of the procedures does not depend on the assay",
-                 loc="left", fontsize=9)
+    ax.set_title("The confidence interval under-covers on both assays; the two weakest\n"
+                 "procedures exchange places", loc="left", fontsize=9)
     # Upper left: the only region no interval occupies, since every procedure covers
     # at least 60% and the top rows start near 0.8.
     ax.legend(loc="upper left", frameon=False, fontsize=7.5)

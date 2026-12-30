@@ -66,6 +66,8 @@ def _replicate(setting: dict, K: int, rep: int, tau_method: str, cfg: Config):
         delta_est = float(estimate_deployment_delta(cohorts, "logreg_l2", transform="none",
                                                     seed=seed, min_prevalence=0.0,
                                                     n_draws=3).get("delta", 0.0))
+    if not np.isfinite(delta_est):          # not estimable -> no correction
+        delta_est = 0.0
 
     Xtr = np.vstack([c.X for c in cohorts]); ytr = np.concatenate([c.y for c in cohorts])
     pipe = build_pipeline("logreg_l2", "none", seed, 0.0)

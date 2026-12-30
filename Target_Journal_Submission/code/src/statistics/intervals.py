@@ -22,9 +22,23 @@ Procedures
 ``re_pi``           mu +/- t_{k-2} * sqrt(tau^2 + se_mu^2)   (Higgins-Thompson-Spiegelhalter)
 ``re_pi_hksj``      as re_pi but with the HKSJ standard error
 ``bootstrap_pi``    nonparametric bootstrap over cohorts
+``naive_pi_logit``  the t prediction interval computed on the logit scale and
+                    back-transformed (the construction the clinical-prediction
+                    literature prescribes)
+``re_pi_logit``     random-effects prediction interval on the logit scale, with the
+                    within-cohort variances carried over by the delta method
 ``ncpi``            proposed: noise-separated tau^2 (Paule-Mandel), HKSJ standard
                     error, optional deployment (train-size) correction, and an
                     explicit sampling-variance term when the target is OBSERVED.
+
+Why a logit scale at all
+------------------------
+[riley2016external] constructs the prediction interval for a c-statistic on the logit
+scale and [snell2018scale] shows it is the scale on which the between-study c-statistic
+is closest to normal. The AUROC-scale intervals above have to be clipped at 0 and 1; a
+logit-scale interval cannot leave [0,1] by construction. Both logit procedures are
+evaluated on the same designs as the others so that the prescription is tested rather
+than assumed.
 """
 from __future__ import annotations
 
@@ -34,9 +48,11 @@ import numpy as np
 from scipy import stats
 
 from .decomposition import fit_random_effects
+from ..evaluation.metrics import logit, expit, delong_variance_logit
 
 __all__ = ["Interval", "naive_ci", "naive_pi", "re_pi", "re_pi_hksj",
-           "bootstrap_pi", "ncpi", "ALL_PROCEDURES", "evaluate_coverage"]
+           "bootstrap_pi", "naive_pi_logit", "re_pi_logit", "ncpi",
+           "ALL_PROCEDURES", "evaluate_coverage"]
 
 
 @dataclass
@@ -134,6 +150,56 @@ def bootstrap_pi(theta, s2=None, alpha: float = 0.05, n_boot: int = 4000,
 
 
 # --------------------------------------------------------------------------- #
+# logit-scale procedures (what the clinical-prediction literature prescribes)
+# --------------------------------------------------------------------------- #
+def naive_pi_logit(theta, s2=None, alpha: float = 0.05, bounded: bool = True,
+                   **kw) -> Interval:
+    """t prediction interval formed on the logit scale, back-transformed by expit.
+
+    This is the AUROC-scale ``naive_pi`` with one change: the per-cohort estimates are
+    mapped to the logit scale first, the interval is formed there, and the endpoints are
+    mapped back. It therefore needs no clipping - the back-transform cannot leave (0,1) -
+    and it is the construction [riley2016external] prescribes for a c-statistic.
+
+    ``bounded`` is accepted for a uniform call signature and has no effect: the
+    endpoints are inside (0,1) by construction.
+    """
+    theta = np.asarray(theta, dtype=float)
+    k = len(theta)
+    z = logit(theta)
+    m, sd = float(np.mean(z)), float(np.std(z, ddof=1))
+    t = stats.t.ppf(1 - alpha / 2, k - 1)
+    half = t * sd * np.sqrt(1 + 1 / k)
+    lo, hi = float(expit(m - half)), float(expit(m + half))
+    return Interval(lo, hi, float(expit(m)), "naive_pi_logit", "OBSERVED", k,
+                    extra={"scale": "logit", "logit_mean": m, "logit_sd": sd})
+
+
+def re_pi_logit(theta, s2, alpha: float = 0.05, method: str = "paule_mandel",
+                bounded: bool = True, s2_new: float = 0.0, **kw) -> Interval:
+    """Random-effects prediction interval on the logit scale, back-transformed.
+
+    The within-cohort variances are carried onto the logit scale by the delta method
+    (``delong_variance_logit``), the Higgins-Thompson-Spiegelhalter interval is formed
+    there, and the endpoints are mapped back with ``expit``. Like ``re_pi`` it targets
+    TRUE unless a new cohort's sampling variance is supplied.
+    """
+    theta = np.asarray(theta, dtype=float)
+    s2_arr = np.asarray(s2, dtype=float)
+    z = logit(theta)
+    v = np.array([delong_variance_logit(a, v_) for a, v_ in zip(theta, s2_arr)],
+                 dtype=float)
+    fe = fit_random_effects(z, v, method=method)
+    df = max(fe.k - 2, 1)
+    t = stats.t.ppf(1 - alpha / 2, df)
+    half = t * np.sqrt(fe.tau2 + fe.se_mu ** 2 + max(s2_new, 0.0))
+    lo, hi = float(expit(fe.mu - half)), float(expit(fe.mu + half))
+    return Interval(lo, hi, float(expit(fe.mu)), "re_pi_logit",
+                    "OBSERVED" if s2_new > 0 else "TRUE", fe.k,
+                    extra={"scale": "logit", "tau2_logit": fe.tau2, "i2": fe.i2})
+
+
+# --------------------------------------------------------------------------- #
 # proposed procedure
 # --------------------------------------------------------------------------- #
 def ncpi(theta, s2, alpha: float = 0.05, s2_new: float | None = None,
@@ -181,7 +247,27 @@ ALL_PROCEDURES = {
     "re_pi": re_pi,
     "re_pi_hksj": re_pi_hksj,
     "bootstrap_pi": bootstrap_pi,
+    "naive_pi_logit": naive_pi_logit,
+    "re_pi_logit": re_pi_logit,
     "ncpi": ncpi,
+}
+
+#: Which estimand each procedure's nominal construction targets, independent of the data
+#: it is given. ``OBSERVED`` procedures include a term for the new cohort's own sampling
+#: variance (explicitly, or implicitly through the observed cross-cohort SD); ``TRUE``
+#: procedures do not, so on a design whose target is a *measured* next-cohort AUROC they
+#: are expected to under-cover. Reporting a single coverage column without this
+#: distinction ranks procedures that answer different questions, which is the error this
+#: paper is about.
+PROCEDURE_TARGET = {
+    "naive_ci": "OBSERVED",
+    "naive_pi": "OBSERVED",
+    "re_pi": "TRUE",
+    "re_pi_hksj": "TRUE",
+    "bootstrap_pi": "OBSERVED",
+    "naive_pi_logit": "OBSERVED",
+    "re_pi_logit": "TRUE",
+    "ncpi": "OBSERVED",
 }
 
 
@@ -244,6 +330,40 @@ def cluster_coverage(covered, clusters, alpha: float = 0.05,
     return {"n": int(n), "n_clusters": int(len(uniq)),
             "coverage": float(covered.mean()),
             "coverage_lo": float(lo), "coverage_hi": float(hi)}
+
+
+def annotate_estimand_coverage(df, group_cols, mu_col: str = "mu_draw",
+                               lower: str = "lower", upper: str = "upper",
+                               width: str = "width", wide_at: float = 0.5,
+                               tol: float = 1e-9):
+    """Add mu-coverage and degeneracy columns to a simulation result frame.
+
+    ``mu`` - the mean performance over the population of cohorts, which is what a
+    confidence interval for the mean targets - is a property of a (setting, K) cell, not
+    of a replicate: the K fold estimates an interval is built from come from K different
+    training sets of the same size, so the estimand averages over that draw too. Each
+    replicate contributes one draw of it in ``mu_col``; the cell mean is the estimate.
+
+    Also records the two degeneracy diagnostics a reader needs in order to know whether a
+    reported coverage was earned: whether the interval was truncated at a bound of the
+    AUROC scale (an interval ending at 0 or 1 cannot fail on that side) and whether its
+    width exceeds ``wide_at``.
+
+    Returns the frame with ``mu_population``, ``covers_mu``, ``clipped`` and ``wide``.
+    """
+    import pandas as pd  # local: keeps the statistics package importable without pandas
+
+    d = df.copy()
+    cell = d.drop_duplicates(list(group_cols) + ["rep"]) if "rep" in d.columns else d
+    mu = cell.groupby(list(group_cols))[mu_col].mean().rename("mu_population")
+    d = d.merge(mu, left_on=list(group_cols), right_index=True, how="left")
+    ok = d["mu_population"].notna()
+    d["covers_mu"] = np.where(
+        ok, ((d[lower] <= d["mu_population"]) & (d["mu_population"] <= d[upper]))
+        .astype(float), np.nan)
+    d["clipped"] = ((d[lower] <= tol) | (d[upper] >= 1.0 - tol)).astype(int)
+    d["wide"] = (d[width] > wide_at).astype(int)
+    return d
 
 
 def ncpi_variant(theta, s2, alpha: float = 0.05, noise_separated: bool = True,

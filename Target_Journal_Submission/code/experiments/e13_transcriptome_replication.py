@@ -139,8 +139,12 @@ def run(cfg: Config) -> dict:
     fdf = pd.DataFrame([r for rows in folds for r in rows])
     save_table(fdf, "e13_tb_folds")
 
+    # The prevalence baseline is excluded from the decomposition, as it is from E2's
+    # published medians and from both coverage summaries. It scores exactly 0.5 in every
+    # cohort, so it contributes tau = 0, I^2 = 0 and an undefined noise share - a row that
+    # is not a measurement of heterogeneity but an artefact of a constant predictor.
     dec = []
-    for (model, seed), g in fdf.groupby(["model", "seed"]):
+    for (model, seed), g in fdf[fdf.model != "prevalence"].groupby(["model", "seed"]):
         theta = g["auroc"].to_numpy(dtype=float)
         s2 = g["var_delong"].to_numpy(dtype=float)
         ok = np.isfinite(theta) & np.isfinite(s2)

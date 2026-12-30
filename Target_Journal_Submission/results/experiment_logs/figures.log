@@ -183,3 +183,18 @@
 2026-12-24 13:55:44,122 figures INFO wrote /home/user/2026_end_1/Target_Journal_Submission/figures/fig12_efficiency.pdf
 2026-12-24 13:55:44,566 figures INFO wrote /home/user/2026_end_1/Target_Journal_Submission/figures/fig14_transcriptome_replication.pdf
 2026-12-24 13:55:44,566 figures INFO figures made=['fig_design', 'fig_cohorts', 'fig_forest', 'fig_decomposition', 'fig_ci_vs_pi', 'fig_coverage_real', 'fig_coverage_sim', 'fig_ablation', 'fig_power', 'fig_optimism', 'fig_learning_curve', 'fig_error_analysis', 'fig_efficiency', 'fig_transcriptome_replication'] skipped=[]
+2026-12-30 11:46:05,351 figures INFO wrote /home/user/2026_end_1/Target_Journal_Submission/figures/fig1_design.pdf
+2026-12-30 11:46:05,821 figures INFO wrote /home/user/2026_end_1/Target_Journal_Submission/figures/fig2_cohorts.pdf
+2026-12-30 11:46:06,146 figures INFO wrote /home/user/2026_end_1/Target_Journal_Submission/figures/fig3_forest.pdf
+2026-12-30 11:46:06,585 figures INFO wrote /home/user/2026_end_1/Target_Journal_Submission/figures/fig4_decomposition.pdf
+2026-12-30 11:46:06,792 figures INFO wrote /home/user/2026_end_1/Target_Journal_Submission/figures/fig5_ci_vs_pi.pdf
+2026-12-30 11:46:07,162 figures INFO wrote /home/user/2026_end_1/Target_Journal_Submission/figures/fig6_coverage_real.pdf
+2026-12-30 11:46:08,598 figures INFO wrote /home/user/2026_end_1/Target_Journal_Submission/figures/fig7_coverage_sim.pdf
+2026-12-30 11:46:08,895 figures INFO wrote /home/user/2026_end_1/Target_Journal_Submission/figures/fig8_ablation.pdf
+2026-12-30 11:46:09,389 figures INFO wrote /home/user/2026_end_1/Target_Journal_Submission/figures/fig9_power.pdf
+2026-12-30 11:46:09,668 figures INFO wrote /home/user/2026_end_1/Target_Journal_Submission/figures/fig10_optimism.pdf
+2026-12-30 11:46:10,010 figures INFO wrote /home/user/2026_end_1/Target_Journal_Submission/figures/fig13_learning_curve.pdf
+2026-12-30 11:46:10,500 figures INFO wrote /home/user/2026_end_1/Target_Journal_Submission/figures/fig11_error_analysis.pdf
+2026-12-30 11:46:10,807 figures INFO wrote /home/user/2026_end_1/Target_Journal_Submission/figures/fig12_efficiency.pdf
+2026-12-30 11:46:11,109 figures INFO wrote /home/user/2026_end_1/Target_Journal_Submission/figures/fig14_transcriptome_replication.pdf
+2026-12-30 11:46:11,110 figures INFO figures made=['fig_design', 'fig_cohorts', 'fig_forest', 'fig_decomposition', 'fig_ci_vs_pi', 'fig_coverage_real', 'fig_coverage_sim', 'fig_ablation', 'fig_power', 'fig_optimism', 'fig_learning_curve', 'fig_error_analysis', 'fig_efficiency', 'fig_transcriptome_replication'] skipped=[]

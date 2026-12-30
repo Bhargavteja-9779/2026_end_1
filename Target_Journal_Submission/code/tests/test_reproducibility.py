@@ -392,3 +392,142 @@ def test_power_figure_uses_the_measured_tau_not_a_round_one():
     assert "0.0219" not in code_only, "fig_power has a hard-coded tau_d again"
     assert "known = {0.02, 0.05, 0.10}" in body, (
         "fig_power no longer derives tau_d from the grid")
+
+
+# --------------------------------------------------------------------------- #
+# Non-estimable quantities must not be coded as zero
+# --------------------------------------------------------------------------- #
+def test_non_estimable_deployment_delta_is_nan_not_zero():
+    """K < 4 has no one-step extrapolation, and "no estimate" is not "zero".
+
+    Writing 0 there put four fabricated zeros into E8's twelve rows; the median over all
+    twelve was 0.00298 while the median over the estimable eight - the figure section 3.8
+    reports - is +0.0118. The E12 component-D arm was therefore tested at a quarter of the
+    shift the study itself measures.
+    """
+    import numpy as np
+
+    from src.evaluation.loco import estimate_deployment_delta
+    from src.training.runner import load_task_cohorts
+    cohorts = load_task_cohorts("cdi_16s")[:3]
+    out = estimate_deployment_delta(cohorts, "logreg_l2", transform="log", seed=0)
+    assert np.isnan(out["delta"])
+    assert "not estimable" in str(out["note"])
+
+
+def test_e8_result_file_marks_non_estimable_rows_rather_than_zeroing_them():
+    import numpy as np
+    import pandas as pd
+
+    from src.training.runner import results_dir
+    p = os.path.join(results_dir(), "e8_deployment_delta.csv")
+    if not os.path.exists(p):
+        pytest.skip("E8 has not been run")
+    d = pd.read_csv(p)
+    bad = d[d["note"].notna() & d["delta"].notna()]
+    assert len(bad) == 0, f"rows marked non-estimable still carry a delta: {bad}"
+    assert d["delta"].notna().sum() >= 1
+
+
+def test_e12_summary_excludes_the_degenerate_baseline():
+    """The prevalence baseline is covered by construction and must not be summarised.
+
+    Its interval has width 0 at exactly 0.5 and its realised AUROC is exactly 0.5, so it
+    is counted as covered under every procedure. Twenty-four such rows in a 576-row
+    denominator inflated every coverage in Table 11 and deflated every width, while
+    Table 3 had always excluded them - so the two tables were not comparable.
+    """
+    import pandas as pd
+
+    from src.training.runner import results_dir
+    raw = os.path.join(results_dir(), "e12_component_search.csv")
+    summ = os.path.join(results_dir(), "e12_summary.csv")
+    if not (os.path.exists(raw) and os.path.exists(summ)):
+        pytest.skip("E12 has not been run")
+    r, s = pd.read_csv(raw), pd.read_csv(summ)
+    n_non_prev = len(r[(r.model != "prevalence") & (r.family != "delta_sensitivity")])
+    per_proc = n_non_prev / r[r.family != "delta_sensitivity"].procedure.nunique()
+    assert set(s.n_evaluations) == {int(per_proc)}
+    e3 = os.path.join(results_dir(), "e3_coverage_summary.csv")
+    if os.path.exists(e3):
+        assert int(pd.read_csv(e3).n_evaluations.iloc[0]) == int(per_proc)
+
+
+def test_e6_design_reports_both_tests():
+    """The MDE must be attributable to a test, and to both of the tests reported.
+
+    The published table carried `test = random_effects_hksj` in the result file and named
+    no test in the manuscript - while the same section shows that test never reaches its
+    nominal level, and the significance count quoted beside it comes from the paired t.
+    """
+    import pandas as pd
+
+    from src.training.runner import results_dir
+    p = os.path.join(results_dir(), "e6_design.csv")
+    if not os.path.exists(p):
+        pytest.skip("E6 has not been run")
+    d = pd.read_csv(p)
+    assert {"paired_t", "random_effects_hksj"} <= set(d["test"].dropna().unique())
+
+
+def test_e15_holds_the_task_fixed_while_varying_the_cohort_count():
+    """The de-confounded trend must have more than one K' inside a single task.
+
+    The section 3.3 trend table has exactly one task per cohort-count column, so it cannot
+    separate cohort count from task. E15 exists to supply a comparison that can, and it
+    only does so if some task spans several K'.
+    """
+    import pandas as pd
+
+    from src.training.runner import results_dir
+    p = os.path.join(results_dir(), "e15_within_task_summary.csv")
+    if not os.path.exists(p):
+        pytest.skip("E15 has not been run")
+    d = pd.read_csv(p)
+    spans = d.groupby("task").k_used.nunique()
+    assert spans.max() >= 3, f"no task spans three cohort counts: {spans.to_dict()}"
+
+
+def test_the_claim_audit_fails_when_a_results_subsection_has_no_claim():
+    """The gap that let the stale 3.7 triple survive was structural, not arithmetic.
+
+    `CLAIMS` is a hand-maintained allowlist, so a printed number with no entry is not
+    verified, it is unexamined - and the script happily reported 111/111 while three
+    figures in 3.7 were wrong by a factor of two. Per-number coverage cannot be decided
+    automatically; per-section coverage can, and this pins that it is enforced.
+    """
+    import subprocess
+
+    code_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    script = os.path.join(code_dir, "scripts", "audit_claims.py")
+    src = open(script).read()
+    assert 'UNAUDITED SECTIONS' in src, "the structural gate was removed"
+
+    patched = src.replace('("3.11:', '("XX11:')
+    assert patched != src, "3.11 claims renamed; update this test"
+    tmp = os.path.join(code_dir, "scripts", "_audit_claims_gatetest.py")
+    try:
+        with open(tmp, "w") as fh:
+            fh.write(patched)
+        r = subprocess.run([sys.executable, tmp, "--strict"],
+                           capture_output=True, text=True, timeout=300)
+        assert r.returncode == 1, "an unaudited Results subsection did not fail --strict"
+        assert "3.11" in r.stdout
+    finally:
+        if os.path.exists(tmp):
+            os.remove(tmp)
+
+
+def test_e6_design_names_a_test_on_every_row_and_never_duplicates_one():
+    import pandas as pd
+    from src.training.runner import results_dir
+    d = pd.read_csv(os.path.join(results_dir(), "e6_design.csv"))
+    assert d.test.notna().all()
+    assert set(d.test) == {"paired_t", "random_effects_hksj"}
+    mde = d[d.k.notna() & d.mu_d.isna()]
+    assert not mde.duplicated(subset=["tau_d", "k", "test"]).any()
+    # Both tests must cover the same grid, or the two rows of the 3.6 table would not be
+    # comparable and `.iloc[0]` would silently pick whichever happened to be present.
+    by_test = mde.groupby("test").apply(lambda g: sorted(zip(g.tau_d, g.k)),
+                                        include_groups=False)
+    assert by_test.iloc[0] == by_test.iloc[1]

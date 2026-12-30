@@ -1,19 +1,20 @@
-Procedure,Coverage (95% cluster CI),Mean width,Beats simple t PI
-variant[hksj+s2new+delta],0.939 (0.901-0.958),0.630626509,no
-variant[s2new+delta],0.939 (0.901-0.958),0.630626509,no
-variant[delta],0.938 (0.898-0.958),0.5536515126,no
-variant[hksj+delta],0.938 (0.898-0.958),0.5536515126,no
-variant[noise+s2new+delta],0.936 (0.896-0.958),0.5632806526,no
-variant[noise+hksj+s2new+delta],0.936 (0.896-0.958),0.5632806526,no
-Naive t prediction interval,0.970 (0.925-1.000),0.4423565981,no
-variant[hksj],0.977 (0.938-1.000),0.5548245751,no
-variant[none],0.977 (0.938-1.000),0.5548245751,no
-variant[noise+hksj+s2new],0.977 (0.938-1.000),0.5642138116,no
-variant[noise+s2new],0.977 (0.938-1.000),0.5642138116,no
-variant[hksj+s2new],0.981 (0.943-1.000),0.6321872843,no
-variant[s2new],0.981 (0.943-1.000),0.6321872843,no
-variant[noise+hksj],0.892 (0.809-0.962),0.4183682839,no
-variant[noise],0.892 (0.809-0.962),0.4183682839,no
-variant[noise+delta],0.861 (0.780-0.927),0.4177009983,no
-variant[noise+hksj+delta],0.861 (0.780-0.927),0.4177009983,no
-Naive CI for the mean,0.627 (0.503-0.741),0.1866109596,no
+Procedure,Target,Coverage (95% cluster CI),Mean width,Beats simple t PI
+Naive t prediction interval,observed,0.969 (0.922-1.000),0.4615894936,no
+"Naive t PI, logit scale",observed,0.971 (0.938-0.995),0.4379852959,no
+variant[hksj],true,0.976 (0.935-1.000),0.5789471782,no
+variant[noise+hksj+s2new],observed,0.976 (0.935-1.000),0.5887446424,no
+variant[noise+s2new],observed,0.976 (0.935-1.000),0.5887446424,no
+variant[none],true,0.976 (0.935-1.000),0.5789471782,no
+variant[noise+hksj+s2new+delta],observed,0.978 (0.937-1.000),0.5846588136,no
+variant[noise+s2new+delta],observed,0.978 (0.937-1.000),0.5846588136,no
+variant[hksj+delta],true,0.980 (0.940-1.000),0.5738875717,no
+variant[hksj+s2new],observed,0.980 (0.940-1.000),0.6596734836,no
+variant[hksj+s2new+delta],observed,0.980 (0.940-1.000),0.6530770568,no
+variant[delta],true,0.980 (0.940-1.000),0.5738875717,no
+variant[s2new+delta],observed,0.980 (0.940-1.000),0.6530770568,no
+variant[s2new],observed,0.980 (0.940-1.000),0.6596734836,no
+variant[noise+hksj+delta],true,0.899 (0.806-0.975),0.4337017831,no
+variant[noise+delta],true,0.899 (0.806-0.975),0.4337017831,no
+variant[noise+hksj],true,0.888 (0.801-0.960),0.4365580049,no
+variant[noise],true,0.888 (0.801-0.960),0.4365580049,no
+Naive CI for the mean,observed,0.611 (0.482-0.730),0.1947244796,no

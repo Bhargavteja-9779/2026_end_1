@@ -102,39 +102,63 @@ the one that is wrong. The cluster bootstrap is used throughout the paper.
 
 ### S2.1 Variance estimator
 
-Across the 38 configurations in which every other setting is held fixed and only the
-within-cohort variance estimator changes, median $\hat\tau$ is 0.0367 under DeLong,
-0.0360 under the bootstrap and 0.0381 under Hanley–McNeil, and the largest paired
+Across the 60 configurations in which every other setting is held fixed and only the
+within-cohort variance estimator changes, median $\hat\tau$ is 0.0572 under DeLong,
+0.0581 under the bootstrap and 0.0583 under Hanley–McNeil, and the largest paired
 difference from DeLong in any single configuration is 0.0133. The choice does not matter.
 
 (The comparison is paired and de-duplicated: E7 records the default configuration once per
 arm family, so a median taken over the raw table would weight the default four times.)
+
+**These are now the only figures quoted anywhere.** §3.7 of the main text previously gave
+0.0306 (DeLong), 0.0314 (bootstrap) and 0.0317 (Hanley–McNeil) for the same comparison — a
+factor-of-two disagreement with this section, with no bridge between them. Those were stale
+values from the E7 run that preceded the re-run described in §S2.2, and they had no
+registered claim, so the claim audit did not recompute them and did not catch the drift.
+The main text now quotes this triple, names the subset it comes from, and all four numbers
+(the three medians and the maximum paired difference) are registered claims recomputed from
+`results/e7_robustness.csv` on every run. The stale triple had also propagated into §3.13,
+where it was used as the microbiome comparator for the transcriptome corpus's median
+$\hat\tau$; that comparison has been replaced with a like-for-like one and its conclusion
+changes (§3.13).
 
 ### S2.2 Choices that change the data
 
 These move the decomposition, as they should:
 
 All rows are on the AUROC scale under the primary $\tau^2$ estimator, with every other
-setting held at its default, and de-duplicated. **$k$ is the number of task–model
-configurations the arm covers, and it is not the same for every arm** — the two
-prevalence arms were run on a single configuration (the 16S colorectal-cancer task,
-$\ell_2$ logistic regression), so their entries are one value each, not a median over
-many. They are reported because they are what was run, with their weight stated.
+setting held at its default, and de-duplicated. $k$ is the number of task–model
+configurations the arm covers.
 
-| choice | $\hat\tau$ | $k$ | note |
-|---|---|---|---|
-| log transform | 0.029 | 12 | the default |
-| CLR transform | 0.022 | 12 | |
-| rank transform | 0.045 | 12 | within-sample ranks discard magnitude |
-| prevalence filter off | 0.087 | 1 | $I^2 = 0.72$; a single configuration |
-| prevalence filter 5% | 0.029 | 12 | the default — the same arm as the first row |
-| prevalence filter 20% | 0.000 | 1 | a single configuration |
-| subsample all cohorts to $n=50$ | 0.011 | 6 | noise share 0.975 |
+| choice | $\hat\tau$ | $I^2$ | $k$ | note |
+|---|---|---|---|---|
+| log transform | 0.029 | 0.26 | 12 | the default |
+| CLR transform | 0.022 | 0.20 | 12 | |
+| rank transform | 0.045 | 0.41 | 12 | within-sample ranks discard magnitude |
+| prevalence filter off | 0.065 | 0.66 | 12 | |
+| prevalence filter 5% | 0.029 | 0.26 | 12 | the default — the same arm as the first row |
+| prevalence filter 20% | 0.067 | 0.63 | 12 | |
+| subsample all cohorts to $n=50$ | 0.011 | 0.04 | 6 | noise share 0.975 |
 
-The last row is the important one, and it is the best supported of the three that move:
-heterogeneity becomes undetectable when cohorts are small, which is a statement about
-power, not about the cohorts. The prevalence rows point the same way but rest on one
-configuration each, and we draw nothing from them beyond direction.
+Two things are worth stating plainly.
+
+**The prevalence filter is not monotone.** The 5% default gives the *lowest* heterogeneity
+of the three thresholds; both removing the filter and tightening it to 20% roughly double
+$\hat\tau$. Dropping rare genera removes cohort-specific noise, but dropping too many also
+removes the shared signal that makes cohorts comparable, and what is left differs more
+between them. We did not predict this and do not have a mechanism for it beyond that
+sketch; it is reported because it is what the arm shows.
+
+**An earlier version of this table reported the 20% filter as $\hat\tau = 0.000$ and
+concluded that heterogeneity was "no longer detectable".** That was wrong. The arm had
+been run on a single task–model configuration while the neighbouring arms covered twelve,
+and that one fit happened to return a zero estimate. Re-running it across all twelve
+reverses the conclusion. The arm is now run at the same width as the others, and the
+single-configuration result is recorded here rather than quietly replaced.
+
+**The subsampling row is unchanged and remains the important one:** heterogeneity becomes
+undetectable when cohorts are small ($\hat\tau$ 0.011, noise share 0.975), which is a
+statement about power, not about the cohorts.
 
 ### S2.3 The logit scale
 
@@ -145,6 +169,38 @@ scale-free, agrees almost exactly between the two scales (Spearman 0.992 over th
 task–family combinations; e.g. 0.867 vs 0.872 for *C. difficile* with logistic regression,
 0.000 vs 0.000 for Crohn's). $\hat\tau$ itself is **not** comparable across scales — it
 is in AUROC units in one case and logit units in the other — so we do not compare it.
+
+**The logit-scale intervals, added in revision.** Review 1 observed that the manuscript
+cited [11] and [12] for the prediction interval while evaluating
+only the AUROC-scale form, which neither paper prescribes. Two further arms were added:
+`naive_pi_logit`, the $t$ prediction interval formed on the logit scale and back-transformed
+with the inverse logit, and `re_pi_logit`, the Higgins–Thompson–Spiegelhalter interval with
+the within-cohort DeLong variances carried to the logit scale by the delta method. Both are
+in `ALL_PROCEDURES` and are scored by every design in the paper, so they appear in Tables
+3, 4, 11, 12, 13, 14 and 15 and in Figures 6, 7 and 14 on the same footing as the rest.
+
+Three things follow, and the third is why the main text does not simply switch.
+
+1. *Calibration.* On the microbiome corpus the logit-scale $t$ PI covers 0.971
+   [0.938-0.995] against the AUROC-scale 0.969 [0.920-1.000]; on the transcriptome corpus
+   0.891 against 0.906. Neither difference approaches the width of either cluster-bootstrap
+   interval. In simulation the two agree to within 0.0084 at every $K$ and for all three
+   estimands.
+2. *Degeneracy.* The logit-scale interval is **never** truncated, in any design: 0.000
+   against 0.225 of the AUROC-scale intervals on real data and 0.000 against 0.343 at $K=3$
+   in simulation. This is by construction, not by luck, and it is a real advantage below
+   four cohorts, where an AUROC-scale interval can become the whole of $[0,1]$.
+3. *Width, which does not replicate.* The logit form is 5% narrower on the microbiome
+   corpus (0.438 against 0.462) and 11% **wider** on the transcriptome corpus (0.502 against
+   0.451). A back-transformed interval is asymmetric about the point estimate, so whether it
+   is narrower depends on where the estimates sit relative to 0.5: the transcriptome corpus
+   has a higher median AUROC (0.788 against 0.716), the logit transform stretches more
+   there, and the direction flips. We therefore report the scale as a choice that controls
+   degeneracy, not one that buys calibration or width in general.
+
+`re_pi_logit` covers 0.862 (microbiome) and 0.891 (transcriptome) against `re_pi`'s 0.888
+and 0.870. Both target $\theta_{K+1}$, so these are not competitors to the rows above them
+and are marked TRUE in Tables 3 and 12.
 
 ### S2.4 Does untuned-model coverage transfer to tuned models?
 
@@ -168,9 +224,12 @@ ambiguous: the genus may be absent, or unobservable given that cohort's primers 
 If the padding were manufacturing heterogeneity, restricting to the **core** set of genera
 present in every cohort would reduce it.
 
-It does the opposite. On the core set $\hat\tau$ *rises* from 0.0141 to 0.0340 and the
-noise share falls from 0.949 to 0.748. Removing the ambiguous columns makes the cohorts
-look **more** different, not less, so the heterogeneity is not an artefact of padding.
+It does the opposite. On the core set $\hat\tau$ *rises* from 0.029 to 0.034 and the noise
+share falls from 0.783 to 0.748 ($k = 12$ task–model configurations on each side).
+Removing the ambiguous columns makes the cohorts look **more** different, not less, so the
+heterogeneity is not an artefact of padding. The gap is smaller than an earlier version of
+this section reported: those figures came from medians that counted the union arm's
+default configuration four times, because E7 writes it once per arm family.
 
 ## S3 How multi-cohort omics papers report cross-cohort performance
 
@@ -240,8 +299,31 @@ A paper reporting a prediction interval only in a figure or a supplementary tabl
 without using the phrase, would be missed. That error runs in the direction that favours
 our case, which is why it is stated here.
 
-## S4 Reproducing the numbers in this document
+## S4 Corrections made in revision
+
+Recorded here rather than absorbed silently, on the same principle as §S2.2 and §3.12. Each
+item is a defect an internal methodological review found in the submitted version, the
+change made, and whether the conclusion survived.
+
+| # | Defect | Change | Conclusion |
+|---|---|---|---|
+| 1 | The §3.3 trend table has exactly one task per cohort-count column, so the real-data trend was perfectly confounded with task — and the task with the most cohorts also had the most heterogeneity. It was labelled "the decisive observation". | The confound is stated under the table; a within-task arm (E15) builds intervals from random subsets of the inner LOCO estimates with task, assay, model, seed and target held fixed; the Abstract and Key Points now attribute the trend to the within-task and simulation arms. | **Survives.** Within the shotgun task the naive CI falls monotonically 0.823 → 0.488 over $K' = 3\ldots8$ while the naive $t$ PI stays flat; the same decline appears in the obesity and 16S CRC tasks. |
+| 2 | The estimand the paper says the field targets, $\mu$, was never validated: no result file recorded coverage of it. | $\mu$ is now estimated in E4 and E11 as the grand mean of the true next-cohort AUROC of a $K-1$-cohort model, and every interval is scored against it (Table 13). | **Partly against us.** The naive CI under-covers $\mu$ too, at every $K$ (0.883–0.918 against nominal 0.95), so "right about the population of cohorts" was too generous and the recipe's "or beside" permission is withdrawn. The shortfall does not grow with $K$, unlike the next-cohort one. |
+| 3 | Table 3 ranked TRUE-target and OBSERVED-target procedures in one coverage column, and §4 then attributed the random-effects PI's shortfall to its dependence on $\hat\tau^2$. | A Target column in Tables 3, 11 and 12; §4 rewritten to attribute the shortfall to the omitted $s^2_{\text{new}}$ term; §3.5 recasts component C as a choice of estimand. | Unchanged in substance; the mechanism given was wrong. |
+| 4 | E12's coverage summary included the prevalence baseline, which E3 excludes. Its zero-width interval at 0.5 against a realised AUROC of exactly 0.5 is covered by construction, so 24 guaranteed successes sat in a 576-row denominator and every width was deflated by 552/576. | `e12_component_search.py` filters the baseline before summarising, as E3 does; a unit test pins the two denominators together. The same contamination in E13's decomposition medians was fixed at the same time. | **REVERSED, in the paper's favour.** The contamination ran in *both* directions: the baseline is covered 24/24 by every shift-free procedure and 0/24 by every shift-on one, so it deflated exactly the six deployment-shift variants. The submitted "six variants do land closer to nominal" becomes **none of nineteen**, and E12's coverages now match Table 3 exactly where they previously disagreed. See §3.4. |
+| 5 | "The ordering of the six procedures is unchanged" was contradicted two sentences later by the paper's own numbers. | Replaced with what replicates: the procedures keep their grouping (prediction intervals, then random-effects intervals, then the CI and bootstrap), the CI under-covers again, and the two weakest exchange places. | Claim narrowed. |
+| 6 | The minimum-detectable-difference table was computed under the random-effects HKSJ test, which the same section shows never reaches its nominal level, and named no test. The same defect was in `audit_claims.py`, whose `mde`/`required_k` helpers took `.iloc[0]`. | E6 computes the MDE and required cohort count under both tests; the paired $t$ is now the primary column; the audit helpers now require the test as an argument and raise if the lookup is not unique. | **Survives.** The two tests agree to within 0.005 at every $K$ (paired-$t$ MDE 0.170 at $K=3$ against 0.175), so no design conclusion changes; but §3.6's "correspondingly negligible power" was too strong and is replaced by the measured figures. |
+| 7 | The logit-scale prediction interval that [11] and [12] prescribe was absent from the comparison. | Added as `naive_pi_logit` and `re_pi_logit` and evaluated on every design (E3, E4, E11, E12, E13, E15). | Indistinguishable in coverage on both corpora and **never truncated**, which is the real advantage; but 5% narrower on the microbiome corpus and 11% wider on the transcriptome one, so the width advantage does not replicate (§3.3, §S2.3). |
+| 8 | The clipping rate of the recommended interval was never reported, and a clipped interval covers on that side by construction. | Truncation and width-above-0.5 rates are recorded per procedure and per cohort count (Table 15) and reported in §3.3. | New limit on the recipe: below about four cohorts the AUROC-scale interval is not worth computing. |
+| 9 | E12 fixed the deployment shift at the median over all twelve E8 rows, four of which were non-estimable cases written as 0 — so component D was tested at 0.0030 instead of the +0.0118 §3.8 reports. | `estimate_deployment_delta` returns NaN for non-estimable cases; E12 takes the median over the estimable rows; a sensitivity sweep over $\delta \in \{0, 0.0030, 0.0118, 0.0245\}$ is written to `results/e12_delta_sensitivity.csv`. | **Survives, now tested at the right magnitude.** Coverage moves only 0.9764 → 0.9783 across the whole sweep, so component D contributes nothing at any shift the study measures. |
+| 10 | §3.7 and §S2.1 gave different values for the same comparison, differing by a factor of two. | The stale main-text triple is replaced by this section's, the subset is named in both places, and all four numbers are now registered claims (see §S2.1). | Corrected. |
+| 11 | Three different intervals were called "the PI" in §3.2, and the quoted width penalty belonged to the procedure the paper rejects. | Every width column and ratio names its procedure; the headline ratio is the recommended interval's. | Number changed from 2.28 to 2.33. |
+| 12 | §2 described the real-data design as reusing LOCO fold values, omitting the two-level structure that makes it an estimand-3 test. | §2 states the structure and the resulting low centre; §3.3 reports the miss-direction asymmetry it predicts. | Prediction confirmed. |
+| 13 | "12 task–family combinations" read as a subset of the 42 rather than a restriction to two of the eight families. | Stated wherever the 12 appears, in Limitations (xii) and in the research record's C5. | Scope narrowed. |
+| 14 | Three unexplained denominators (720, 690, 69) for the same fold set. | Defined once on first use in §3.1 and used consistently. | Presentational. |
+
+## S5 Reproducing the numbers in this document
 
 `python run_all.py --mode full` regenerates every result file; `python
-scripts/audit_claims.py --strict` recomputes all 106 claims in the main text and this
+scripts/audit_claims.py --strict` recomputes all 198 claims in the main text and this
 supplement from those files and exits non-zero on any mismatch.

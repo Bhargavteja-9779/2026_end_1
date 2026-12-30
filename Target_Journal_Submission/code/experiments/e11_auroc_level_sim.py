@@ -43,7 +43,7 @@ from src.evaluation.loco import run_loco, estimate_deployment_delta
 from src.evaluation.metrics import auroc, delong_variance
 from src.models.zoo import build_pipeline, predict_scores
 from src.simulation.generator import AurocTargetSimulator, AurocSimConfig
-from src.statistics.intervals import ALL_PROCEDURES
+from src.statistics.intervals import ALL_PROCEDURES, annotate_estimand_coverage
 from src.training.runner import Config, get_logger, save_table, ensure_dirs
 
 LOG = get_logger("e11_auroc_level_sim")
@@ -82,6 +82,8 @@ def _replicate(setting: dict, K: int, rep: int, model: str, cfg: Config):
         delta = float(estimate_deployment_delta(cohorts, model, transform="none",
                                                 seed=seed, min_prevalence=0.0,
                                                 n_draws=3).get("delta", 0.0))
+    if not np.isfinite(delta):          # not estimable -> no correction
+        delta = 0.0
 
     Xtr = np.vstack([c.X for c in cohorts]); ytr = np.concatenate([c.y for c in cohorts])
     pipe = build_pipeline(model, "none", seed, 0.0)
@@ -93,6 +95,19 @@ def _replicate(setting: dict, K: int, rep: int, model: str, cfg: Config):
                                 predict_fn=predict_scores)
     sc_new = predict_scores(pipe, new_cohort.X)
     obs_theta = float(auroc(new_cohort.y, sc_new))
+
+    # One draw of estimand 1 (mu): the true performance in a fresh cohort of a model
+    # trained on K-1 cohorts, which is the training size of every LOCO fold estimate the
+    # intervals are built from. Averaged over replicates within a (setting, K) cell this
+    # estimates the quantity a confidence interval for the mean actually targets.
+    pipe_km1 = build_pipeline(model, "none", seed, 0.0)
+    Xk1 = np.vstack([c.X for c in cohorts[:-1]])
+    yk1 = np.concatenate([c.y for c in cohorts[:-1]])
+    mu_draw = float("nan")
+    if len(np.unique(yk1)) >= 2:
+        pipe_km1.fit(Xk1, yk1)
+        mu_draw = sim.true_auroc(pipe_km1, new_lat, n_eval=20000, rng=rng,
+                                 predict_fn=predict_scores)
 
     # realised oracle-AUROC moments for this replicate's cohort population
     oracle = np.array([d["theta_g"] for d in lat] + [new_lat["theta_g"]], dtype=float)
@@ -113,6 +128,7 @@ def _replicate(setting: dict, K: int, rep: int, model: str, cfg: Config):
                      "nominal_target": iv.target, "lower": iv.lower, "upper": iv.upper,
                      "width": iv.width, "centre": iv.centre,
                      "true_theta": true_theta, "observed_theta": obs_theta,
+                     "mu_draw": mu_draw,
                      "covers_true": int(iv.covers(true_theta)) if np.isfinite(true_theta) else np.nan,
                      "covers_observed": int(iv.covers(obs_theta)),
                      "oracle_mean": float(np.mean(oracle)),
@@ -136,6 +152,7 @@ def run(cfg: Config) -> dict:
         delayed(_replicate)(s, K, r, model, cfg) for s, K, r in jobs)
     rows = [r for chunk in out for r in chunk]
     df = pd.DataFrame(rows)
+    df = annotate_estimand_coverage(df, ["setting", "K"])
     save_table(df, "e11_auroc_level_sim")
 
     # per-arm summary, including the realised shape of the AUROC distribution
@@ -144,9 +161,13 @@ def run(cfg: Config) -> dict:
         for proc, gp in g.groupby("procedure"):
             summ.append({
                 "setting": lab, "K": K, "procedure": proc,
+                "coverage_mu": float(gp.covers_mu.mean(skipna=True)),
                 "coverage_true": float(gp.covers_true.mean(skipna=True)),
                 "coverage_observed": float(gp.covers_observed.mean()),
+                "mu_population": float(gp.mu_population.mean()),
                 "mean_width": float(gp.width.mean()),
+                "clip_rate": float(gp.clipped.mean()),
+                "wide_rate": float(gp.wide.mean()),
                 "n": int(len(gp)),
             })
     save_table(pd.DataFrame(summ), "e11_summary")

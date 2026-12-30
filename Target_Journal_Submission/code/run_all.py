@@ -21,6 +21,8 @@ Stages
   E10 computational cost                                           (Phase 12)
   E11 coverage under AUROC-level heterogeneity                     (RQ3 robustness)
   E12 full component search: can anything beat the simple interval? (RQ3)
+  E13 replication of the whole comparison on a transcriptomic corpus
+  E15 cohort count vs coverage WITHIN one task (de-confounds section 3.3)
   F  figures and tables, regenerated from the result files only
 """
 from __future__ import annotations
@@ -39,7 +41,8 @@ from src.training.runner import (Config, results_dir, ensure_dirs, get_logger,
                                  hardware_info, save_json)
 
 LOG = get_logger("run_all")
-STAGES = ["e1", "e2", "e3", "e4", "e5", "e6", "e7", "e8", "e9", "e10", "e11", "e12", "e13", "figures"]
+STAGES = ["e1", "e2", "e3", "e4", "e5", "e6", "e7", "e8", "e9", "e10", "e11", "e12", "e13",
+          "e15", "figures"]
 #: E14 queries Europe PMC live, so it is deliberately NOT in the default pipeline: it
 #: would make an offline run fail, and its counts grow as the literature does. Run it
 #: explicitly with `--stages e14`. The released CSVs pin what was measured, with the
@@ -110,6 +113,8 @@ def main() -> None:
                 from experiments.e12_component_search import run as r
             elif stage == "e13":
                 from experiments.e13_transcriptome_replication import run as r
+            elif stage == "e15":
+                from experiments.e15_within_task_k import run as r
             elif stage == "e14":
                 # Literature survey; needs network. Not in STAGES - see OPTIONAL_STAGES.
                 import importlib.util

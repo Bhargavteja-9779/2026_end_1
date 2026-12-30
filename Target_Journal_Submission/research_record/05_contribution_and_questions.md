@@ -34,6 +34,15 @@ at a reader's own K, calibrated to the $\tau$ values measured in C2.
 **C5 (empirical).** The magnitude and direction of LOCO's train-size bias relative to the
 deployed (all-K-cohort) model, with an estimator of the correction.
 
+> **Scope caveat, added in revision.** On real data C5 rests on **two of the eight model
+> families** (L2 logistic regression and random forest) across the six tasks - the twelve
+> rows of `results/e8_deployment_delta.csv` - not on twelve of the 42 task-family
+> combinations. The learning-curve estimate needs O(K^2) extra fits per combination, which
+> is why it was restricted; the restriction is a limitation of C5 and is now stated in the
+> manuscript's Limitations (xii) as well as here. Four of the twelve are the two
+> three-cohort tasks, where the one-step extrapolation does not exist; they are recorded as
+> not estimable (NaN), not as zero.
+
 **C6 (artifact, secondary).** A next-cohort interval procedure for LOCO output assembled
 from published components, with a component ablation that reports which parts matter and
 which do not.

@@ -261,3 +261,100 @@ def test_power_increases_with_k():
 
 if __name__ == "__main__":
     sys.exit(pytest.main([os.path.abspath(__file__), "-q"]))
+
+
+# --------------------------------------------------------------------------- #
+# logit-scale procedures (the construction the clinical-prediction literature
+# prescribes, which the comparison previously omitted)
+# --------------------------------------------------------------------------- #
+def test_logit_intervals_never_need_clipping():
+    """A logit-scale interval cannot leave (0,1), so it is never truncated.
+
+    This is the property that motivates the scale: the AUROC-scale intervals have to be
+    clipped at the bounds, and a clipped endpoint cannot fail on that side, which is
+    coverage the procedure did not earn.
+    """
+    from src.statistics.intervals import naive_pi_logit, re_pi_logit
+    rng = np.random.default_rng(3)
+    for _ in range(50):
+        k = int(rng.integers(3, 10))
+        theta = rng.uniform(0.52, 0.99, k)
+        s2 = rng.uniform(1e-4, 2e-2, k)
+        for iv in (naive_pi_logit(theta, s2), re_pi_logit(theta, s2)):
+            assert 0.0 < iv.lower <= iv.upper < 1.0
+
+
+def test_logit_pi_is_the_t_interval_on_the_logit_scale():
+    """The back-transform is exact: expit of the logit-scale endpoints, not a hedge."""
+    from scipy import stats as _st
+
+    from src.evaluation.metrics import logit, expit
+    from src.statistics.intervals import naive_pi_logit
+    theta = np.array([0.61, 0.70, 0.74, 0.66, 0.81])
+    z = logit(theta)
+    t = _st.t.ppf(0.975, len(theta) - 1)
+    half = t * float(np.std(z, ddof=1)) * np.sqrt(1 + 1 / len(theta))
+    iv = naive_pi_logit(theta, None)
+    assert abs(iv.lower - float(expit(z.mean() - half))) < 1e-12
+    assert abs(iv.upper - float(expit(z.mean() + half))) < 1e-12
+
+
+def test_logit_re_pi_targets_true_unless_given_a_sampling_term():
+    from src.statistics.intervals import re_pi_logit
+    theta = np.array([0.61, 0.70, 0.74, 0.66])
+    s2 = np.full(4, 2e-3)
+    assert re_pi_logit(theta, s2).target == "TRUE"
+    wide = re_pi_logit(theta, s2, s2_new=0.5)
+    assert wide.target == "OBSERVED" and wide.width > re_pi_logit(theta, s2).width
+
+
+def test_every_registered_procedure_declares_the_target_it_aims_at():
+    """ALL_PROCEDURES and PROCEDURE_TARGET must not drift apart.
+
+    Table 3 ranked TRUE-target and OBSERVED-target procedures in one coverage column with
+    no annotation, which compares answers to different questions. The mapping is now
+    explicit, and a procedure added without one fails here.
+    """
+    from src.statistics.intervals import ALL_PROCEDURES, PROCEDURE_TARGET
+    assert set(ALL_PROCEDURES) == set(PROCEDURE_TARGET)
+    theta = np.array([0.61, 0.70, 0.74, 0.66])
+    s2 = np.full(4, 2e-3)
+    for name, fn in ALL_PROCEDURES.items():
+        kw = {"n_boot": 200, "seed": 0} if name == "bootstrap_pi" else {}
+        assert fn(theta, s2, **kw).target == PROCEDURE_TARGET[name], name
+
+
+# --------------------------------------------------------------------------- #
+# estimand-1 (mu) bookkeeping
+# --------------------------------------------------------------------------- #
+def test_mu_is_a_cell_level_estimand_not_a_replicate_level_one():
+    """mu averages over the training-set draw as well as the cohort draw.
+
+    Each replicate contributes one draw; the estimate is the cell mean, and every
+    interval in the cell is scored against that same number. Scoring each interval
+    against its own replicate's draw would be coverage of a noisy target, not of mu.
+    """
+    import pandas as pd
+
+    from src.statistics.intervals import annotate_estimand_coverage
+    df = pd.DataFrame({
+        "setting": ["a"] * 4 + ["b"] * 4,
+        "K": [3] * 4 + [3] * 4,
+        "rep": [0, 0, 1, 1, 0, 0, 1, 1],
+        "procedure": ["p", "q"] * 4,
+        "mu_draw": [0.70, 0.70, 0.80, 0.80, 0.40, 0.40, 0.60, 0.60],
+        "lower": [0.60, 0.74, 0.60, 0.74, 0.60, 0.74, 0.60, 0.74],
+        "upper": [0.90, 0.95, 0.90, 0.95, 1.00, 0.95, 0.90, 0.95],
+        "width": [0.30, 0.21, 0.30, 0.21, 0.40, 0.21, 0.30, 0.21],
+    })
+    out = annotate_estimand_coverage(df, ["setting", "K"])
+    assert abs(float(out.loc[out.setting == "a", "mu_population"].iloc[0]) - 0.75) < 1e-12
+    assert abs(float(out.loc[out.setting == "b", "mu_population"].iloc[0]) - 0.50) < 1e-12
+    # cell a: mu = 0.75 is inside [0.60,0.90] but not inside [0.74,0.95]? it is -> both
+    a = out[out.setting == "a"]
+    assert set(a.covers_mu) == {1.0}
+    # cell b: mu = 0.50 is inside [0.60,...] for neither procedure
+    b = out[out.setting == "b"]
+    assert set(b.covers_mu) == {0.0}
+    # clipping is detected at either bound
+    assert int(out.loc[(out.setting == "b") & (out.upper == 1.00), "clipped"].iloc[0]) == 1
