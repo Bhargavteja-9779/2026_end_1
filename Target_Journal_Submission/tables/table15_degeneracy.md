@@ -3,7 +3,7 @@
 | Procedure                                   | Target   |   Coverage |   Mean width |   Truncated at a bound |   Width > 0.5 |   Misses above |   Misses below |   Share of misses above |
 |:--------------------------------------------|:---------|-----------:|-------------:|-----------------------:|--------------:|---------------:|---------------:|------------------------:|
 | Naive CI for the mean                       | OBSERVED |      0.611 |        0.195 |                  0.000 |         0.018 |            130 |             85 |                   0.605 |
-| Cohort percentile bootstrap                 | OBSERVED |      0.645 |        0.192 |                  0.000 |         0.000 |            137 |             59 |                   0.699 |
+| Empirical quantiles of the K estimates      | OBSERVED |      0.645 |        0.192 |                  0.000 |         0.000 |            137 |             59 |                   0.699 |
 | Random-effects PI, logit scale              | TRUE     |      0.862 |        0.417 |                  0.000 |         0.332 |             63 |             13 |                   0.829 |
 | Random-effects PI                           | TRUE     |      0.888 |        0.437 |                  0.270 |         0.353 |             46 |             16 |                   0.742 |
 | Random-effects PI (HKSJ)                    | TRUE     |      0.888 |        0.437 |                  0.270 |         0.353 |             46 |             16 |                   0.742 |

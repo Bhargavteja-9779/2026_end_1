@@ -21,9 +21,9 @@
 
 | Gate | Command | Result |
 |---|---|---|
-| Every manuscript number recomputed from result files | `audit_claims.py --strict` | **228 / 228 verified** |
+| Every manuscript number recomputed from result files | `audit_claims.py --strict` | **297 / 297 verified** |
 | Internal consistency | `check_consistency.py --strict` | **0 problems** |
-| Test suite | `pytest tests/` | **74 passed, 0 skipped** |
+| Test suite | `pytest tests/` | **78 passed, 0 skipped** |
 | Rendered pages scanned for markdown/LaTeX leakage | `check_rendered_docx.py --strict` | **0 problems over 59 pages, 3 documents** |
 | Citations | `verify_citations.py` | **52 verified, 0 need attention** (the 2 JMLR entries checked against jmlr.org) |
 | Pipeline from clean state | `run_all.py --mode quick` | **exit 0** (211 s on this container; timing is machine-dependent) |
@@ -119,7 +119,7 @@ Stated in the manuscript, not only here:
 | `submission/Supplementary_Material.docx` | 18 pages, S0-S4 plus the positioning table S1, numbered against the main text's reference order |
 | `submission/Cover_Letter.docx` | 2 pages |
 | `figures/` | 14 PDFs, citation-ordered, colour-vision-deficiency validated |
-| `code/` | Complete, 74 tests, quick and full modes |
+| `code/` | Complete, 78 tests, quick and full modes |
 | `FILE_MANIFEST.md` | 358 files, 44.8 MB |
 | `SUBMISSION_CHECKLIST.md` | What a human must verify in a browser before submitting |
 

@@ -2,9 +2,16 @@
 
 These classifiers are the *subject matter* of the study rather than competitors: the
 object under evaluation is the cross-cohort inference procedure applied to their
-leave-one-cohort-out performance. They are therefore all given identical
-preprocessing, identical splits and identical hyperparameter budgets, and none is
-deliberately handicapped.
+leave-one-cohort-out performance. They are therefore all given identical preprocessing
+and identical splits, and none is deliberately handicapped.
+
+The grids below are **not** of identical size - 5, 5, 6, 4, 4, 3, 3 and 0 points - and
+``evaluation.loco.MAX_INNER_FOLDS`` caps inner selection at four training cohorts, so the
+manuscript says "grids of three to six configurations per family, selected by an inner LOCO
+loop over at most four training cohorts" rather than "identical tuning budgets", which is
+what it used to say and is false (review 3, F3.11). The inference procedures are scored on
+the same fold estimates whichever grid produced them, so this does not advantage any
+procedure; it was simply not true as written.
 
 The families cover what the microbiome machine-learning literature actually uses:
 a prevalence-only baseline, penalised linear models (as in SIAMCAT-style lasso

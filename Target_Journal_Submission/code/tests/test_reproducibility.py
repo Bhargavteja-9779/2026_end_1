@@ -467,7 +467,7 @@ def test_e6_design_reports_both_tests():
     if not os.path.exists(p):
         pytest.skip("E6 has not been run")
     d = pd.read_csv(p)
-    assert {"paired_t", "random_effects_hksj"} <= set(d["test"].dropna().unique())
+    assert E6_TESTS <= set(d["test"].dropna().unique())
 
 
 def test_e15_holds_the_task_fixed_while_varying_the_cohort_count():
@@ -518,16 +518,22 @@ def test_the_claim_audit_fails_when_a_results_subsection_has_no_claim():
             os.remove(tmp)
 
 
+#: The three arms of the 3.6 design table. The third was added at review 3 (F3.2): the
+#: same random-effects test with the raw Knapp-Hartung standard error instead of
+#: max(raw, se_mu), which isolates the ad hoc variance floor.
+E6_TESTS = {"paired_t", "random_effects_hksj", "random_effects_kh_unfloored"}
+
+
 def test_e6_design_names_a_test_on_every_row_and_never_duplicates_one():
     import pandas as pd
     from src.training.runner import results_dir
     d = pd.read_csv(os.path.join(results_dir(), "e6_design.csv"))
     assert d.test.notna().all()
-    assert set(d.test) == {"paired_t", "random_effects_hksj"}
+    assert set(d.test) == E6_TESTS
     mde = d[d.k.notna() & d.mu_d.isna()]
     assert not mde.duplicated(subset=["tau_d", "k", "test"]).any()
-    # Both tests must cover the same grid, or the two rows of the 3.6 table would not be
+    # Every arm must cover the same grid, or the rows of the 3.6 table would not be
     # comparable and `.iloc[0]` would silently pick whichever happened to be present.
     by_test = mde.groupby("test").apply(lambda g: sorted(zip(g.tau_d, g.k)),
                                         include_groups=False)
-    assert by_test.iloc[0] == by_test.iloc[1]
+    assert all(by_test.iloc[i] == by_test.iloc[0] for i in range(len(by_test)))

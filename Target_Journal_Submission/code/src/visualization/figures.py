@@ -44,7 +44,10 @@ PROCEDURE_LABELS = {
     "naive_pi": "Naive t prediction interval",
     "re_pi": "Random-effects PI",
     "re_pi_hksj": "Random-effects PI (HKSJ)",
-    "bootstrap_pi": "Cohort percentile bootstrap",
+    # Review 3, F3.7: the inner resample is provably vacuous, so this arm is the
+    # empirical quantiles of the K per-cohort estimates and not a bootstrap of a
+    # statistic. The key is kept for continuity; the label is not.
+    "bootstrap_pi": "Empirical quantiles of the K estimates",
     "ncpi": "Next-cohort PI (assembled; not recommended)",
     "naive_pi_logit": "Naive t PI, logit scale",
     "re_pi_logit": "Random-effects PI, logit scale",

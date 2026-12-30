@@ -195,14 +195,36 @@ def re_pi_tau_fixed(theta, s2, alpha: float = 0.05, tau_fixed: float = TAU_FIXED
 
 def bootstrap_pi(theta, s2=None, alpha: float = 0.05, n_boot: int = 4000,
                  seed: int = 0, bounded: bool = True, **kw) -> Interval:
-    """Resample cohorts with replacement and take percentiles of the resampled draws."""
+    """Monte-Carlo approximation to the empirical quantiles of the K cohort estimates.
+
+    **This arm is not a bootstrap of a statistic, and review 3 (F3.2/F3.7) is right that
+    the submitted description of it was wrong.** The code draws a resampled index set
+    ``idx`` and then draws one element of ``theta[idx]``. Each element of ``theta[idx]``
+    is marginally uniform on ``{theta_1, ..., theta_K}``, so the composed draw is
+    *exactly* uniform on the K observed estimates: the outer resample cancels and the
+    inner resample is provably vacuous. The procedure therefore returns a Monte-Carlo
+    approximation to the ``alpha/2`` and ``1 - alpha/2`` empirical quantiles of the K
+    per-cohort estimates - at K = 3 that is ``[min theta, max theta]``.
+
+    The implementation is left unchanged, so every number computed from it is unchanged,
+    because the estimator was never the problem; the description was. ``test_statistics.
+    test_bootstrap_pi_inner_resample_is_vacuous`` proves the equivalence. What must NOT
+    be claimed is that its anticonservatism is a property of bootstrapping over cohorts
+    in general: a bootstrap-t, or a bootstrap of a predictive quantity, does not share
+    it. The manuscript now describes the arm as "empirical quantiles of the K per-cohort
+    estimates" and draws no general conclusion about the bootstrap. Adding a genuine
+    bootstrap predictive interval as a further comparator is left open (4, limitation).
+
+    The name ``bootstrap_pi`` is retained in the result files and figures so that
+    previously released outputs remain addressable.
+    """
     theta = np.asarray(theta, dtype=float)
     k = len(theta)
     rng = np.random.default_rng(seed)
     draws = np.empty(n_boot)
     for b in range(n_boot):
         idx = rng.integers(0, k, k)
-        draws[b] = rng.choice(theta[idx])          # a new cohort drawn from the resampled set
+        draws[b] = rng.choice(theta[idx])          # == rng.choice(theta); see docstring
     lo, hi = np.quantile(draws, [alpha / 2, 1 - alpha / 2])
     lo, hi = _clip(lo, hi, bounded)
     return Interval(lo, hi, float(np.mean(theta)), "bootstrap_pi", "OBSERVED", k)
@@ -374,6 +396,16 @@ def cluster_coverage(covered, clusters, alpha: float = 0.05,
     it, and the percentile interval of the pooled coverage is returned. ``n_clusters``
     is reported alongside ``n`` so a reader can see how much independent information
     there actually is.
+
+    **The cohort is not the only defensible unit, and it is the more generous one**
+    (review 3, F3.8). In the nested design the interval for cohort *j* is built from a
+    LOCO pass over all the cohorts of its task except *j*, so two cohorts of the same
+    task share *K*-2 of their inner estimates as well as the disease, the assay and the
+    heterogeneity. Resampling cohorts independently therefore still overstates precision;
+    the upper bound on independent information is the number of **tasks**. E3 reports a
+    second interval with the task as the cluster, via this same function, and the
+    manuscript gives both. With only four qualifying tasks, a 4-cluster percentile
+    bootstrap is coarse and is reported as descriptive, not as a calibrated interval.
     """
     covered = np.asarray(covered, dtype=float)
     clusters = np.asarray(clusters)

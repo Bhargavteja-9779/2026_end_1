@@ -39,6 +39,7 @@ def simulate_power(k: int, mu_d: float, tau_d: float, s2_d: float,
     rng = np.random.default_rng(seed)
     hits = {t: 0 for t in tests}
     valid = {t: 0 for t in tests}
+    floor_hits = 0            # draws on which max(raw_KH, se_mu) exceeded raw_KH
     for _ in range(n_sim):
         d = _synthetic(k, mu_d, tau_d, s2_d, rng)
         if "paired_t" in tests:
@@ -51,13 +52,28 @@ def simulate_power(k: int, mu_d: float, tau_d: float, s2_d: float,
             if np.isfinite(r["p_value"]):
                 valid["random_effects_hksj"] += 1
                 hits["random_effects_hksj"] += int(r["p_value"] < alpha)
+                floor_hits += int(r["se_floored"] > r["se_raw"] * (1 + 1e-12))
+        if "random_effects_kh_unfloored" in tests:
+            # Same random-effects model, same t_{k-1} reference, raw Knapp-Hartung
+            # standard error instead of max(raw, se_mu). Review 3 F3.2: with the equal
+            # within-cohort variances this simulator uses, the raw KH standard error is
+            # algebraically the paired-t standard error, so this arm isolates the floor.
+            r = random_effects_test(d, floor_se=False)
+            if np.isfinite(r["p_value"]):
+                valid["random_effects_kh_unfloored"] += 1
+                hits["random_effects_kh_unfloored"] += int(r["p_value"] < alpha)
         if "permutation_signs" in tests:
             r = permutation_signs(d, seed=int(rng.integers(1 << 30)))
             if np.isfinite(r["p_value"]):
                 valid["permutation_signs"] += 1
                 hits["permutation_signs"] += int(r["p_value"] < alpha)
     out = {"k": k, "mu_d": mu_d, "tau_d": tau_d, "s2_d": s2_d, "alpha": alpha,
-           "n_sim": n_sim}
+           "n_sim": n_sim,
+           # How often the ad hoc HKSJ variance floor bound. Under Paule-Mandel the
+           # floor binds exactly when tau2_hat truncates to zero, and 3.6 reports this
+           # rate as the mechanism behind the floored arm's 0.000 type-I error at k=3.
+           "floor_bind_rate": (float(floor_hits / valid["random_effects_hksj"])
+                               if valid.get("random_effects_hksj") else float("nan"))}
     for t in tests:
         out[f"power_{t}"] = float(hits[t] / valid[t]) if valid[t] else float("nan")
         out[f"n_valid_{t}"] = valid[t]
@@ -98,15 +114,19 @@ def cohorts_required(mu_d: float, tau_d: float, s2_d: float, power: float = 0.8,
                 "k_required": None, "note": f"not reached by k={k_max}"}
     # refine downwards one unit at a time
     k = found
+    p_at = float("nan")
     while k > 3:
         p = simulate_power(k - 1, mu_d, tau_d, s2_d, n_sim=n_sim, alpha=alpha,
                            seed=seed, tests=(test,))[f"power_{test}"]
         if np.isfinite(p) and p >= power:
             k -= 1
+            p_at = p
         else:
             break
     return {"mu_d": mu_d, "tau_d": tau_d, "s2_d": s2_d, "target_power": power,
-            "k_required": int(k), "test": test}
+            "k_required": int(k), "test": test, "power_at_k": p_at,
+            "mc_se_power": float(np.sqrt(p_at * (1 - p_at) / n_sim))
+            if np.isfinite(p_at) else float("nan"), "n_sim": n_sim}
 
 
 def minimum_detectable_effect(k: int, tau_d: float, s2_d: float, power: float = 0.8,
@@ -116,11 +136,22 @@ def minimum_detectable_effect(k: int, tau_d: float, s2_d: float, power: float = 
     """Smallest |mu_d| detectable with the requested power at k cohorts."""
     if grid is None:
         grid = np.arange(0.005, 0.305, 0.005)
+    # Monte-Carlo tolerance (review 3, F3.10). This is a *first-crossing* estimate on a
+    # discrete grid, so two sources of error are reported rather than left implicit:
+    # `mc_se_power` is the binomial standard error of the realised power at the crossing
+    # (~0.013 at power 0.8 with n_sim = 1000), and `grid_step` is the resolution of the
+    # search. First crossing is biased *downwards* in mu, because the first grid point
+    # whose Monte-Carlo power exceeds the target may do so by chance; the MDEs are
+    # therefore optimistic and the underpowering claim is conservative.
+    step = float(grid[1] - grid[0]) if len(grid) > 1 else float("nan")
     for mu in grid:
         p = simulate_power(k, float(mu), tau_d, s2_d, n_sim=n_sim, alpha=alpha,
                            seed=seed, tests=(test,))[f"power_{test}"]
         if np.isfinite(p) and p >= power:
             return {"k": k, "tau_d": tau_d, "s2_d": s2_d, "target_power": power,
-                    "mde": float(mu), "test": test}
+                    "mde": float(mu), "test": test, "power_at_mde": float(p),
+                    "mc_se_power": float(np.sqrt(p * (1 - p) / n_sim)),
+                    "grid_step": step, "n_sim": n_sim}
     return {"k": k, "tau_d": tau_d, "s2_d": s2_d, "target_power": power,
-            "mde": None, "note": f"not reached by mu_d={grid[-1]:.3f}"}
+            "mde": None, "grid_step": step, "n_sim": n_sim,
+            "note": f"not reached by mu_d={grid[-1]:.3f}"}

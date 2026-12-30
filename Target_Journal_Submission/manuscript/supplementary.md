@@ -77,9 +77,26 @@ blood, carries a treatment time course, and holds its disease state in an unname
 characteristics field. Any of the three could produce a quietly wrong or non-comparable
 label.
 
-**Processing.** Intensities were brought to a log2 scale per cohort (two of the four series
-are deposited on a raw scale, two already logged); probes missing in a cohort were filled
-with that cohort's own probe median, never across cohorts. GEO publishes no checksums, so
+**Processing, and the two cohort-local steps.** Intensities were brought to a log2 scale
+per cohort (two of the four series are deposited on a raw scale, two already logged);
+probes missing in a cohort were filled with that cohort's own probe median, never across
+cohorts. **Both of these are computed from each cohort's own values, including the
+held-out one**, so §2's statement that preprocessing is fitted inside each training fold
+only is not literally true of them, and review 3 (F3.12) was right to say so. Both are
+label-free and reproducible on a new cohort at deployment time, and neither is computable
+across cohorts without leaking between them — a scale detected from the training cohorts
+would misread a held-out cohort deposited on the other scale, and a probe absent throughout
+a cohort has no within-cohort information to impute from. They are applied this way
+deliberately, and named here rather than left to be found.
+
+**Hyperparameter grid sizes (F3.11).** The grids are not of equal size: L2 and L1 logistic
+regression 5 points each, elastic net 6, random forest 4, gradient boosting 4, RBF-SVM 3
+(with `gamma` fixed at `scale`), $k$-NN 3, prevalence baseline 0. Inner selection is capped
+at four training cohorts (`MAX_INNER_FOLDS = 4`), so on the nine-cohort shotgun task it sees
+fewer than half the available inner folds. Neither choice favours the procedures this paper
+recommends — the procedures are scored on the *same* fold estimates whatever grid produced
+them — but "identical tuning budgets", as §2 of the submitted version put it, is false, and
+§2 now states the grids and the cap. GEO publishes no checksums, so
 the downloader records the SHA-256 of each file it fetched — this pins what was used
 without being able to confirm it against the source, which is weaker than the Zenodo
 corpora and is stated as such.
@@ -97,6 +114,19 @@ by roughly a factor of three. For the naive confidence interval the Wilson inter
 0.569–0.650 (width 0.081) against the cluster bootstrap's 0.482–0.734 (width 0.252). The
 point estimate is the same; only the stated precision differs, and the Wilson version is
 the one that is wrong. The cluster bootstrap is used throughout the paper.
+
+**The cohort is the more generous of two defensible units (review 3, F3.8).** In the
+nested design the interval for cohort $j$ is built from a LOCO pass over all of its task's
+other cohorts, so two cohorts of the same task share $K-2$ of the inner estimates as well
+as the disease, the assay and the heterogeneity. Resampling cohorts independently therefore
+still overstates precision, and the honest upper bound on independent information is the
+number of **tasks** — four here. E3 reports that bootstrap too (Table 3, in parentheses).
+It comes out *narrower* than the cohort-level one for every procedure, which is a fact
+about resolution and not about precision: with four clusters there are few distinct
+resamples and the percentile interval cannot reach the tails. It is therefore descriptive,
+and neither bound should be used to separate two procedures. The same caution applies with
+more force in E13, where there are six clusters and **6 of the 9 arms return an upper bound
+of exactly 1.000**.
 
 ## S2 Robustness, in full (E7)
 
@@ -230,6 +260,46 @@ Removing the ambiguous columns makes the cohorts look **more** different, not le
 heterogeneity is not an artefact of padding. The gap is smaller than an earlier version of
 this section reported: those figures came from medians that counted the union arm's
 default configuration four times, because E7 writes it once per arm family.
+
+### S2.6 The HKSJ variance floor, and why §3.6's two arms are one test
+
+Review 3 (F3.2) observed that §3.6's verdict on the random-effects test was produced by a
+single `max()` call. It is, and the algebra is short enough to give in full.
+
+`fit_random_effects` returns the *ad hoc corrected* Knapp–Hartung standard error of
+[rover2015hksj], $\mathrm{SE} = \max(\mathrm{SE}_{\mathrm{KH}},
+\mathrm{SE}_{\mathrm{IV}})$, with $\mathrm{SE}^2_{\mathrm{KH}} = \sum_g w_g
+(\hat d_g - \mu)^2 / [(k-1)\sum_g w_g]$ and $\mathrm{SE}^2_{\mathrm{IV}} = 1/\sum_g w_g$,
+$w_g = 1/(s^2_g + \hat\tau^2)$.
+
+`power._synthetic` gives every cohort the *same* within-cohort variance $s^2_d$, so all
+$w_g$ are equal. Then
+
+$$\mathrm{SE}^2_{\mathrm{KH}} = \frac{w\sum_g(\hat d_g-\mu)^2}{(k-1)\,kw}
+= \frac{\sum_g(\hat d_g-\mu)^2}{k(k-1)} = \frac{s_d^2}{k},$$
+
+independently of $\hat\tau^2$, and $\mu = \sum w\hat d_g/\sum w = \bar d$. That is exactly
+the paired-$t$ standard error and exactly the paired-$t$ centre, and `comparison.paired_t`
+and `comparison.random_effects_test` both refer the ratio to $t_{k-1}$. **The unfloored
+random-effects test is therefore the paired $t$-test in this design, identically, not
+approximately** — two unit tests check the standard error and the p-value, and the
+re-run power sweep confirms it at all 320 grid points.
+
+Two regimes follow. Where Paule–Mandel returns $\hat\tau^2 > 0$ it solves
+$\sum w(\hat d_g-\mu)^2 = k-1$ exactly, so $\mathrm{SE}^2_{\mathrm{KH}} = 1/\sum w =
+\mathrm{SE}^2_{\mathrm{IV}}$ and the floor is a tie — this is the §3.5 identity, and it is
+why HKSJ is inert for the interval. Where $\hat\tau^2$ truncates to 0 the equation is not
+solved, $\sum w(\hat d_g - \mu)^2 < k-1$, and $\mathrm{SE}_{\mathrm{KH}} <
+\mathrm{SE}_{\mathrm{IV}}$: the floor then replaces the *observed* residual spread $s_d^2/k$
+with the *assumed* $s^2_d/k$. Truncation happens precisely when $s_d^2 < s^2_d$, which is
+when the paired $t$ has its largest statistic, so the floor inflates the standard error
+hardest in exactly the draws where the test would reject — by up to two orders of magnitude
+at $k$=3. Measured: at $k$=3 and $\tau_d = 0.0151$ the floor binds on **0.702** of null
+draws ($\hat\tau^2 = 0$ on 0.600 of them, the solver's tolerance accounting for the rest),
+falling to 0.519 at $k$=50, which is the monotone recovery §3.6 reports.
+
+`e6_design.csv` and `e6_power_grid.csv` carry all three arms, and
+`power.simulate_power` reports `floor_bind_rate` on every design point.
 
 ## S3 How multi-cohort omics papers report cross-cohort performance
 
@@ -367,9 +437,9 @@ change made, and whether the conclusion survived.
 | 3 | Table 3 ranked TRUE-target and OBSERVED-target procedures in one coverage column, and §4 then attributed the random-effects PI's shortfall to its dependence on $\hat\tau^2$. | A Target column in Tables 3, 11 and 12; §4 rewritten to attribute the shortfall to the omitted $s^2_{\text{new}}$ term; §3.5 recasts component C as a choice of estimand. | Unchanged in substance; the mechanism given was wrong. |
 | 4 | E12's coverage summary included the prevalence baseline, which E3 excludes. Its zero-width interval at 0.5 against a realised AUROC of exactly 0.5 is covered by construction, so 24 guaranteed successes sat in a 576-row denominator and every width was deflated by 552/576. | `e12_component_search.py` filters the baseline before summarising, as E3 does; a unit test pins the two denominators together. The same contamination in E13's decomposition medians was fixed at the same time. | **REVERSED, in the paper's favour.** The contamination ran in *both* directions: the baseline is covered 24/24 by every shift-free procedure and 0/24 by every shift-on one, so it deflated exactly the six deployment-shift variants. The submitted "six variants do land closer to nominal" becomes **none of nineteen**, and E12's coverages now match Table 3 exactly where they previously disagreed. See §3.4. |
 | 5 | "The ordering of the six procedures is unchanged" was contradicted two sentences later by the paper's own numbers. | Replaced with what replicates: the procedures keep their grouping (prediction intervals, then random-effects intervals, then the CI and bootstrap), the CI under-covers again, and the two weakest exchange places. | Claim narrowed. |
-| 6 | The minimum-detectable-difference table was computed under the random-effects HKSJ test, which the same section shows never reaches its nominal level, and named no test. The same defect was in `audit_claims.py`, whose `mde`/`required_k` helpers took `.iloc[0]`. | E6 computes the MDE and required cohort count under both tests; the paired $t$ is now the primary column; the audit helpers now require the test as an argument and raise if the lookup is not unique. | **Survives.** The two tests agree to within 0.005 at every $K$ (paired-$t$ MDE 0.170 at $K=3$ against 0.175), so no design conclusion changes; but §3.6's "correspondingly negligible power" was too strong and is replaced by the measured figures. |
+| 6 | The minimum-detectable-difference table was computed under the random-effects HKSJ test, which the same section shows never reaches its nominal level, and named no test. The same defect was in `audit_claims.py`, whose `mde`/`required_k` helpers took `.iloc[0]`. | E6 computes the MDE and required cohort count under both tests; the paired $t$ is now the primary column; the audit helpers now require the test as an argument and raise if the lookup is not unique. | **Survives, and was revised again at review 3.** The two arms agree to within 0.005 at every $K$, so no design conclusion turns on the test; but the whole table was recalibrated after the prevalence-baseline pairs were removed from the medians that set $\tau_d$ and $s^2_d$ (row 20), and §3.6's "correspondingly negligible power" was too strong. |
 | 7 | The logit-scale prediction interval that [riley2016external] and [snell2018scale] prescribe was absent from the comparison. | Added as `naive_pi_logit` and `re_pi_logit` and evaluated on every design (E3, E4, E11, E12, E13, E15). | Indistinguishable in coverage on both corpora and **never truncated**, which is the real advantage; but 5% narrower on the microbiome corpus and 11% wider on the transcriptome one, so the width advantage does not replicate (§3.3, §S2.3). |
-| 8 | The clipping rate of the recommended interval was never reported, and a clipped interval covers on that side by construction. | Truncation and width-above-0.5 rates are recorded per procedure and per cohort count (Table 15) and reported in §3.3. | New limit on the recipe: below about four cohorts the AUROC-scale interval is not worth computing. |
+| 8 | The clipping rate of the recommended interval was never reported, and a clipped interval covers on that side by construction. | Truncation and width-above-0.5 rates are recorded per procedure and per cohort count (Table 15) and reported in §3.3. | New limit on the recipe — **restated at review 3 (row 21)**, because the per-$K$ profile shows truncation is *not* monotone in $K$ and is highest at $K$=8, so "below about four cohorts" was wrong. |
 | 9 | E12 fixed the deployment shift at the median over all twelve E8 rows, four of which were non-estimable cases written as 0 — so component D was tested at 0.0030 instead of the +0.0118 §3.8 reports. | `estimate_deployment_delta` returns NaN for non-estimable cases; E12 takes the median over the estimable rows; a sensitivity sweep over $\delta \in \{0, 0.0030, 0.0118, 0.0245\}$ is written to `results/e12_delta_sensitivity.csv`. | **Survives, now tested at the right magnitude.** Coverage moves only 0.9764 → 0.9783 across the whole sweep, so component D contributes nothing at any shift the study measures. |
 | 10 | §3.7 and §S2.1 gave different values for the same comparison, differing by a factor of two. | The stale main-text triple is replaced by this section's, the subset is named in both places, and all four numbers are now registered claims (see §S2.1). | Corrected. |
 | 11 | Three different intervals were called "the PI" in §3.2, and the quoted width penalty belonged to the procedure the paper rejects. | Every width column and ratio names its procedure; the headline ratio is the recommended interval's. | Number changed from 2.28 to 2.33. |
@@ -377,9 +447,18 @@ change made, and whether the conclusion survived.
 | 13 | "12 task–family combinations" read as a subset of the 42 rather than a restriction to two of the eight families. | Stated wherever the 12 appears, in Limitations (xii) and in the research record's C5. | Scope narrowed. |
 | 14 | Three unexplained denominators (720, 690, 69) for the same fold set. | Defined once on first use in §3.1 and used consistently. | Presentational. |
 | 15 | §1 reserved *validation* of the prediction-interval prescription to this paper ("Prescription is not validation, and it is validation that is missing"). [vanleeuwen2025auroc] had already validated it: 469 clinical prediction models, 1603 external validations, leave-one-study-out, five procedures, coverage of the held-out study's **observed** AUC against the number of validations. Our own novelty search could not have retrieved it, because its queries required the omics literature's vocabulary. | The claim is withdrawn. §1, the Abstract, Key Points and §4 now state what that paper established and what is left: the refit-per-fold setting, the confidence interval's coverage, and the per-sample decomposition. Their fixed-$\tau$ procedure is added as a ninth arm (§3.3) and their "use empirical Bayes" conclusion is answered in §4. Table S1 positions every piece of prior work. | **Two of four absences withdrawn.** The three that remain are narrower and are stated as such. No result changed. |
-| 16 | §1 claimed novelty for quantifying the **power** of cross-cohort method comparison. That framework is [boulesteix2015framework], applied with a sample-size table by [couronne2018benchmark]. | The absence claim is deleted; §3.6 cites the framework and claims only the measured input ($\tau_d$ = 0.0178) and its consequence. | Claim withdrawn; the section's numbers are unchanged. |
+| 16 | §1 claimed novelty for quantifying the **power** of cross-cohort method comparison. That framework is [boulesteix2015framework], applied with a sample-size table by [couronne2018benchmark]. | The absence claim is deleted; §3.6 cites the framework and claims only the measured input ($\tau_d$, now 0.0151 — see row 20) and its consequence. | Claim withdrawn; the section's numbers are unchanged. |
 | 17 | The census said six papers mentioned a prediction interval and that **every one** applied it to a gene-level effect size or a hazard ratio — contradicted by the paper's own supplement, which recorded that one was off-target and one was not locatable. The frame also omitted "internal-external cross-validation", the clinical literature's name for this protocol. | The term was added to the frame and the census re-run (248 papers, 9 prediction-interval papers, all re-read); §1 now reports the adjudication the supplement always had. | **Against us, and reported.** Two of the nine *do* apply a prediction interval to cross-study model performance. Neither is an omics benchmark, so the surviving claim is the narrower one in §1 and §S3.3. |
 | 18 | §4 attributed the random-effects prediction interval's shortfall **entirely** to estimand mismatch, with no reference to the known coverage problems of $\tau$-estimating prediction intervals [partlett2017coverage]. | §4 reports both mechanisms with the numbers that separate them: in simulation the interval under-covers its own TRUE target (0.858 and 0.830 at $K$ = 8 under moderate and strong heterogeneity), and on real data its shortfall concentrates where $I^2$ > 0.30. | Mechanism narrowed from "entirely" to "dominantly"; the recommendation is unchanged. |
+
+| 19 | §3.7 printed five values for the "choices that change the data" arms that matched neither `results/e7_robustness.csv` nor §S2.2 — including the 20% prevalence filter at $\hat\tau = 0.000$ and the conclusion that heterogeneity was "no longer detectable", which §S2.2 **formally retracts**, and a core-vs-union gap (0.0141 → 0.0340) §S2.5 says is smaller than reported. Not one of the six numbers had a registered claim. | All six replaced with the de-duplicated medians (rank 0.045, log 0.029, CLR 0.022; filter 0.065 off / 0.029 at 5% / 0.067 at 20%; harmonisation 0.029 → 0.034; subsample noise share 0.975) and all six registered. The subsetting rule now lives once in `src/statistics/views.e7_data_arm` and is imported by both the claim audit and this document's gate. `audit_claims.py` gained a **per-number** gate: every decimal in Results prose must match a registered claim or sit on a reasoned exemption list. | **Corrected, and the retracted reading deleted.** The prevalence filter is non-monotone; heterogeneity does not vanish. |
+| 20 | E6 built its model-family pairs with `combinations(sorted(preds), 2)`, which included the prevalence baseline §3.1 says is excluded from every summary. 42 of 312 rows were comparisons against a constant predictor, with mean differences around 0.204, and they sat inside the medians that calibrate $\tau_d$ and $s^2_d$ for the entire power analysis, inside the median absolute difference, inside the "86% below the MDE" figure and inside the BH family. | Baseline pairs are kept in the file behind an `is_baseline_pair` flag and filtered from every summary. BH is applied over the genuine pairs, and additionally over the 126 distinct (task, pair) hypotheses obtained by averaging the per-cohort differences across seeds — seed replicates of one pair in one task are repeats of one hypothesis. | **Mixed, and reported both ways.** $\tau_d$ 0.0178 → **0.0151**, $s^2_d$ 0.00232 → **0.00200**, so the design requirement *falls*: 53 → **44** cohorts for a 0.02 difference, MDE at $K$=3 0.170 → **0.155**. But the observed differences are now far more thoroughly below it (86% → **93.9%**) and the significance count collapses from **27 of 312 to 0 of 270** — 19 of those 27 were baseline comparisons. Median absolute difference 0.031 → **0.023**. |
+| 21 | §3.3 reported the recommended interval's truncation rate at $K$=3 only, while `e3_coverage_summary.csv` shows it is *worse* at $K$=8, and §4's recipe printed $\bar\theta \pm t s\sqrt{1+1/K}$ with no truncation although every interval evaluated used `bounded=True`. | Table 3 carries truncation and width-above-0.5 rates per $K$ for all nine procedures; §3.3 states the measured, non-monotone profile; §4's recipe truncates to $[0,1]$ and instructs the reader to report the rate or use the logit form. | **Against the recommendation, and kept.** Truncation runs 27.2 / 2.6 / 23.2 / **30.9**% at $K$ = 3/4/5/8 and the interval exceeds width 0.5 in **84.1%** of $K$=5 cases. "Below about four cohorts" was wrong. |
+| 22 | §3.6's verdict — type-I error "0.000 at $K$=3", a test that "essentially never rejects" — was attributed to the random-effects model. It is produced by `max(hksj, se_mu)` in `decomposition.py`, the ad hoc HKSJ floor, which at equal within-cohort variances is the *only* difference between the two arms. | The algebra is given in §S2.6 and checked by two unit tests; the power sweep was re-run with a third arm, `random_effects_kh_unfloored`; the arms are renamed in Table 6 and §3.6; `simulate_power` reports `floor_bind_rate`. | **Conclusion changed.** The unfloored arm is identical to the paired $t$ at **all 320 grid points**. §3.6 now says the *floor*, not the model, destroys power at small $K$. The floor binds on 70.2% of null draws at $K$=3. |
+| 23 | §3.9's correlations used 576 rows (the excluded baseline included) and p-values that treated 552 evaluations of 24 cohorts as independent trials while the predictor is constant within a cohort; the 54 tests carried no multiplicity control. §3.10 quoted a Spearman over 690 nested folds with $p<10^{-100}$. | E9 filters the baseline, reports the cohort-level correlation beside the fold-level one, obtains p-values by a permutation over cohorts, and applies BH across the 54 tests. §3.10 reports the Spearman on the 36 task–family combinations it names as the paired unit. | **Against us, and kept.** $r$ = −0.316 / −0.272 at the fold level, −0.501 / −0.455 at the cohort level, cluster $p$ = 0.013 / 0.021, and **nothing survives BH** (0.559). Limitation (ix) is requalified. §3.10's Spearman becomes −0.789, $p = 1\times10^{-8}$. |
+| 24 | §3.13's "noise share 0.216" was `mean_s2 / observed_variance`, not the §3.2 statistic `mean_s2 / (tau2 + mean_s2)`, in a sentence whose point is that both corpora are computed the same way. One row returned 1.003, which a bounded ratio cannot. | `RandomEffects.noise_share` renamed `noise_share_of_observed`; E13 writes the §3.2 statistic and keeps the other beside it, named. | **Survives, slightly stronger.** 0.216 → **0.205** against the microbiome 0.485. |
+| 25 | The arm described in §2 and §3.3 as "a percentile bootstrap over cohorts" is not a bootstrap: its inner resample, `rng.choice(theta[rng.integers(0,k,k)])`, is exactly uniform on the $K$ observed estimates, so the outer resample cancels. §3.3 and Key Point 5 drew a conclusion about bootstrapping from it. | The estimator is unchanged (the arithmetic was never wrong) and a unit test proves the equivalence; §2, §3.3, §3.13, Key Point 5 and Table 3 describe it as "the empirical quantiles of the $K$ per-cohort estimates". Limitation (xv) states that **no genuine bootstrap predictive interval is evaluated in this paper**. | Presentational — but the scope of the Key Point 5 claim is narrowed, and an open comparator is now declared. |
+| 26 | Smaller things: the cluster bootstrap resampled cohorts but not tasks although the 24 cohorts sit in 4 tasks (row 21's table now gives both; in E13, 6 of 9 arms return an upper bound of exactly 1.000 and are marked descriptive); MDE and required-$K$ were first-crossing Monte-Carlo estimates with no error bar and the $\tau_d$ sweep in the result file was never reported (both now in §3.6); "identical tuning budgets" in §2 was false (grids are 3–6 points, inner selection is capped at four cohorts; §S0.3); two transcriptome preprocessing steps are cohort-local and the blanket §2 statement did not cover them (§S0.3); the 42 $Q$ tests are uncorrected and now say so; the $\mu$-coverage shortfall is concentrated in the heterogeneous settings, not uniform. | As described. | Each stated; none changes a conclusion. |
 
 ## S5 Reproducing the numbers in this document
 

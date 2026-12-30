@@ -8,7 +8,7 @@ Bioinformatics*.
 |---|---|---|---|---|---|---|
 | 1 | #1 Methodology and significance | 14 (6 major, 7 moderate, 1 minor) | major revision | `reviews/review_01.md` | `reviews/response_01.md` | **done** |
 | 2 | #2 Novelty and prior work | — | — | — | — | pending |
-| 3 | #3 Statistics, splits, leakage, baselines | — | — | — | — | pending |
+| 3 | #3 Statistics, splits, leakage, baselines | 13 (5 major, 5 moderate, 3 minor) | major revision | `reviews/review_03.md` | `reviews/response_03.md` | **done** |
 | 4 | #4 Code correctness | — | — | — | — | pending |
 | 5 | #5 Datasets, generalization, robustness | — | — | — | — | pending |
 | 6 | #6 Computational cost and scalability | — | — | — | — | pending |
@@ -88,11 +88,63 @@ narrower, checkable one about grouped runs the paper performed itself.
 Gates after round 2: **228/228 claims** (was 198), **0** consistency problems, **41/41**
 package numbers, **74 tests** (was 73), **52/52 references verified** (was 41).
 
+## Round 3 — outcome
+
+All thirteen findings accepted; none disputed. **The leakage audit came back clean** — the
+reviewer checked every path in the code rather than the prose and found none by which a
+held-out cohort reaches a filter, a variance ranking, a hyperparameter or a threshold. The
+HKSJ identity, the Paule–Mandel solver, the DeLong components and Tables 3, 11 and 14 were
+all confirmed. None of that was touched.
+
+**Two conclusions changed.**
+
+1. **§3.6's verdict on the random-effects test was an artefact of one `max()` call.** With
+   the equal within-cohort variances the simulator uses, the raw Knapp–Hartung standard
+   error is *algebraically* the paired-$t$ standard error and the pooled mean is the
+   unweighted mean, so the unfloored test is the paired $t$. The 0.000 type-I error at
+   $K$=3 is produced entirely by `max(hksj, se_mu)` — the ad hoc floor — which binds on
+   70.2% of null draws at $K$=3 and inflates the standard error hardest in exactly the
+   draws where the test would reject. A third arm was run: it is identical to the paired
+   $t$ at all 320 grid points. §3.6 now says the floor, not the model, destroys power.
+2. **§3.9's headline correlation is not significant.** With the excluded baseline removed
+   (576 → 552 rows), the correlation aggregated to its honest unit (24 cohorts) and BH
+   applied across the 54 tests, nothing survives (adjusted $p$ = 0.559 for both arms).
+
+**Results that moved against the paper, kept.**
+
+- The power *design* story is weaker. Removing the 42 prevalence-baseline pairs from the
+  medians that calibrate the simulation moved $\tau_d$ 0.0178 → 0.0151 and $s^2_d$
+  0.00232 → 0.00200, so 80% power needs **44** cohorts for a 0.02 difference, not 53, and
+  the MDE at $K$=3 is 0.155, not 0.170.
+- The recommended interval's degeneracy is worse than reported and **not monotone in $K$**:
+  truncation 27.2 / 2.6 / 23.2 / **30.9**% at $K$ = 3/4/5/8, highest at the largest cohort
+  count. "Below about four cohorts" was wrong.
+- The task-level cluster bootstrap is *narrower* than the cohort-level one, which is a
+  resolution limit and not reassurance, and is reported as such.
+- No genuine bootstrap predictive interval is evaluated anywhere in the paper; the arm
+  released as `bootstrap_pi` is the empirical quantiles of the $K$ estimates, its inner
+  resample being provably vacuous. Key Point 5's claim is narrowed and the gap declared.
+
+**Results that moved in the paper's favour, also reported.** With the baseline pairs out,
+93.9% of observed differences fall below the detectable difference (was 86%) and **0 of 270
+comparisons survive BH** (was 27 of 312 — 19 of those 27 were baseline comparisons).
+
+**Structural fix.** This was the third round in which a wrong number had no registered
+claim behind it. `audit_claims.py` now gates **per number**, not per section: every decimal
+in Results prose must match a registered claim or sit on a reasoned exemption list. 59 new
+claims were registered and 31 exemptions recorded. Two limitations are documented in the
+script: integers are not scanned, and the exemption list is itself an allowlist.
+
+Gates after round 3: **297/297 claims** (was 228), **0** consistency problems, **41/41**
+package numbers, **78 tests** (was 74), **52/52 references verified**.
+
 ## Open issues carried forward
 
-1. **Length is now the largest desk-rejection risk.** Body 5666 → 8457 → 7892 → 9668 →
-   compressed to 9248 words (the comparator median for this journal is 8774, IQR
-   6829-9391). The journal's article types and word limits could not be read (see
+1. **Length is now the largest desk-rejection risk, and round 3 made it worse.** Body
+   5666 → 8457 → 7892 → 9668 → 9248 → **10422** words, which is now *outside* the
+   comparator IQR for this journal (median 8774, IQR 6829-9391) where 9248 was inside it.
+   Round 3's fixes added about 1480 words and three compression passes took 310 back out;
+   the algebra and the correction record went to the supplement rather than the body. The journal's article types and word limits could not be read (see
    `reviews/journal_profile.md` §1); against the most restrictive plausible limit this is
    far over. No result was cut to hit an unverified limit — that is an author decision,
    and the editable margin is documented in `SUBMISSION_CHECKLIST.md`.

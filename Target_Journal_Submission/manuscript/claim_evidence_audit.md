@@ -2,10 +2,11 @@
 
 Every quantitative claim in the manuscript, recomputed from the result files. A claim that cannot be recomputed, or that disagrees with the recomputation, must be corrected in the manuscript — not here.
 
-- claims checked: **228**
-- agreeing with the results: **228**
+- claims checked: **297**
+- agreeing with the results: **297**
 - disagreeing: **0**
 - Results subsections with no registered claim: **1** (3.11)
+- Results prose numbers matching no registered claim: **0**
 
 | claim | in manuscript | recomputed | |
 |---|---|---|---|
@@ -38,8 +39,17 @@ Every quantitative claim in the manuscript, recomputed from the result files. A 
 | 3.2 table: ob_16s median I2 0.856 | 0.856 | 0.855594 | OK |
 | 3.2 table: wirbel median noise share 0.440 | 0.44 | 0.44032 | OK |
 | 3.2 table: crc_16s median noise share 1.000 | 1 | 1 | OK |
-| 3.9: ncpi coverage-vs-Bray-Curtis correlation is -0.309 | -0.309 | -0.309126 | OK |
-| 3.9: naive_pi coverage-vs-Bray-Curtis correlation is -0.266 | -0.266 | -0.265657 | OK |
+| 3.9: ncpi coverage-vs-Bray-Curtis correlation is -0.316 | -0.316 | -0.315933 | OK |
+| 3.9: naive_pi coverage-vs-Bray-Curtis correlation is -0.272 | -0.272 | -0.27155 | OK |
+| 3.9: aggregated to 24 cohorts the ncpi correlation is -0.501 | -0.501 | -0.501308 | OK |
+| 3.9: and the naive_pi one is -0.455 | -0.455 | -0.455036 | OK |
+| 3.9: ncpi cluster-permutation p is 0.013 | 0.0127 | 0.0127 | OK |
+| 3.9: naive_pi cluster-permutation p is 0.021 | 0.0207 | 0.0207 | OK |
+| 3.9: after BH across the 54 tests both are 0.559 | 0.5589 | 0.5589 | OK |
+| 3.9: and nothing at all survives BH | 0 | 0 | OK |
+| 3.9: there are 54 point-biserial tests | 54 | 54 | OK |
+| 3.9: each correlation is over 552 evaluations of 24 cohorts | 552 | 552 | OK |
+| 3.9: and 24 cohorts | 24 | 24 | OK |
 | 3.3b: E11 realised AUROC kurtosis, heavy-tailed arm, is 5.32 | 5.32 | 5.31969 | OK |
 | 3.3b: E11 realised AUROC kurtosis, bimodal arm, is 2.54 | 2.54 | 2.53619 | OK |
 | 3.3b: E11 realised AUROC kurtosis, normal arm, is 3.01 | 3.01 | 3.012 | OK |
@@ -70,7 +80,8 @@ Every quantitative claim in the manuscript, recomputed from the result files. A 
 | 3.13: transcriptome cohort bootstrap coverage is 0.667 | 0.667 | 0.666667 | OK |
 | 3.13: transcriptome median tau is 0.0605 | 0.0605 | 0.0605404 | OK |
 | 3.13: transcriptome median I-squared is 0.867 (baseline excluded) | 0.867 | 0.86716 | OK |
-| 3.13: transcriptome median noise share is 0.216 | 0.216 | 0.215518 | OK |
+| 3.13: transcriptome median noise share is 0.205 | 0.205 | 0.20469 | OK |
+| 3.13: the superseded observed-variance share was 1.003 for svm_rbf | 1.003 | 1.00305 | OK |
 | 3.13: transcriptome median LOCO AUROC is 0.788 | 0.788 | 0.788355 | OK |
 | 3.13: transcriptome PI is 2.48x the CI width | 2.48 | 2.48131 | OK |
 | 3.13: HKSJ changes the transcriptome interval by exactly 0 | 0 | 0 | OK |
@@ -100,33 +111,58 @@ Every quantitative claim in the manuscript, recomputed from the result files. A 
 | 3.5: HKSJ off/on coverage of observed differs by <1e-3 | 0 | 4.16667e-05 | OK |
 | 3.5: component C raises coverage of observed from 0.867 to 0.984 | 0.984 | 0.98375 | OK |
 | 3.5: without component C coverage of observed is 0.867 | 0.867 | 0.866792 | OK |
-| 3.6: paired-t minimum detectable difference at K=3 is 0.170 | 0.17 | 0.17 | OK |
-| 3.6: and 0.085 at K=5 | 0.085 | 0.085 | OK |
-| 3.6: and 0.055 at K=9 | 0.055 | 0.055 | OK |
-| 3.6: 53 cohorts needed by the paired t to detect 0.02 | 53 | 53 | OK |
-| 3.6: 11 for 0.05, both tests | 11 | 11 | OK |
-| 3.6: 5 for 0.10, both tests | 5 | 5 | OK |
-| 3.6: RE-HKSJ power at K=3, delta=0.05 is 0.006 | 0.006 | 0.0065 | OK |
-| 3.6: against the paired t's 0.160 | 0.16 | 0.16 | OK |
-| 3.6: RE-HKSJ power at K=3, delta=0.10 is 0.1755 | 0.1755 | 0.1755 | OK |
-| 3.6: against the paired t's 0.458 | 0.458 | 0.458 | OK |
-| 3.6: they converge at delta=0.15 - 0.652 against 0.726 | 0.652 | 0.652 | OK |
-| 3.6: paired t at delta=0.15, K=3 is 0.7265 | 0.7265 | 0.7265 | OK |
-| 3.6: random-effects minimum detectable difference at K=3 is 0.175 | 0.175 | 0.175 | OK |
-| 3.6: random-effects minimum detectable difference at K=9 is 0.060 | 0.06 | 0.06 | OK |
-| 3.6: 54 cohorts needed by the random-effects test to detect 0.02 | 54 | 54 | OK |
-| 3.6: 11 cohorts needed for 0.05, random-effects test | 11 | 11 | OK |
-| 3.6: 5 cohorts needed for 0.10, random-effects test | 5 | 5 | OK |
-| 3.6: 86% of observed differences fall below the paired-t MDE at their own K | 0.856 | 0.855769 | OK |
-| 3.6: 86.1% by the random-effects test | 0.861 | 0.860577 | OK |
-| 3.6: RE test type-I error at K=3 and measured tau_d is 0.000 | 0 | 0 | OK |
-| 3.6: RE test type-I error at K=30 is 0.039 | 0.039 | 0.039 | OK |
-| 3.6: RE test type-I error at K=50 is 0.045, still below nominal | 0.045 | 0.045 | OK |
-| 3.6: paired t-test type-I error stays within 0.041-0.051 | 0.051 | 0.051 | OK |
-| 3.6: paired t-test type-I error minimum is 0.041 | 0.041 | 0.041 | OK |
-| 3.6: median absolute observed between-family difference is 0.031 | 0.031 | 0.0306008 | OK |
-| 3.6: 27 of 312 comparisons significant after BH (paired t) | 27 | 27 | OK |
-| 3.6: 312 model-family pairs | 312 | 312 | OK |
+| 3.6: paired-t minimum detectable difference at K=3 is 0.155 | 0.155 | 0.155 | OK |
+| 3.6: and 0.080 at K=5 | 0.08 | 0.08 | OK |
+| 3.6: and 0.050 at K=9 | 0.05 | 0.05 | OK |
+| 3.6: and 0.055 at K=8 | 0.055 | 0.055 | OK |
+| 3.6: and 0.045 at K=12 | 0.045 | 0.045 | OK |
+| 3.6: and 0.035 at K=20 | 0.035 | 0.035 | OK |
+| 3.6: 44 cohorts needed by the paired t to detect 0.02 | 44 | 44 | OK |
+| 3.6: 10 for 0.05 | 10 | 10 | OK |
+| 3.6: 4 for 0.10 | 4 | 4 | OK |
+| 3.6: Monte-Carlo SE of the power at the K=3 paired-t crossing is 0.012 | 0.012 | 0.01248 | OK |
+| 3.6: cohorts required for 0.02 at tau_d=0.02 is 51 | 51 | 51 | OK |
+| 3.6: cohorts required for 0.02 at tau_d=0.05 is 88 | 88 | 88 | OK |
+| 3.6: cohorts required for 0.02 at tau_d=0.10 is 238 | 238 | 238 | OK |
+| 3.6: MDE at K=3 and tau_d=0.02 is 0.160 | 0.16 | 0.16 | OK |
+| 3.6: MDE at K=3 and tau_d=0.05 is 0.220 | 0.22 | 0.22 | OK |
+| 3.6: MDE at K=3 and tau_d=0.10 is not reached by 0.300 | 1 | 1 | OK |
+| 3.6: floored random-effects MDE at K=3 is 0.160 | 0.16 | 0.16 | OK |
+| 3.6: floored random-effects MDE at K=9 is 0.055 | 0.055 | 0.055 | OK |
+| 3.6: 46 cohorts needed by the floored random-effects test to detect 0.02 | 46 | 46 | OK |
+| 3.6: the UNFLOORED Knapp-Hartung arm has the same MDE as the paired t at K=3 | 0.155 | 0.155 | OK |
+| 3.6: and the same required cohort count for 0.02 | 44 | 44 | OK |
+| 3.6: the unfloored arm equals the paired t at ALL 320 power-grid points | 320 | 320 | OK |
+| 3.6: floored RE power at K=3, delta=0.05 is 0.007 | 0.007 | 0.007 | OK |
+| 3.6: against the paired t's 0.179 | 0.179 | 0.179 | OK |
+| 3.6: floored RE power at K=3, delta=0.10 is 0.236 | 0.2355 | 0.2355 | OK |
+| 3.6: against the paired t's 0.508 | 0.5075 | 0.5075 | OK |
+| 3.6: they converge at delta=0.15 - 0.745 against 0.787 | 0.745 | 0.745 | OK |
+| 3.6: paired t at delta=0.15, K=3 is 0.787 | 0.7865 | 0.7865 | OK |
+| 3.6: 93.9% of observed differences fall below the paired-t MDE at their own K | 0.939 | 0.938889 | OK |
+| 3.6: 98.9% at K=3 | 0.989 | 0.988889 | OK |
+| 3.6: 91.1% at K=5 | 0.911 | 0.911111 | OK |
+| 3.6: 86.7% at K=9 | 0.867 | 0.866667 | OK |
+| 3.6: 94.4% with the floor | 0.944 | 0.944444 | OK |
+| 3.6: 180 of the 270 pairs have a K the design grid covers | 180 | 180 | OK |
+| 3.6: floored RE type-I error at K=3 and measured tau_d is 0.000 | 0 | 0 | OK |
+| 3.6: floored RE type-I error at K=8 is 0.013 | 0.0125 | 0.0125 | OK |
+| 3.6: floored RE type-I error at K=30 is 0.038 | 0.0375 | 0.0375 | OK |
+| 3.6: floored RE type-I error at K=50 is 0.045, still below nominal | 0.0445 | 0.0445 | OK |
+| 3.6: paired t-test type-I error stays within 0.042-0.052 | 0.0515 | 0.0515 | OK |
+| 3.6: paired t-test type-I error minimum is 0.042 | 0.042 | 0.042 | OK |
+| 3.6: the HKSJ variance floor binds on 70.2% of null draws at K=3 | 0.702 | 0.702 | OK |
+| 3.6: median absolute observed between-family difference is 0.023 | 0.023 | 0.0233046 | OK |
+| 3.6: 0 of 270 comparisons significant after BH (paired t) | 0 | 0 | OK |
+| 3.6: 270 genuine model-family pairs | 270 | 270 | OK |
+| 3.6: 53 of the 270 have a raw p below 0.05 | 53 | 53 | OK |
+| 3.6: 126 distinct (task, pair) hypotheses after aggregating seeds | 126 | 126 | OK |
+| 3.6: 0 of the 126 significant after BH | 0 | 0 | OK |
+| 3.6: 20 of the 126 have a raw p below 0.05 | 20 | 20 | OK |
+| 3.6: the file still records all 312 pairs, baseline ones flagged | 312 | 312 | OK |
+| 3.6: 42 of them are baseline pairs | 42 | 42 | OK |
+| 3.6: BH over all 312 pairs, as submitted, gives 27 hits | 27 | 27 | OK |
+| 3.6: 19 of those 27 are comparisons against the prevalence baseline | 19 | 19 | OK |
 | 3.10: HIV LOCO AUROC, worst family mean, is 0.345 | 0.345 | 0.345409 | OK |
 | 3.10: HIV LOCO AUROC, best family mean, is 0.446 | 0.446 | 0.445538 | OK |
 | 3.7: Spearman between I2 on the AUROC and logit scales is 0.992 | 0.992 | 0.992481 | OK |
@@ -134,13 +170,23 @@ Every quantitative claim in the manuscript, recomputed from the result files. A 
 | 3.10: median cross-cohort CV of Brier is 0.234 | 0.234 | 0.234143 | OK |
 | 3.10: Brier CV exceeds AUROC CV in 27 of 36 combinations | 27 | 27 | OK |
 | 3.10: there are 36 task-family combinations with a Brier CV | 36 | 36 | OK |
-| 3.10: Spearman(AUROC, Brier) across folds is -0.778 | -0.778 | -0.778382 | OK |
+| 3.10: Spearman(AUROC, Brier) over the 36 task-family combinations is -0.789 | -0.789 | -0.789447 | OK |
+| 3.10: its p-value is 1e-8 | 1.05e-08 | 1.05205e-08 | OK |
+| 3.10: the fold-level Spearman, quoted without a p-value, is -0.778 | -0.778 | -0.778382 | OK |
+| 3.10: the Brier/AUROC CV ratio is 1.9 | 1.9 | 1.87389 | OK |
 | 3.10: Brier is missing for 29 of 690 folds (all RBF-SVM) | 29 | 29 | OK |
 | 3.7: tau identical in 7 of 12 tuned-vs-untuned combinations | 7 | 7 | OK |
 | 3.7: max paired change in tau from tuning is 0.0107 | 0.0107 | 0.0107142 | OK |
 | 3.7: max paired change in mean AUROC from tuning is 0.048 | 0.048 | 0.0481985 | OK |
 | 3.7: max paired change in noise share from tuning is 0.103 | 0.103 | 0.10271 | OK |
-| 3.7: core-feature-space median tau is 0.0340 (union 0.0141) | 0.034 | 0.0340599 | OK |
+| 3.7: rank-transform median tau is 0.045 | 0.045 | 0.0447656 | OK |
+| 3.7: log-transform (default) median tau is 0.029 | 0.029 | 0.0290018 | OK |
+| 3.7: CLR-transform median tau is 0.022 | 0.022 | 0.0220194 | OK |
+| 3.7: prevalence filter off, median tau is 0.065 | 0.065 | 0.0648841 | OK |
+| 3.7: prevalence filter at 20%, median tau is 0.067 (NOT 0.000) | 0.067 | 0.0665594 | OK |
+| 3.7: subsampling to n=50 drives the median noise share to 0.975 | 0.975 | 0.975372 | OK |
+| 3.7: each transform/prevalence arm covers 12 task-model configurations | 12 | 12 | OK |
+| 3.7: core-feature-space median tau is 0.0340 (union 0.0290) | 0.034 | 0.0340599 | OK |
 | 3.7: union-feature-space median tau is 0.0290 | 0.029 | 0.0290018 | OK |
 | 3.7: core median noise share 0.748 vs union 0.783 | 0.748 | 0.747822 | OK |
 | 3.7: union median noise share 0.783 | 0.783 | 0.783266 | OK |
@@ -199,6 +245,9 @@ Every quantitative claim in the manuscript, recomputed from the result files. A 
 | 3.13: microbiome median LOCO AUROC is 0.716 | 0.716 | 0.716227 | OK |
 | 3.13: logit-scale t PI coverage on the transcriptome corpus is 0.891 | 0.891 | 0.891304 | OK |
 | 3.13: and it is WIDER there, 0.502 against the AUROC-scale 0.451 | 0.502 | 0.502215 | OK |
+| 3.13: 6 of the 9 arms have a cluster-bootstrap upper bound of exactly 1.000 | 6 | 6 | OK |
+| 3.13: there are 9 arms | 9 | 9 | OK |
+| 3.13: and 6 resampling clusters | 6 | 6 | OK |
 | 3.13: transcriptome random-effects PI coverage is 0.870 | 0.87 | 0.869565 | OK |
 | 3.13: microbiome naive CI coverage at the matched k=5 is 0.572 | 0.572 | 0.572464 | OK |
 | 3.13: transcriptome naive CI mean width 0.210 | 0.21 | 0.210342 | OK |
@@ -216,6 +265,27 @@ Every quantitative claim in the manuscript, recomputed from the result files. A 
 | 3.3: its mean width is 0.333 | 0.333 | 0.333339 | OK |
 | 3.3/Abstract: it is 28% narrower than the naive t PI | 0.28 | 0.277845 | OK |
 | 3.3: it is never truncated at a bound | 0 | 0 | OK |
+| 3.3: naive t PI truncation at K=3 is 0.272 | 0.2717 | 0.271739 | OK |
+| 3.3: at K=4 it is 0.026 | 0.0261 | 0.026087 | OK |
+| 3.3: at K=5 it is 0.232 | 0.2319 | 0.231884 | OK |
+| 3.3: at K=8 it is 0.309, the HIGHEST of the four | 0.3092 | 0.309179 | OK |
+| 3.3: the naive t PI is wider than 0.5 in 0.841 of its K=5 intervals | 0.8406 | 0.84058 | OK |
+| 3.3: and 0.467 of its K=3 intervals | 0.4674 | 0.467391 | OK |
+| 3.3: the logit-scale PI truncation is 0.000 at K=8 too | 0 | 0 | OK |
+| 3.3: the task-level cluster bootstrap for the naive CI is 0.519-0.758 | 0.519 | 0.519022 | OK |
+| 3.3: its task-level upper bound is 0.758 | 0.758 | 0.758454 | OK |
+| 3.3: the naive t PI task-level bounds are 0.946-0.996 | 0.946 | 0.946488 | OK |
+| 3.3: its task-level upper bound is 0.996 | 0.996 | 0.996047 | OK |
+| 3.3: there are 4 resampling clusters at the task level | 4 | 4 | OK |
+| 3.3: homogeneous mu coverage at K=12 is 0.940 | 0.94 | 0.94 | OK |
+| 3.3: mild mu coverage at K=12 is 0.944 | 0.944 | 0.944 | OK |
+| 3.3: moderate+prevalence mu coverage at K=12 is 0.888 | 0.888 | 0.888 | OK |
+| 3.3: strong mu coverage at K=12 is 0.890 | 0.89 | 0.89 | OK |
+| 3.3: the Monte-Carlo SE of that cell is 0.011 | 0.0106 | 0.0106207 | OK |
+| 3.6: the measured tau_d over the 270 genuine pairs is 0.0151 | 0.0151 | 0.0151401 | OK |
+| 3.6: the measured mean within-cohort variance of the difference is 0.00200 | 0.002 | 0.00200429 | OK |
+| 3.6: including the baseline pairs would give tau_d = 0.0178 | 0.0178 | 0.0178366 | OK |
+| 3.6: and s2_d = 0.00232 | 0.00232 | 0.00232304 | OK |
 | 3.3: in simulation its coverage of the observed estimate never falls below 0.918 | 0.918 | 0.918 | OK |
 | 3.3: in simulation its coverage of the observed estimate never exceeds 0.992 | 0.992 | 0.992 | OK |
 | 3.3: homogeneous setting at K=12, fixed-tau width 0.283 | 0.283 | 0.282491 | OK |

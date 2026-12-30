@@ -7,4 +7,4 @@ Random-effects PI (HKSJ),0.18844147500000002,0.0029665907925
 Random-effects PI,0.197058025,0.0030962700499999997
 "Random-effects PI, logit scale",0.20209982505,0.0037894217655
 Next-cohort PI (assembled; not recommended),0.21231209995,0.003459561061
-Cohort percentile bootstrap,23.935366425,0.4222660636
+Empirical quantiles of the K estimates,23.935366425,0.4222660636

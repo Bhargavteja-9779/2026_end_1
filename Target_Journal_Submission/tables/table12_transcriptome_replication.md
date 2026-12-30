@@ -10,4 +10,4 @@
 | Random-effects PI                           | true     | 0.870 (0.696-1.000)         |        0.462 |
 | Random-effects PI (HKSJ)                    | true     | 0.870 (0.696-1.000)         |        0.462 |
 | Naive CI for the mean                       | observed | 0.783 (0.601-0.920)         |        0.210 |
-| Cohort percentile bootstrap                 | observed | 0.667 (0.449-0.870)         |        0.208 |
+| Empirical quantiles of the K estimates      | observed | 0.667 (0.449-0.870)         |        0.208 |

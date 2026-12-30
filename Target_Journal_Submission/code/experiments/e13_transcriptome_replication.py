@@ -55,7 +55,11 @@ from src.statistics.intervals import ALL_PROCEDURES, cluster_coverage, naive_ci,
 from src.training.runner import (Config, get_logger, load_task_cohorts, save_table,
                                  ensure_dirs)
 
-LOG = get_logger(__name__)
+#: Named explicitly rather than taken from `__name__`: run through `run_all.py` that is
+#: "experiments.e13_transcriptome_replication", but running the file directly makes it
+#: "__main__", so the same experiment wrote its log to two different files. Every other
+#: experiment names its logger.
+LOG = get_logger("e13_transcriptome_replication")
 
 TASK = "tb_blood"
 
@@ -156,11 +160,21 @@ def run(cfg: Config) -> dict:
         fe = fit_random_effects(theta, s2, method=cfg.tau2_method)
         ci = naive_ci(theta, s2, alpha=cfg.alpha, bounded=cfg.bounded_intervals)
         pi = naive_pi(theta, s2, alpha=cfg.alpha, bounded=cfg.bounded_intervals)
+        # Review 3, F3.6: this column previously carried `fe.noise_share`, which is
+        # mean_s2 / observed_variance - a *different* estimator from the one 3.2 defines
+        # as "the noise share", mean_s2 / (tau2_hat + mean_s2), and not bounded by 1
+        # (the svm_rbf row returned 1.0031). The microbiome comparator in 3.13 is the
+        # 3.2 statistic, so the comparison was not like-for-like. The column now carries
+        # the 3.2 statistic; `noise_share_of_observed` is kept beside it, named for what
+        # it is, so the earlier figure is still traceable.
+        implied = float(fe.tau2 + fe.mean_within_var)
         dec.append({"task": TASK, "model": model, "seed": seed, "k": int(fe.k),
                     "tau": float(fe.tau), "tau2": float(fe.tau2),
                     "i_squared": float(fe.i2),
                     "mean_within_var": float(fe.mean_within_var),
-                    "noise_share": float(fe.noise_share),
+                    "noise_share": (float(fe.mean_within_var / implied)
+                                    if implied > 0 else float("nan")),
+                    "noise_share_of_observed": float(fe.noise_share_of_observed),
                     "mean_auroc": float(np.mean(theta)),
                     "sd_auroc": float(np.std(theta, ddof=1)),
                     "ci_width": ci.width, "pi_width": pi.width,
@@ -201,4 +215,10 @@ def run(cfg: Config) -> dict:
 
 
 if __name__ == "__main__":
-    run(Config())
+    # Every other experiment loads the pinned configuration here; this one constructed a
+    # bare `Config()`, whose defaults name no models and no seeds, so running the file
+    # directly silently produced "0 LOCO passes" and then crashed on an empty frame. It
+    # only ever worked through `run_all.py`, which loads the config itself.
+    mode = sys.argv[1] if len(sys.argv) > 1 and not sys.argv[1].startswith("-") else "full"
+    run(Config.load(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                                 "config", "default.yaml"), mode))

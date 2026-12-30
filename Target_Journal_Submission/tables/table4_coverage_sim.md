@@ -2,13 +2,13 @@
 
 | Procedure                                   | Setting                             |     3 |     5 |     8 |    12 |
 |:--------------------------------------------|:------------------------------------|------:|------:|------:|------:|
-| Cohort percentile bootstrap                 | homogeneous                         | 0.464 | 0.622 | 0.774 | 0.820 |
-| Cohort percentile bootstrap                 | mild                                | 0.468 | 0.644 | 0.724 | 0.838 |
-| Cohort percentile bootstrap                 | moderate                            | 0.404 | 0.648 | 0.734 | 0.848 |
-| Cohort percentile bootstrap                 | moderate+prevalence                 | 0.407 | 0.618 | 0.736 | 0.820 |
-| Cohort percentile bootstrap                 | moderate, heavy-tailed effects      | 0.430 | 0.668 | 0.752 | 0.844 |
-| Cohort percentile bootstrap                 | moderate, two-subpopulation effects | 0.386 | 0.600 | 0.738 | 0.874 |
-| Cohort percentile bootstrap                 | strong                              | 0.458 | 0.616 | 0.718 | 0.834 |
+| Empirical quantiles of the K estimates      | homogeneous                         | 0.464 | 0.622 | 0.774 | 0.820 |
+| Empirical quantiles of the K estimates      | mild                                | 0.468 | 0.644 | 0.724 | 0.838 |
+| Empirical quantiles of the K estimates      | moderate                            | 0.404 | 0.648 | 0.734 | 0.848 |
+| Empirical quantiles of the K estimates      | moderate+prevalence                 | 0.407 | 0.618 | 0.736 | 0.820 |
+| Empirical quantiles of the K estimates      | moderate, heavy-tailed effects      | 0.430 | 0.668 | 0.752 | 0.844 |
+| Empirical quantiles of the K estimates      | moderate, two-subpopulation effects | 0.386 | 0.600 | 0.738 | 0.874 |
+| Empirical quantiles of the K estimates      | strong                              | 0.458 | 0.616 | 0.718 | 0.834 |
 | Naive CI for the mean                       | homogeneous                         | 0.792 | 0.644 | 0.546 | 0.474 |
 | Naive CI for the mean                       | mild                                | 0.806 | 0.662 | 0.532 | 0.482 |
 | Naive CI for the mean                       | moderate                            | 0.776 | 0.660 | 0.486 | 0.460 |

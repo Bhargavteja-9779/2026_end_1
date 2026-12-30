@@ -30,3 +30,5 @@
 2026-12-30 12:41:17,661 e3_coverage_real INFO E3 wrote /home/user/2026_end_1/Target_Journal_Submission/results/e3_inner_estimates.csv (576 inner estimate vectors)
 2026-12-30 12:41:21,492 e3_coverage_real INFO E3 wrote /home/user/2026_end_1/Target_Journal_Submission/results/e3_miss_direction.csv
 2026-12-30 12:41:21,493 e3_coverage_real INFO E3 wrote /home/user/2026_end_1/Target_Journal_Submission/results/e3_coverage_real.csv (5184 rows) and /home/user/2026_end_1/Target_Journal_Submission/results/e3_coverage_summary.csv
+2026-12-30 14:13:02,437 e3_coverage_real INFO E3 wrote /home/user/2026_end_1/Target_Journal_Submission/results/e3_miss_direction.csv
+2026-12-30 14:13:02,437 e3_coverage_real INFO E3 wrote /home/user/2026_end_1/Target_Journal_Submission/results/e3_coverage_summary.csv

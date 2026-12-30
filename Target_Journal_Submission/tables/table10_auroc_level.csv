@@ -1,4 +1,4 @@
-AUROC distribution,Realised SD,Realised kurtosis,Clipped,Cohort percentile bootstrap,Naive CI for the mean,Naive t prediction interval,"Naive t PI, logit scale",Next-cohort PI (assembled; not recommended),Random-effects PI,Random-effects PI (HKSJ),"Random-effects PI, logit scale","RE PI, tau fixed at 0.055 (van Leeuwen)"
+AUROC distribution,Realised SD,Realised kurtosis,Clipped,Empirical quantiles of the K estimates,Naive CI for the mean,Naive t prediction interval,"Naive t PI, logit scale",Next-cohort PI (assembled; not recommended),Random-effects PI,Random-effects PI (HKSJ),"Random-effects PI, logit scale","RE PI, tau fixed at 0.055 (van Leeuwen)"
 AUROC-level bimodal,0.07760060089,2.536189456,0.0,0.6565,0.5705,0.9295,0.919,0.9675,0.8875,0.8875,0.869,0.8755
 AUROC-level heavy-tailed,0.06724661055,5.319691063,0.01417948718,0.6695,0.619,0.933,0.9205000000000001,0.965,0.858,0.858,0.8515,0.8995
 AUROC-level normal,0.07508284495,3.011995754,0.00222542735,0.6555,0.5945,0.929,0.926,0.96,0.881,0.881,0.868,0.882

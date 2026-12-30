@@ -21,7 +21,7 @@ TASK_LABELS = {
 PROC_LABELS = {
     "naive_ci": "Naive CI for the mean", "naive_pi": "Naive t prediction interval",
     "re_pi": "Random-effects PI", "re_pi_hksj": "Random-effects PI (HKSJ)",
-    "bootstrap_pi": "Cohort percentile bootstrap", "ncpi": "Next-cohort PI (assembled; not recommended)",
+    "bootstrap_pi": "Empirical quantiles of the K estimates", "ncpi": "Next-cohort PI (assembled; not recommended)",
     "naive_pi_logit": "Naive t PI, logit scale", "re_pi_logit": "Random-effects PI, logit scale",
     "re_pi_tau_fixed": "RE PI, tau fixed at 0.055 (van Leeuwen)",
 }
@@ -193,11 +193,17 @@ def table_design():
                                       "test": "Test"}),
                      "table6_mde",
                      "Table 6. Smallest AUROC difference detectable with 80% power, by "
-                     "test. The paired t-test is the primary column: it is the test that "
-                     "holds its nominal level across this grid (section 3.6) and the one "
-                     "the 27-of-312 significance count comes from. The random-effects "
-                     "HKSJ figures are reported beside it because an earlier version of "
-                     "this table quoted them without naming the test.")
+                     "test, over the full tau_d sweep. The paired t-test is the primary "
+                     "row: it is the test that holds its nominal level across this grid "
+                     "(section 3.6). `random_effects_hksj` is the ad hoc corrected form, "
+                     "whose standard error is floored at the inverse-variance value; "
+                     "`random_effects_kh_unfloored` is the same test with the raw "
+                     "Knapp-Hartung standard error and is identical to the paired t "
+                     "throughout, because at the equal within-cohort variances this "
+                     "simulator uses the two standard errors coincide algebraically "
+                     "(section 3.6). Each mde is a first crossing on a 0.005 grid; "
+                     "`mc_se_power` is the binomial standard error of the realised power "
+                     "at that crossing, and first crossing biases the mde downward.")
     if len(req):
         cols = ["mu_d", "tau_d", "s2_d", "target_power", "k_required"]
         if "test" in req:

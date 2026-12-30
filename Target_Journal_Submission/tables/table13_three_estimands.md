@@ -2,10 +2,10 @@
 
 | Procedure                                   |   K |   Coverage of mu |   Coverage of theta_K+1 (true) |   Coverage of theta-hat_K+1 (observed) |   Mean width |   Truncated at a bound |
 |:--------------------------------------------|----:|-----------------:|-------------------------------:|---------------------------------------:|-------------:|-----------------------:|
-| Cohort percentile bootstrap                 |   3 |            0.587 |                          0.542 |                                  0.440 |        0.104 |                  0.000 |
-| Cohort percentile bootstrap                 |   5 |            0.872 |                          0.806 |                                  0.630 |        0.144 |                  0.000 |
-| Cohort percentile bootstrap                 |   8 |            0.975 |                          0.924 |                                  0.737 |        0.176 |                  0.000 |
-| Cohort percentile bootstrap                 |  12 |            0.998 |                          0.981 |                                  0.832 |        0.203 |                  0.000 |
+| Empirical quantiles of the K estimates      |   3 |            0.587 |                          0.542 |                                  0.440 |        0.104 |                  0.000 |
+| Empirical quantiles of the K estimates      |   5 |            0.872 |                          0.806 |                                  0.630 |        0.144 |                  0.000 |
+| Empirical quantiles of the K estimates      |   8 |            0.975 |                          0.924 |                                  0.737 |        0.176 |                  0.000 |
+| Empirical quantiles of the K estimates      |  12 |            0.998 |                          0.981 |                                  0.832 |        0.203 |                  0.000 |
 | Naive CI for the mean                       |   3 |            0.883 |                          0.864 |                                  0.775 |        0.271 |                  0.020 |
 | Naive CI for the mean                       |   5 |            0.896 |                          0.823 |                                  0.654 |        0.144 |                  0.000 |
 | Naive CI for the mean                       |   8 |            0.891 |                          0.779 |                                  0.510 |        0.099 |                  0.000 |

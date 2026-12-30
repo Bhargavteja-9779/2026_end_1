@@ -73,7 +73,7 @@ say the finding is a property of sparse compositional count data.
 cohorts (GPL10558, 47231 shared probes, n = 157-300, four countries, HIV prevalence 0-52%).
 Dense continuous expression, a different disease, a different reason for cohorts to differ.
 The corpus is **more** heterogeneous than the 16S one (median τ̂ 0.0605 vs 0.0306, I² 0.856,
-noise share 0.216), and across 138 held-out-cohort evaluations the ordering of the six
+noise share 0.205), and across 138 held-out-cohort evaluations the ordering of the six
 procedures is unchanged, the confidence interval again under-covers (0.783), and HKSJ is
 again exactly inert.
 
@@ -203,7 +203,7 @@ those sites are not authoritative and disagree with each other and with the snip
 
 **Why it matters.** Two distinct exposures:
 
-1. *Length.* The body is **9248 words**, up from 5666 at first submission (Review 1
+1. *Length.* The body is **10422 words**, up from 5666 at first submission (Review 1
    required seven new analysis arms; Review 2 required a comparator arm and the
    repositioning its prior-art finding forced). Under the most restrictive plausible limit
    (5000) that is 4248 over, and under a 7000-word limit 2248 over — both well past the
@@ -221,7 +221,7 @@ words with no finding removed, by moving provenance, the full robustness analysi
 literature survey into Supplementary Material. In revision 1 it grew to 8457 words with
 the new arms and was compressed to 7892 by a second pass over the same kind of material
 (provenance prose moved to Supplementary §S2.3 and §S4, explanatory repetition cut). In
-revision 2 it grew to 9668 and was compressed to 9248 by a third pass of the same kind
+revision 2 it grew to 9668 and was compressed to 9248, and revision 3 took it to 10422
 (the positioning table moved to Supplementary §S3.6, the logit and limitation passages
 cut). No number and no finding was removed at either step. Further compression costs
 results rather than words.

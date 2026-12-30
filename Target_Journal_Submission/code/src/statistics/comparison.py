@@ -122,26 +122,47 @@ def permutation_signs(d: PairedCohortData, n_perm: int = 20000, seed: int = 0) -
             "exhaustive": exhaustive, "n_perm": int(len(stats_))}
 
 
-def random_effects_test(d: PairedCohortData, method: str = "paule_mandel") -> dict:
-    """Random-effects meta-analysis of per-cohort differences with HKSJ inference."""
+def random_effects_test(d: PairedCohortData, method: str = "paule_mandel",
+                        floor_se: bool = True) -> dict:
+    """Random-effects meta-analysis of per-cohort differences with HKSJ inference.
+
+    ``floor_se=True`` (the default, and what the submitted version reported) uses the
+    *ad hoc corrected* HKSJ standard error ``max(raw_KH, se_mu)`` of [rover2015hksj].
+    ``floor_se=False`` uses the raw Knapp-Hartung standard error.
+
+    The distinction is the subject of review 3 F3.2 and is reported in 3.6. Where the
+    within-cohort variances are equal across cohorts, the raw KH standard error is
+    algebraically identical to the ordinary paired-t standard error
+    (``sum w (d_g - mu)^2 / [(k-1) sum w] = s_d^2 / k`` at equal ``w``, and the pooled
+    ``mu`` is then the unweighted mean), and both tests refer to ``t_{k-1}``. So in a
+    simulation with a common ``s2_d`` the unfloored arm *is* the paired t-test, and the
+    whole difference between the two arms is the floor.
+    """
+    name = "random_effects_hksj" if floor_se else "random_effects_kh_unfloored"
     if d.k < 2:
-        return {"test": "random_effects_hksj", "k": d.k, "p_value": np.nan,
+        return {"test": name, "k": d.k, "p_value": np.nan,
                 "estimate": np.nan, "ci_lo": np.nan, "ci_hi": np.nan, "tau2": np.nan}
     fe = fit_random_effects(d.diff, d.var_diff, method=method)
+    se = fe.se_mu_hksj if floor_se else fe.se_mu_hksj_raw
     df = max(fe.k - 1, 1)
-    t = float(fe.mu / fe.se_mu_hksj) if fe.se_mu_hksj > 0 else np.nan
+    t = float(fe.mu / se) if se > 0 else np.nan
     p = float(2 * stats.t.sf(abs(t), df)) if np.isfinite(t) else np.nan
     tcrit = stats.t.ppf(0.975, df)
-    return {"test": "random_effects_hksj", "k": fe.k, "statistic": t, "p_value": p,
-            "estimate": fe.mu, "ci_lo": fe.mu - tcrit * fe.se_mu_hksj,
-            "ci_hi": fe.mu + tcrit * fe.se_mu_hksj, "tau2": fe.tau2, "i2": fe.i2,
-            "se": fe.se_mu_hksj,
-            "prediction_lo": fe.mu - tcrit * np.sqrt(fe.tau2 + fe.se_mu_hksj ** 2),
-            "prediction_hi": fe.mu + tcrit * np.sqrt(fe.tau2 + fe.se_mu_hksj ** 2)}
+    return {"test": name, "k": fe.k, "statistic": t, "p_value": p,
+            "estimate": fe.mu, "ci_lo": fe.mu - tcrit * se,
+            "ci_hi": fe.mu + tcrit * se, "tau2": fe.tau2, "i2": fe.i2,
+            "se": se,
+            # both standard errors, so a caller can see whether the floor bound on this
+            # draw without refitting (used by `power.simulate_power` to report how often
+            # it binds - the mechanism behind 3.6's 0.000 type-I error)
+            "se_floored": fe.se_mu_hksj, "se_raw": fe.se_mu_hksj_raw,
+            "prediction_lo": fe.mu - tcrit * np.sqrt(fe.tau2 + se ** 2),
+            "prediction_hi": fe.mu + tcrit * np.sqrt(fe.tau2 + se ** 2)}
 
 
 def compare_all(d: PairedCohortData, seed: int = 0) -> list[dict]:
-    return [paired_t(d), wilcoxon(d), permutation_signs(d, seed=seed), random_effects_test(d)]
+    return [paired_t(d), wilcoxon(d), permutation_signs(d, seed=seed),
+            random_effects_test(d), random_effects_test(d, floor_se=False)]
 
 
 def benjamini_hochberg(pvals: list[float], alpha: float = 0.05):

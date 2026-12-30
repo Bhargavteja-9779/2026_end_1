@@ -40,7 +40,8 @@ class RandomEffects:
     k: int
     mu: float                     # pooled mean (inverse-variance weighted)
     se_mu: float                  # standard error of mu (random-effects)
-    se_mu_hksj: float             # Hartung-Knapp-Sidik-Jonkman standard error
+    se_mu_hksj: float             # HKSJ standard error, ad hoc corrected: max(raw, se_mu)
+    se_mu_hksj_raw: float         # the *unfloored* Knapp-Hartung standard error
     tau2: float                   # between-cohort variance component
     tau: float
     method: str
@@ -50,7 +51,14 @@ class RandomEffects:
     h2: float
     mean_within_var: float        # mean of s_g^2
     total_observed_var: float     # sample variance of the theta_hat_g (naive "spread")
-    noise_share: float            # mean_within_var / total_observed_var
+    #: mean_within_var / total_observed_var - the share of the *observed* sample
+    #: variance attributable to sampling noise. This is NOT the statistic 3.2 defines
+    #: ("noise share" there is mean_s2 / (tau2_hat + mean_s2), the field
+    #: `noise_fraction_of_implied` written by `variance_components_table`). The two
+    #: differ whenever tau2_hat is truncated or the PM equation is not solved exactly,
+    #: and this one is not bounded by 1. Renamed from `noise_share` so the two cannot be
+    #: quoted interchangeably (review 3, F3.6).
+    noise_share_of_observed: float
     unweighted_mean: float
     unweighted_sd: float
 
@@ -172,18 +180,36 @@ def fit_random_effects(theta, s2, method: str = "paule_mandel") -> RandomEffects
     w = 1.0 / (s2 + t2)
     mu = float(np.sum(w * theta) / np.sum(w))
     se_mu = float(np.sqrt(1.0 / np.sum(w)))
-    # Hartung-Knapp-Sidik-Jonkman: rescale by the weighted residual spread
+    # Hartung-Knapp-Sidik-Jonkman: rescale by the weighted residual spread.
+    #
+    # `hksj` is the raw Knapp-Hartung standard error. `max(hksj, se_mu)` is the *ad hoc
+    # corrected* (modified) form of [rover2015hksj], which never returns a shorter
+    # interval than the ordinary inverse-variance one. That floor is not cosmetic and is
+    # reported as a finding in 3.6:
+    #
+    #   * Under Paule-Mandel with tau2_hat > 0 the PM equation sum w (theta-mu)^2 = k-1
+    #     is solved exactly, so hksj^2 = 1/sum w = se_mu^2 and the floor is a tie - this
+    #     is the 3.5 identity, and it is why component B is inert for the interval.
+    #   * When tau2_hat truncates to 0 the PM equation is *not* solved, sum w(theta-mu)^2
+    #     < k-1, so hksj < se_mu and the floor binds. It then replaces the observed
+    #     residual spread with the assumed sampling variance, which at small k inflates
+    #     the standard error without bound (observed ratios up to ~100x at k=3) in
+    #     exactly those draws where the residual spread is small - i.e. where a test on
+    #     the residual spread would reject. That, not the random-effects model, is what
+    #     produces the 0.000 type-I error of 3.6.
+    #
+    # Both values are returned so a test can be run with and without the floor.
     hksj = float(np.sqrt(np.sum(w * (theta - mu) ** 2) / max(k - 1, 1) / np.sum(w)))
     q, qp = q_statistic(theta, s2)
     i2, h2 = i_squared(q, k)
     obs_var = float(np.var(theta, ddof=1))
     mean_s2 = float(np.mean(s2))
     return RandomEffects(
-        k=k, mu=mu, se_mu=se_mu, se_mu_hksj=max(hksj, se_mu),
+        k=k, mu=mu, se_mu=se_mu, se_mu_hksj=max(hksj, se_mu), se_mu_hksj_raw=hksj,
         tau2=float(t2), tau=float(np.sqrt(t2)), method=method,
         q=q, q_pvalue=qp, i2=i2, h2=h2,
         mean_within_var=mean_s2, total_observed_var=obs_var,
-        noise_share=float(mean_s2 / obs_var) if obs_var > 0 else float("nan"),
+        noise_share_of_observed=float(mean_s2 / obs_var) if obs_var > 0 else float("nan"),
         unweighted_mean=float(np.mean(theta)), unweighted_sd=float(np.std(theta, ddof=1)),
     )
 

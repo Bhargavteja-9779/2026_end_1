@@ -61,23 +61,73 @@ def run(cfg: Config) -> dict:
                  merged["realised_auroc"] - merged["upper"]))
     p0 = save_table(merged, "e9_coverage_with_features")
 
+    # --- correlates of a miss ------------------------------------------------
+    #
+    # Three defects were fixed here at review 3 (F3.4), all of them things the paper
+    # requires of others:
+    #
+    # 1. The prevalence-only baseline was inside every correlation (576 rows instead of
+    #    552), although 3.1 says it is "excluded from every performance summary,
+    #    decomposition and coverage figure in this paper".
+    # 2. The p-value treated 552 evaluations as independent trials while every candidate
+    #    predictor is a *cohort-level* covariate, constant across the ~23 evaluations of
+    #    a cohort. The honest unit is the cohort, so the p-value is now obtained by a
+    #    permutation that moves whole cohorts (equivalently: permutes the cohort-level
+    #    covariate against the cohort-level coverage rates), and the number of cohorts is
+    #    reported next to r.
+    # 3. The 54 tests carried no multiplicity control although BH is applied elsewhere in
+    #    the paper; BH is now applied across them.
+    #
+    # The fold-level point-biserial r is kept as the descriptive effect size, because it
+    # is the quantity the manuscript quotes, but it is reported beside the cohort-level
+    # correlation and only the cluster p-value is interpreted.
+    corr = merged[merged.model != "prevalence"]
+    rng = np.random.default_rng(20260101)
+    n_perm = 20000
     rows = []
-    for proc, g in merged.groupby("procedure"):
+    for proc, g in corr.groupby("procedure"):
         for var in ["n", "prevalence", "median_depth", "centroid_euclidean_to_rest",
                     "bray_curtis_to_rest", "prevalence_shift"]:
-            sub = g[["covered", var]].dropna()
+            sub = g[["covered", var, "task", "future_cohort"]].dropna()
             if sub[var].nunique() < 3 or sub["covered"].nunique() < 2:
                 rows.append({"procedure": proc, "variable": var, "n": len(sub),
+                             "n_cohorts": sub.groupby(["task", "future_cohort"]).ngroups,
                              "test": "point_biserial", "statistic": np.nan,
-                             "p_value": np.nan, "note": "insufficient variation"})
+                             "p_value": np.nan, "p_value_cluster": np.nan,
+                             "note": "insufficient variation"})
                 continue
             r, p = stats.pointbiserialr(sub["covered"], sub[var])
+            # cohort-level aggregation: coverage rate per cohort against the covariate
+            cl = (sub.groupby(["task", "future_cohort"])
+                  .agg(cov_rate=("covered", "mean"), x=(var, "first"),
+                       n_rows=("covered", "size")).reset_index())
+            r_cl = float(np.corrcoef(cl.cov_rate, cl.x)[0, 1]) if len(cl) > 2 else np.nan
+            # cluster permutation: shuffle the cohort-level covariate against the
+            # cohort-level coverage rates, recomputing the same statistic each time.
+            if np.isfinite(r_cl) and len(cl) > 2:
+                xv = cl.x.to_numpy(dtype=float)
+                yv = cl.cov_rate.to_numpy(dtype=float)
+                null = np.empty(n_perm)
+                for i in range(n_perm):
+                    null[i] = np.corrcoef(yv, rng.permutation(xv))[0, 1]
+                p_cl = float((np.abs(null) >= abs(r_cl) - 1e-12).mean())
+            else:
+                p_cl = float("nan")
             rows.append({"procedure": proc, "variable": var, "n": len(sub),
+                         "n_cohorts": int(len(cl)),
                          "test": "point_biserial", "statistic": float(r),
                          "p_value": float(p),
+                         "statistic_cohort_level": r_cl,
+                         "p_value_cluster": p_cl,
                          "mean_covered": float(sub.loc[sub.covered == 1, var].mean()),
                          "mean_missed": float(sub.loc[sub.covered == 0, var].mean())})
-    p1 = save_table(pd.DataFrame(rows), "e9_miss_correlates")
+    cdf_corr = pd.DataFrame(rows)
+    if len(cdf_corr):
+        from src.statistics.comparison import benjamini_hochberg
+        for col in ("p_value", "p_value_cluster"):
+            adj, _ = benjamini_hochberg(cdf_corr[col].tolist(), alpha=cfg.alpha)
+            cdf_corr[col + "_bh"] = adj
+    p1 = save_table(cdf_corr, "e9_miss_correlates")
 
     # hardest cohorts: mean realised AUROC across models (excluding the null baseline)
     hard = (merged[merged.model != "prevalence"]

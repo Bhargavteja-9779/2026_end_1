@@ -3,7 +3,7 @@
 | Procedure                                   | Target   |   Evaluations |   Held-out cohorts |   Coverage | 95% cluster bootstrap CI   |   Mean width |   Median width |
 |:--------------------------------------------|:---------|--------------:|-------------------:|-----------:|:---------------------------|-------------:|---------------:|
 | Naive CI for the mean                       | OBSERVED |           552 |                 24 |      0.611 | [0.48, 0.73]               |        0.195 |          0.172 |
-| Cohort percentile bootstrap                 | OBSERVED |           552 |                 24 |      0.645 | [0.53, 0.76]               |        0.192 |          0.195 |
+| Empirical quantiles of the K estimates      | OBSERVED |           552 |                 24 |      0.645 | [0.53, 0.76]               |        0.192 |          0.195 |
 | Random-effects PI, logit scale              | TRUE     |           552 |                 24 |      0.862 | [0.75, 0.95]               |        0.417 |          0.373 |
 | Random-effects PI                           | TRUE     |           552 |                 24 |      0.888 | [0.80, 0.96]               |        0.437 |          0.376 |
 | Random-effects PI (HKSJ)                    | TRUE     |           552 |                 24 |      0.888 | [0.80, 0.96]               |        0.437 |          0.376 |

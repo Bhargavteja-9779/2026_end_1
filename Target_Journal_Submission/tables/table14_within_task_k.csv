@@ -1,20 +1,20 @@
 Task,Procedure,K'=3,K'=4,K'=5,K'=6,K'=7,K'=8
-Colorectal cancer (16S),Cohort percentile bootstrap,0.4395652174,0.5217391304,,,,
+Colorectal cancer (16S),Empirical quantiles of the K estimates,0.4395652174,0.5217391304,,,,
 Colorectal cancer (16S),Naive CI for the mean,0.8608695652,0.6869565217,,,,
 Colorectal cancer (16S),"Naive t PI, logit scale",0.9665217391,0.9826086957,,,,
 Colorectal cancer (16S),Naive t prediction interval,0.9647826087,0.9913043478,,,,
 Colorectal cancer (16S),Next-cohort PI (assembled; not recommended),1.0,1.0,,,,
-Colorectal cancer (shotgun),Cohort percentile bootstrap,0.4642512077,0.5714975845,0.6236714976,0.6625603865,0.7004830918,0.729468599
+Colorectal cancer (shotgun),Empirical quantiles of the K estimates,0.4642512077,0.5714975845,0.6236714976,0.6625603865,0.7004830918,0.729468599
 Colorectal cancer (shotgun),Naive CI for the mean,0.8229468599,0.7335748792,0.6398550725,0.5698067633,0.5398550725,0.4879227053
 Colorectal cancer (shotgun),"Naive t PI, logit scale",0.9504830918,0.9560386473,0.9557971014,0.9586956522,0.9644927536,0.9661835749
 Colorectal cancer (shotgun),Naive t prediction interval,0.9396135266,0.9417874396,0.9384057971,0.9359903382,0.9458937198,0.9468599034
 Colorectal cancer (shotgun),Next-cohort PI (assembled; not recommended),1.0,0.9814009662,0.9497584541,0.9347826087,0.9384057971,0.9420289855
-Crohn's disease (16S),Cohort percentile bootstrap,0.5652173913,,,,,
+Crohn's disease (16S),Empirical quantiles of the K estimates,0.5652173913,,,,,
 Crohn's disease (16S),Naive CI for the mean,0.847826087,,,,,
 Crohn's disease (16S),"Naive t PI, logit scale",0.9347826087,,,,,
 Crohn's disease (16S),Naive t prediction interval,0.9456521739,,,,,
 Crohn's disease (16S),Next-cohort PI (assembled; not recommended),1.0,,,,,
-Obesity (16S),Cohort percentile bootstrap,0.5123188406,0.6137681159,0.6739130435,,,
+Obesity (16S),Empirical quantiles of the K estimates,0.5123188406,0.6137681159,0.6739130435,,,
 Obesity (16S),Naive CI for the mean,0.8427536232,0.7054347826,0.5724637681,,,
 Obesity (16S),"Naive t PI, logit scale",0.9192028986,0.9467391304,0.9927536232,,,
 Obesity (16S),Naive t prediction interval,0.9242753623,0.9594202899,1.0,,,

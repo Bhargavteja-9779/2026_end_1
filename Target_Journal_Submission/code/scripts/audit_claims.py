@@ -108,21 +108,58 @@ def _measured_tau_d() -> float:
 #: lookup below takes the test explicitly. Before the revision these helpers used
 #: `.iloc[0]`, which silently returned whichever test the file happened to list first -
 #: the defect the review raised as F1.6, present in the audit as well as the manuscript.
-def _e6_mde(k: int, test: str) -> float:
+def _e6_design_row(test: str, tau_d: float | None = None, **sel):
     d = R("e6_design")
-    s = d[np.isclose(d.tau_d, _measured_tau_d()) & (d.k == k) & (d.test == test)]
+    td = _measured_tau_d() if tau_d is None else tau_d
+    q = np.isclose(d.tau_d, td) & (d.test == test)
+    for col, val in sel.items():
+        q &= (d[col].round(3) == val) if col == "mu_d" else (d[col] == val)
+    s = d[q]
     if len(s) != 1:
-        raise AssertionError(f"e6_design: expected 1 row for k={k}, test={test}, got {len(s)}")
-    return float(s.mde.iloc[0])
+        raise AssertionError(
+            f"e6_design: expected 1 row for test={test}, tau_d={td}, {sel}, got {len(s)}")
+    return s.iloc[0]
 
 
-def _e6_k_required(mu: float, test: str) -> float:
-    d = R("e6_design")
-    s = d[np.isclose(d.tau_d, _measured_tau_d()) & (d.mu_d.round(3) == mu)
-          & (d.test == test)]
+def _e6_mde(k: int, test: str, tau_d: float | None = None) -> float:
+    return float(_e6_design_row(test, tau_d, k=k).mde)
+
+
+def _e6_mde_missing(k: int, test: str, tau_d: float | None = None) -> bool:
+    """True when the MDE search did not reach 80% power anywhere on the grid."""
+    return bool(pd.isna(_e6_design_row(test, tau_d, k=k).mde))
+
+
+def _e6_mc_se(k: int, test: str, tau_d: float | None = None) -> float:
+    return float(_e6_design_row(test, tau_d, k=k).mc_se_power)
+
+
+def _e6_k_required(mu: float, test: str, tau_d: float | None = None) -> float:
+    return float(_e6_design_row(test, tau_d, mu_d=mu).k_required)
+
+
+def _e6_unfloored_matches_paired_t() -> float:
+    """Grid points where the unfloored Knapp-Hartung arm equals the paired t exactly.
+
+    Review 3, F3.2. With the equal within-cohort variances `power._synthetic` draws, the
+    raw Knapp-Hartung standard error is algebraically the paired-t standard error and the
+    pooled mu is the unweighted mean, so the two tests are the same test. This counts the
+    grid points at which the Monte-Carlo rejection rates in fact coincide; anything less
+    than the full grid would mean the algebra or the implementation is wrong.
+    """
+    g = R("e6_power_grid")
+    same = np.isclose(g.power_paired_t, g.power_random_effects_kh_unfloored,
+                      rtol=0, atol=1e-12)
+    return float(same.sum())
+
+
+def _floor_bind_rate(k: int) -> float:
+    """How often max(raw_KH, se_mu) exceeded raw_KH, under the null at the measured tau_d."""
+    g = R("e6_power_grid")
+    s = g[np.isclose(g.tau_d, _measured_tau_d()) & (g.k == k) & (g.mu_d == 0.0)]
     if len(s) != 1:
-        raise AssertionError(f"e6_design: expected 1 row for mu={mu}, test={test}, got {len(s)}")
-    return float(s.k_required.iloc[0])
+        raise AssertionError(f"e6_power_grid: expected 1 null row at k={k}, got {len(s)}")
+    return float(s.floor_bind_rate.iloc[0])
 
 
 def _e6_power(k: int, mu: float, test: str) -> float:
@@ -133,20 +170,39 @@ def _e6_power(k: int, mu: float, test: str) -> float:
     return float(s[f"power_{test}"].iloc[0])
 
 
-def frac_below_mde(test: str = "paired_t") -> float:
+def _e6_genuine() -> pd.DataFrame:
+    """Observed effects over genuine model-family pairs only.
+
+    Review 3, F3.5(c): the submitted version computed the median absolute difference, the
+    "86% below the MDE" share, the BH family and the tau_d / s2_d that calibrate the whole
+    power analysis over a set that included 42 comparisons against the constant prevalence
+    baseline, which 3.1 says is excluded from every summary in the paper. The rows are
+    kept in the file with `is_baseline_pair` so the effect of excluding them is still
+    recomputable; every summary filters on it.
+    """
+    o = R("e6_observed_effects")
+    return o[~o["is_baseline_pair"]]
+
+
+def frac_below_mde(test: str = "paired_t", k: int | None = None,
+                   count: bool = False) -> float:
     """Share of observed differences below the MDE at their own cohort count.
 
     The `test` argument is not cosmetic: the previous version built the k -> mde map with
     `set_index("k")`, which, once the file carried two tests, kept whichever row came last
     and so reported the random-effects figure under a label that named no test.
     """
-    o = R("e6_observed_effects")
+    o = _e6_genuine()
     d = R("e6_design")
     sel = d[np.isclose(d.tau_d, _measured_tau_d()) & d.k.notna() & (d.test == test)]
     m = sel.set_index("k")["mde"].to_dict()
     assert len(m) == len(sel), "duplicate k in e6_design for a single test"
     o = o.assign(mde_at_k=o["k"].map(m))
     o = o[o.mde_at_k.notna()]
+    if k is not None:
+        o = o[o.k == k]
+    if count:
+        return float(len(o))
     return float((o["mean_diff"].abs() < o.mde_at_k).mean())
 
 
@@ -154,6 +210,26 @@ def _e1_hiv() -> pd.DataFrame:
     """HIV fold evaluations, prevalence baseline excluded (the 69 of §3.1)."""
     d = R("e1_loco_folds")
     return d[(d.task == "hiv_16s") & (d.model != "prevalence")]
+
+
+def _e4_mu_cell(procedure: str, setting: str, k: int) -> float:
+    """Coverage of mu in ONE simulation cell, not averaged over settings.
+
+    Review 3, F3.13(b): 3.3 quoted 0.883-0.918 as "mildly and at every K", which are
+    means over the five normal settings; within them the homogeneous and mild cells at
+    K=12 are at nominal within Monte-Carlo error and the shortfall is concentrated in
+    the heterogeneous settings.
+    """
+    d = _e4_normal()
+    g = d[(d.procedure == procedure) & (d.setting == setting) & (d.K == k)]
+    return float(g.covers_mu.mean())
+
+
+def _e4_mu_cell_se(procedure: str, setting: str, k: int) -> float:
+    d = _e4_normal()
+    g = d[(d.procedure == procedure) & (d.setting == setting) & (d.K == k)]
+    p = float(g.covers_mu.mean())
+    return float(np.sqrt(p * (1 - p) / len(g)))
 
 
 def _e4_normal() -> pd.DataFrame:
@@ -193,6 +269,22 @@ def _e7_fs(space: str) -> pd.DataFrame:
           & (d["nested"] == 0) & (d["min_prevalence"] == 0.05)
           & (d["transform"] == "log") & (d["feature_space"] == space)]
     return f.drop_duplicates(subset=["task", "model", "seed"])
+
+
+def _e7_arm(col: str, stat: str = "median", **kw) -> float:
+    """A median over one E7 "choice that changes the data" arm.
+
+    Review 3, F3.1. 3.7 printed five values for these arms that matched neither
+    `results/e7_robustness.csv` nor the supplement's own table - including a 20%-filter
+    reading of 0.000 that supplement S2.2 explicitly retracts - and survived every gate,
+    because not one of the six numbers in the paragraph had a registered claim. The
+    subsetting rule is imported from `src.statistics.views`, the same one the
+    package-document check uses for S2.2, so the two cannot drift apart again.
+    """
+    sys.path.insert(0, os.path.join(HERE))
+    from src.statistics.views import e7_data_arm
+    g = e7_data_arm(R("e7_robustness"), **kw)
+    return float(getattr(g[col], stat)()) if stat != "size" else float(len(g))
 
 
 def _e7_ve() -> "pd.DataFrame":
@@ -471,10 +563,59 @@ def _e2_task_median(task: str, col: str) -> float:
     return float(g[g.task == task][col].median())
 
 
-def _e9_corr(procedure: str) -> float:
+def _e9_corr(procedure: str, col: str = "statistic") -> float:
+    """A coverage-vs-Bray-Curtis figure for one procedure.
+
+    Review 3, F3.4: `col` selects between the fold-level point-biserial r
+    (`statistic`, descriptive), the cohort-level correlation
+    (`statistic_cohort_level`), the cluster-permutation p-value (`p_value_cluster`) and
+    its BH-adjusted form (`p_value_cluster_bh`). The fold-level p-value is left in the
+    file but is not quoted anywhere: it treats 552 evaluations of 24 cohorts as 552
+    independent trials while the predictor is constant within a cohort.
+    """
     d = R("e9_miss_correlates")
     m = d[(d.procedure == procedure) & d.variable.str.contains("bray", case=False)]
-    return float(m.statistic.iloc[0])
+    return float(m[col].iloc[0])
+
+
+def _e9_bh_hits() -> float:
+    """Of the 54 point-biserial tests, how many survive BH on the cluster p-value."""
+    d = R("e9_miss_correlates")
+    return float((d.p_value_cluster_bh < 0.05).sum())
+
+
+def _spear_auroc_brier_task_family() -> float:
+    """Spearman(AUROC, Brier) over the 36 task-family combinations.
+
+    Review 3, F3.4: the submitted version quoted this over 690 folds nested in 30 cohorts
+    and 6 tasks, with p < 1e-100. The paired unit named in that sentence is the
+    task-family combination, and the same 36 the CV table uses are used here.
+    """
+    from scipy.stats import spearmanr
+    d = R("e1_loco_folds")
+    f = d[d.model != "prevalence"].dropna(subset=["brier", "auroc"])
+    rows = []
+    for (t, m), g in f.groupby(["task", "model"]):
+        gg = g.groupby("held_out").agg(a=("auroc", "mean"), b=("brier", "mean"))
+        if len(gg) < 3:
+            continue
+        rows.append((gg.a.mean(), gg.b.mean()))
+    q = pd.DataFrame(rows, columns=["a", "b"])
+    return float(spearmanr(q.a, q.b).statistic)
+
+
+def _spear_auroc_brier_task_family_p() -> float:
+    from scipy.stats import spearmanr
+    d = R("e1_loco_folds")
+    f = d[d.model != "prevalence"].dropna(subset=["brier", "auroc"])
+    rows = []
+    for (t, m), g in f.groupby(["task", "model"]):
+        gg = g.groupby("held_out").agg(a=("auroc", "mean"), b=("brier", "mean"))
+        if len(gg) < 3:
+            continue
+        rows.append((gg.a.mean(), gg.b.mean()))
+    q = pd.DataFrame(rows, columns=["a", "b"])
+    return float(spearmanr(q.a, q.b).pvalue)
 
 
 def _e6_null_grid() -> pd.DataFrame:
@@ -644,10 +785,28 @@ CLAIMS: list[tuple[str, float, float, callable]] = [
      lambda: _e2_task_median("wirbel_crc_species", "noise_fraction_of_implied")),
     ("3.2 table: crc_16s median noise share 1.000", 1.000, 0.001,
      lambda: _e2_task_median("crc_16s", "noise_fraction_of_implied")),
-    ("3.9: ncpi coverage-vs-Bray-Curtis correlation is -0.309", -0.309, 0.002,
+    # --- 3.9: the miss correlates, on the honest unit (review 3, F3.4) -------- #
+    ("3.9: ncpi coverage-vs-Bray-Curtis correlation is -0.316", -0.316, 0.002,
      lambda: _e9_corr("ncpi")),
-    ("3.9: naive_pi coverage-vs-Bray-Curtis correlation is -0.266", -0.266, 0.002,
+    ("3.9: naive_pi coverage-vs-Bray-Curtis correlation is -0.272", -0.272, 0.002,
      lambda: _e9_corr("naive_pi")),
+    ("3.9: aggregated to 24 cohorts the ncpi correlation is -0.501", -0.501, 0.002,
+     lambda: _e9_corr("ncpi", "statistic_cohort_level")),
+    ("3.9: and the naive_pi one is -0.455", -0.455, 0.002,
+     lambda: _e9_corr("naive_pi", "statistic_cohort_level")),
+    ("3.9: ncpi cluster-permutation p is 0.013", 0.0127, 0.004,
+     lambda: _e9_corr("ncpi", "p_value_cluster")),
+    ("3.9: naive_pi cluster-permutation p is 0.021", 0.0207, 0.004,
+     lambda: _e9_corr("naive_pi", "p_value_cluster")),
+    ("3.9: after BH across the 54 tests both are 0.559", 0.5589, 0.004,
+     lambda: _e9_corr("ncpi", "p_value_cluster_bh")),
+    ("3.9: and nothing at all survives BH", 0, 0, lambda: _e9_bh_hits()),
+    ("3.9: there are 54 point-biserial tests", 54, 0,
+     lambda: float(len(R("e9_miss_correlates")))),
+    ("3.9: each correlation is over 552 evaluations of 24 cohorts", 552, 0,
+     lambda: float(R("e9_miss_correlates").n.iloc[0])),
+    ("3.9: and 24 cohorts", 24, 0,
+     lambda: float(R("e9_miss_correlates").n_cohorts.iloc[0])),
     # --- E11: AUROC-level heterogeneity -------------------------------------- #
     ("3.3b: E11 realised AUROC kurtosis, heavy-tailed arm, is 5.32", 5.32, 0.01,
      lambda: _e11_shape("AUROC-level heavy-tailed", "realised_true_auroc_kurtosis")),
@@ -716,8 +875,11 @@ CLAIMS: list[tuple[str, float, float, callable]] = [
      lambda: _e13_med("tau")),
     ("3.13: transcriptome median I-squared is 0.867 (baseline excluded)", 0.867, 0.001,
      lambda: _e13_med("i_squared")),
-    ("3.13: transcriptome median noise share is 0.216", 0.216, 0.001,
+    ("3.13: transcriptome median noise share is 0.205", 0.205, 0.001,
      lambda: _e13_med("noise_share")),
+    ("3.13: the superseded observed-variance share was 1.003 for svm_rbf", 1.003, 0.001,
+     lambda: float(R("e13_tb_decomposition")
+                   .query("model == 'svm_rbf'").noise_share_of_observed.iloc[0])),
     ("3.13: transcriptome median LOCO AUROC is 0.788", 0.788, 0.001,
      lambda: _e13_med("mean_auroc")),
     ("3.13: transcriptome PI is 2.48x the CI width", 2.48, 0.01,
@@ -778,56 +940,108 @@ CLAIMS: list[tuple[str, float, float, callable]] = [
      0.984, 0.001, lambda: ablation("C_s2_new", 1, "covers_observed")),
     ("3.5: without component C coverage of observed is 0.867",
      0.867, 0.001, lambda: ablation("C_s2_new", 0, "covers_observed")),
-    ("3.6: paired-t minimum detectable difference at K=3 is 0.170", 0.170, 0.0005,
+    # --- 3.6: the design numbers, recalibrated after excluding the baseline --- #
+    # Review 3, F3.5(c): tau_d and s2_d are medians over the observed pairs, and the
+    # submitted version computed them over a set including 42 comparisons against the
+    # constant prevalence baseline. Excluding them moved tau_d 0.0178 -> 0.0151 and s2_d
+    # 0.00232 -> 0.00200, so every MDE and required-cohort count below changed.
+    ("3.6: paired-t minimum detectable difference at K=3 is 0.155", 0.155, 0.0005,
      lambda: _e6_mde(3, "paired_t")),
-    ("3.6: and 0.085 at K=5", 0.085, 0.0005, lambda: _e6_mde(5, "paired_t")),
-    ("3.6: and 0.055 at K=9", 0.055, 0.0005, lambda: _e6_mde(9, "paired_t")),
-    ("3.6: 53 cohorts needed by the paired t to detect 0.02", 53, 0,
+    ("3.6: and 0.080 at K=5", 0.080, 0.0005, lambda: _e6_mde(5, "paired_t")),
+    ("3.6: and 0.050 at K=9", 0.050, 0.0005, lambda: _e6_mde(9, "paired_t")),
+    ("3.6: and 0.055 at K=8", 0.055, 0.0005, lambda: _e6_mde(8, "paired_t")),
+    ("3.6: and 0.045 at K=12", 0.045, 0.0005, lambda: _e6_mde(12, "paired_t")),
+    ("3.6: and 0.035 at K=20", 0.035, 0.0005, lambda: _e6_mde(20, "paired_t")),
+    ("3.6: 44 cohorts needed by the paired t to detect 0.02", 44, 0,
      lambda: _e6_k_required(0.02, "paired_t")),
-    ("3.6: 11 for 0.05, both tests", 11, 0, lambda: _e6_k_required(0.05, "paired_t")),
-    ("3.6: 5 for 0.10, both tests", 5, 0, lambda: _e6_k_required(0.10, "paired_t")),
-    ("3.6: RE-HKSJ power at K=3, delta=0.05 is 0.006", 0.006, 0.0005,
+    ("3.6: 10 for 0.05", 10, 0, lambda: _e6_k_required(0.05, "paired_t")),
+    ("3.6: 4 for 0.10", 4, 0, lambda: _e6_k_required(0.10, "paired_t")),
+    ("3.6: Monte-Carlo SE of the power at the K=3 paired-t crossing is 0.012",
+     0.012, 0.001, lambda: _e6_mc_se(3, "paired_t")),
+    # the tau_d sweep, which the submitted version never reported (F3.10)
+    ("3.6: cohorts required for 0.02 at tau_d=0.02 is 51", 51, 0,
+     lambda: _e6_k_required(0.02, "paired_t", tau_d=0.02)),
+    ("3.6: cohorts required for 0.02 at tau_d=0.05 is 88", 88, 0,
+     lambda: _e6_k_required(0.02, "paired_t", tau_d=0.05)),
+    ("3.6: cohorts required for 0.02 at tau_d=0.10 is 238", 238, 0,
+     lambda: _e6_k_required(0.02, "paired_t", tau_d=0.10)),
+    ("3.6: MDE at K=3 and tau_d=0.02 is 0.160", 0.160, 0.0005,
+     lambda: _e6_mde(3, "paired_t", tau_d=0.02)),
+    ("3.6: MDE at K=3 and tau_d=0.05 is 0.220", 0.220, 0.0005,
+     lambda: _e6_mde(3, "paired_t", tau_d=0.05)),
+    ("3.6: MDE at K=3 and tau_d=0.10 is not reached by 0.300", 1, 0,
+     lambda: float(_e6_mde_missing(3, "paired_t", tau_d=0.10))),
+    # the floored random-effects arm, and the unfloored one added at review 3 (F3.2)
+    ("3.6: floored random-effects MDE at K=3 is 0.160",
+     0.160, 0.001, lambda: _e6_mde(3, "random_effects_hksj")),
+    ("3.6: floored random-effects MDE at K=9 is 0.055",
+     0.055, 0.001, lambda: _e6_mde(9, "random_effects_hksj")),
+    ("3.6: 46 cohorts needed by the floored random-effects test to detect 0.02",
+     46, 0, lambda: _e6_k_required(0.02, "random_effects_hksj")),
+    ("3.6: the UNFLOORED Knapp-Hartung arm has the same MDE as the paired t at K=3",
+     0.155, 0.0005, lambda: _e6_mde(3, "random_effects_kh_unfloored")),
+    ("3.6: and the same required cohort count for 0.02", 44, 0,
+     lambda: _e6_k_required(0.02, "random_effects_kh_unfloored")),
+    ("3.6: the unfloored arm equals the paired t at ALL 320 power-grid points",
+     320, 0, lambda: _e6_unfloored_matches_paired_t()),
+    ("3.6: floored RE power at K=3, delta=0.05 is 0.007", 0.007, 0.0005,
      lambda: _e6_power(3, 0.05, "random_effects_hksj")),
-    ("3.6: against the paired t's 0.160", 0.160, 0.0005,
+    ("3.6: against the paired t's 0.179", 0.179, 0.0005,
      lambda: _e6_power(3, 0.05, "paired_t")),
-    ("3.6: RE-HKSJ power at K=3, delta=0.10 is 0.1755", 0.1755, 0.0005,
+    ("3.6: floored RE power at K=3, delta=0.10 is 0.236", 0.2355, 0.0005,
      lambda: _e6_power(3, 0.10, "random_effects_hksj")),
-    ("3.6: against the paired t's 0.458", 0.458, 0.0005,
+    ("3.6: against the paired t's 0.508", 0.5075, 0.0005,
      lambda: _e6_power(3, 0.10, "paired_t")),
-    ("3.6: they converge at delta=0.15 - 0.652 against 0.726", 0.652, 0.0005,
+    ("3.6: they converge at delta=0.15 - 0.745 against 0.787", 0.745, 0.0005,
      lambda: _e6_power(3, 0.15, "random_effects_hksj")),
-    ("3.6: paired t at delta=0.15, K=3 is 0.7265", 0.7265, 0.0005,
+    ("3.6: paired t at delta=0.15, K=3 is 0.787", 0.7865, 0.0005,
      lambda: _e6_power(3, 0.15, "paired_t")),
-    ("3.6: random-effects minimum detectable difference at K=3 is 0.175",
-     0.175, 0.001, lambda: _e6_mde(3, "random_effects_hksj")),
-    ("3.6: random-effects minimum detectable difference at K=9 is 0.060",
-     0.060, 0.001, lambda: _e6_mde(9, "random_effects_hksj")),
-    ("3.6: 54 cohorts needed by the random-effects test to detect 0.02",
-     54, 0, lambda: _e6_k_required(0.02, "random_effects_hksj")),
-    ("3.6: 11 cohorts needed for 0.05, random-effects test", 11, 0,
-     lambda: _e6_k_required(0.05, "random_effects_hksj")),
-    ("3.6: 5 cohorts needed for 0.10, random-effects test", 5, 0,
-     lambda: _e6_k_required(0.10, "random_effects_hksj")),
-    ("3.6: 86% of observed differences fall below the paired-t MDE at their own K",
-     0.856, 0.002, lambda: frac_below_mde("paired_t")),
-    ("3.6: 86.1% by the random-effects test", 0.861, 0.002,
+    ("3.6: 93.9% of observed differences fall below the paired-t MDE at their own K",
+     0.939, 0.002, lambda: frac_below_mde("paired_t")),
+    ("3.6: 98.9% at K=3", 0.989, 0.002, lambda: frac_below_mde("paired_t", k=3)),
+    ("3.6: 91.1% at K=5", 0.911, 0.002, lambda: frac_below_mde("paired_t", k=5)),
+    ("3.6: 86.7% at K=9", 0.867, 0.002, lambda: frac_below_mde("paired_t", k=9)),
+    ("3.6: 94.4% with the floor", 0.944, 0.002,
      lambda: frac_below_mde("random_effects_hksj")),
-    ("3.6: RE test type-I error at K=3 and measured tau_d is 0.000",
+    ("3.6: 180 of the 270 pairs have a K the design grid covers", 180, 0,
+     lambda: frac_below_mde("paired_t", count=True)),
+    ("3.6: floored RE type-I error at K=3 and measured tau_d is 0.000",
      0.000, 0.0005, lambda: _e6_null("power_random_effects_hksj", 3)),
-    ("3.6: RE test type-I error at K=30 is 0.039",
-     0.039, 0.001, lambda: _e6_null("power_random_effects_hksj", 30)),
-    ("3.6: RE test type-I error at K=50 is 0.045, still below nominal",
-     0.045, 0.001, lambda: _e6_null("power_random_effects_hksj", 50)),
-    ("3.6: paired t-test type-I error stays within 0.041-0.051",
-     0.051, 0.001, lambda: _e6_null_range("power_paired_t")[1]),
-    ("3.6: paired t-test type-I error minimum is 0.041",
-     0.041, 0.001, lambda: _e6_null_range("power_paired_t")[0]),
-    ("3.6: median absolute observed between-family difference is 0.031",
-     0.031, 0.001, lambda: float(R("e6_observed_effects")["mean_diff"].abs().median())),
-    ("3.6: 27 of 312 comparisons significant after BH (paired t)",
-     27, 0, lambda: float((R("e6_observed_effects").p_paired_t_bh < 0.05).sum())),
-    ("3.6: 312 model-family pairs", 312, 0,
+    ("3.6: floored RE type-I error at K=8 is 0.013",
+     0.0125, 0.001, lambda: _e6_null("power_random_effects_hksj", 8)),
+    ("3.6: floored RE type-I error at K=30 is 0.038",
+     0.0375, 0.001, lambda: _e6_null("power_random_effects_hksj", 30)),
+    ("3.6: floored RE type-I error at K=50 is 0.045, still below nominal",
+     0.0445, 0.001, lambda: _e6_null("power_random_effects_hksj", 50)),
+    ("3.6: paired t-test type-I error stays within 0.042-0.052",
+     0.0515, 0.001, lambda: _e6_null_range("power_paired_t")[1]),
+    ("3.6: paired t-test type-I error minimum is 0.042",
+     0.042, 0.001, lambda: _e6_null_range("power_paired_t")[0]),
+    ("3.6: the HKSJ variance floor binds on 70.2% of null draws at K=3", 0.702, 0.002,
+     lambda: _floor_bind_rate(3)),
+    ("3.6: median absolute observed between-family difference is 0.023",
+     0.023, 0.001, lambda: float(_e6_genuine()["mean_diff"].abs().median())),
+    ("3.6: 0 of 270 comparisons significant after BH (paired t)",
+     0, 0, lambda: float((_e6_genuine().p_paired_t_bh < 0.05).sum())),
+    ("3.6: 270 genuine model-family pairs", 270, 0,
+     lambda: float(len(_e6_genuine()))),
+    ("3.6: 53 of the 270 have a raw p below 0.05", 53, 0,
+     lambda: float((_e6_genuine().p_paired_t < 0.05).sum())),
+    ("3.6: 126 distinct (task, pair) hypotheses after aggregating seeds", 126, 0,
+     lambda: float(len(R("e6_observed_effects_by_hypothesis")))),
+    ("3.6: 0 of the 126 significant after BH", 0, 0,
+     lambda: float((R("e6_observed_effects_by_hypothesis").p_paired_t_bh < 0.05).sum())),
+    ("3.6: 20 of the 126 have a raw p below 0.05", 20, 0,
+     lambda: float((R("e6_observed_effects_by_hypothesis").p_paired_t < 0.05).sum())),
+    ("3.6: the file still records all 312 pairs, baseline ones flagged", 312, 0,
      lambda: float(len(R("e6_observed_effects")))),
+    ("3.6: 42 of them are baseline pairs", 42, 0,
+     lambda: float(R("e6_observed_effects").is_baseline_pair.sum())),
+    ("3.6: BH over all 312 pairs, as submitted, gives 27 hits", 27, 0,
+     lambda: float((R("e6_observed_effects").p_paired_t_bh_all_pairs < 0.05).sum())),
+    ("3.6: 19 of those 27 are comparisons against the prevalence baseline", 19, 0,
+     lambda: float(((R("e6_observed_effects").p_paired_t_bh_all_pairs < 0.05)
+                    & R("e6_observed_effects").is_baseline_pair).sum())),
     ("3.10: HIV LOCO AUROC, worst family mean, is 0.345",
      0.345, 0.002, lambda: float(R("e1_loco_folds").query(
          "task == 'hiv_16s' and model != 'prevalence'")
@@ -846,8 +1060,14 @@ CLAIMS: list[tuple[str, float, float, callable]] = [
      27, 0, lambda: float((_cv()["cv_brier"] > _cv()["cv_auroc"]).sum())),
     ("3.10: there are 36 task-family combinations with a Brier CV",
      36, 0, lambda: float(len(_cv()))),
-    ("3.10: Spearman(AUROC, Brier) across folds is -0.778",
+    ("3.10: Spearman(AUROC, Brier) over the 36 task-family combinations is -0.789",
+     -0.789, 0.002, lambda: _spear_auroc_brier_task_family()),
+    ("3.10: its p-value is 1e-8", 1.05e-8, 2e-9,
+     lambda: _spear_auroc_brier_task_family_p()),
+    ("3.10: the fold-level Spearman, quoted without a p-value, is -0.778",
      -0.778, 0.002, lambda: float(_spear_auroc_brier())),
+    ("3.10: the Brier/AUROC CV ratio is 1.9", 1.9, 0.05,
+     lambda: float(_cv()["cv_brier"].median() / _cv()["cv_auroc"].median())),
     ("3.10: Brier is missing for 29 of 690 folds (all RBF-SVM)",
      29, 0, lambda: float(R("e1_loco_folds").query(
          "model != 'prevalence'").brier.isna().sum())),
@@ -860,7 +1080,25 @@ CLAIMS: list[tuple[str, float, float, callable]] = [
     ("3.7: max paired change in noise share from tuning is 0.103",
      0.103, 0.001, lambda: float(
          _e7_nested_diff("noise_fraction_of_implied").abs().max())),
-    ("3.7: core-feature-space median tau is 0.0340 (union 0.0141)",
+    # --- 3.7: the "choices that change the data" arms (review 3, F3.1) --------
+    # Six numbers in one Results paragraph, none of which had a claim before this
+    # revision and five of which were wrong, two of them restating a conclusion the
+    # supplement retracts. Registered here on the shared subsetting rule.
+    ("3.7: rank-transform median tau is 0.045", 0.045, 0.0005,
+     lambda: _e7_arm("tau", transform="rank")),
+    ("3.7: log-transform (default) median tau is 0.029", 0.029, 0.0005,
+     lambda: _e7_arm("tau", transform="log")),
+    ("3.7: CLR-transform median tau is 0.022", 0.022, 0.0005,
+     lambda: _e7_arm("tau", transform="clr")),
+    ("3.7: prevalence filter off, median tau is 0.065", 0.065, 0.0005,
+     lambda: _e7_arm("tau", min_prevalence=0.0)),
+    ("3.7: prevalence filter at 20%, median tau is 0.067 (NOT 0.000)", 0.067, 0.0005,
+     lambda: _e7_arm("tau", min_prevalence=0.20)),
+    ("3.7: subsampling to n=50 drives the median noise share to 0.975", 0.975, 0.001,
+     lambda: _e7_arm("noise_fraction_of_implied", subsample=50)),
+    ("3.7: each transform/prevalence arm covers 12 task-model configurations", 12, 0,
+     lambda: _e7_arm("tau", stat="size", min_prevalence=0.20)),
+    ("3.7: core-feature-space median tau is 0.0340 (union 0.0290)",
      0.0340, 0.0005, lambda: float(_e7_fs("core")["tau"].median())),
     ("3.7: union-feature-space median tau is 0.0290",
      0.0290, 0.0005, lambda: float(_e7_fs("union")["tau"].median())),
@@ -992,6 +1230,11 @@ CLAIMS: list[tuple[str, float, float, callable]] = [
      0.891, 0.001, lambda: _e13_val("naive_pi_logit", "coverage")),
     ("3.13: and it is WIDER there, 0.502 against the AUROC-scale 0.451",
      0.502, 0.001, lambda: _e13_val("naive_pi_logit", "mean_width")),
+    ("3.13: 6 of the 9 arms have a cluster-bootstrap upper bound of exactly 1.000",
+     6, 0, lambda: float((R("e13_tb_summary").coverage_hi >= 1.0).sum())),
+    ("3.13: there are 9 arms", 9, 0, lambda: float(len(R("e13_tb_summary")))),
+    ("3.13: and 6 resampling clusters", 6, 0,
+     lambda: float(R("e13_tb_summary").n_cohorts.iloc[0])),
     ("3.13: transcriptome random-effects PI coverage is 0.870", 0.870, 0.001,
      lambda: _e13_val("re_pi", "coverage")),
     ("3.13: microbiome naive CI coverage at the matched k=5 is 0.572",
@@ -1031,6 +1274,53 @@ CLAIMS: list[tuple[str, float, float, callable]] = [
      0.28, 0.005, lambda: 1.0 - width("re_pi_tau_fixed") / width("naive_pi")),
     ("3.3: it is never truncated at a bound",
      0.0, 1e-12, lambda: _e3_clip("re_pi_tau_fixed")),
+    # --- 3.3: truncation and wide rates per K (review 3, F3.3) ---------------- #
+    # The submitted version reported the recommended interval's truncation at K=3 only,
+    # while the same file shows it is worse at K=8. Registered per K, for the two
+    # procedures 3.3 discusses in prose; the whole profile for all nine is in Table 3.
+    ("3.3: naive t PI truncation at K=3 is 0.272", 0.2717, 0.001,
+     lambda: _e3_clip("naive_pi", "clip_rate_k3")),
+    ("3.3: at K=4 it is 0.026", 0.0261, 0.001,
+     lambda: _e3_clip("naive_pi", "clip_rate_k4")),
+    ("3.3: at K=5 it is 0.232", 0.2319, 0.001,
+     lambda: _e3_clip("naive_pi", "clip_rate_k5")),
+    ("3.3: at K=8 it is 0.309, the HIGHEST of the four", 0.3092, 0.001,
+     lambda: _e3_clip("naive_pi", "clip_rate_k8")),
+    ("3.3: the naive t PI is wider than 0.5 in 0.841 of its K=5 intervals",
+     0.8406, 0.001, lambda: _e3_clip("naive_pi", "wide_rate_k5")),
+    ("3.3: and 0.467 of its K=3 intervals", 0.4674, 0.001,
+     lambda: _e3_clip("naive_pi", "wide_rate_k3")),
+    ("3.3: the logit-scale PI truncation is 0.000 at K=8 too", 0.0, 1e-12,
+     lambda: _e3_clip("naive_pi_logit", "clip_rate_k8")),
+    ("3.3: the task-level cluster bootstrap for the naive CI is 0.519-0.758",
+     0.519, 0.005, lambda: _e3_clip("naive_ci", "task_cluster_lo")),
+    ("3.3: its task-level upper bound is 0.758", 0.758, 0.005,
+     lambda: _e3_clip("naive_ci", "task_cluster_hi")),
+    ("3.3: the naive t PI task-level bounds are 0.946-0.996", 0.946, 0.005,
+     lambda: _e3_clip("naive_pi", "task_cluster_lo")),
+    ("3.3: its task-level upper bound is 0.996", 0.996, 0.005,
+     lambda: _e3_clip("naive_pi", "task_cluster_hi")),
+    ("3.3: there are 4 resampling clusters at the task level", 4, 0,
+     lambda: _e3_clip("naive_pi", "n_tasks")),
+    # --- 3.3: where the mu shortfall sits (review 3, F3.13b) ------------------ #
+    ("3.3: homogeneous mu coverage at K=12 is 0.940", 0.940, 0.002,
+     lambda: _e4_mu_cell("naive_ci", "homogeneous", 12)),
+    ("3.3: mild mu coverage at K=12 is 0.944", 0.944, 0.002,
+     lambda: _e4_mu_cell("naive_ci", "mild", 12)),
+    ("3.3: moderate+prevalence mu coverage at K=12 is 0.888", 0.888, 0.002,
+     lambda: _e4_mu_cell("naive_ci", "moderate+prevalence", 12)),
+    ("3.3: strong mu coverage at K=12 is 0.890", 0.890, 0.002,
+     lambda: _e4_mu_cell("naive_ci", "strong", 12)),
+    ("3.3: the Monte-Carlo SE of that cell is 0.011", 0.0106, 0.001,
+     lambda: _e4_mu_cell_se("naive_ci", "homogeneous", 12)),
+    ("3.6: the measured tau_d over the 270 genuine pairs is 0.0151", 0.0151, 0.0001,
+     lambda: float(_e6_genuine()["tau_d"].median())),
+    ("3.6: the measured mean within-cohort variance of the difference is 0.00200",
+     0.00200, 0.00001, lambda: float(_e6_genuine()["mean_s2_d"].median())),
+    ("3.6: including the baseline pairs would give tau_d = 0.0178", 0.0178, 0.0001,
+     lambda: float(R("e6_observed_effects")["tau_d"].median())),
+    ("3.6: and s2_d = 0.00232", 0.00232, 0.00001,
+     lambda: float(R("e6_observed_effects")["mean_s2_d"].median())),
     ("3.3: in simulation its coverage of the observed estimate never falls below 0.918",
      0.918, 0.001, lambda: _e4_tau_fixed_obs_range("min")),
     ("3.3: in simulation its coverage of the observed estimate never exceeds 0.992",
@@ -1075,6 +1365,156 @@ CLAIMS: list[tuple[str, float, float, callable]] = [
      0.307, 0.001, lambda: _e15("wirbel_crc_species", "re_pi_tau_fixed", 8, "mean_width")),
 ]
 
+# --------------------------------------------------------------------------- #
+# Per-number gate over Results prose (review 3, F3.1)
+# --------------------------------------------------------------------------- #
+# The section-level gate added after review 1 was not enough. 3.7 *did* carry registered
+# claims, so the section gate passed, while five numbers inside one of its paragraphs
+# contradicted both `results/e7_robustness.csv` and the supplement - including a reading
+# the supplement formally retracts. Two review rounds in a row have now found a wrong
+# number that had no claim behind it, so the gate is per-number: every decimal printed in
+# the prose of a numbered Results subsection must either equal the written value of some
+# registered claim (as a fraction or as the same quantity in per-cent) or appear below
+# with a reason.
+#
+# This is still an allowlist, and that is the honest description of it. What it changes
+# is the default: a number that nobody decided about now FAILS, where before it was
+# silently unexamined. Adding an entry here is a deliberate, diffable act.
+#
+# Known limitation, stated rather than hidden: the scan matches *decimals* only. Integers
+# in prose (counts, cohort numbers, years, "27 of 312") are not scanned, because they
+# cannot be told apart from cross-references and K values without a parser. Every integer
+# the Results prose states is registered by hand in CLAIMS; nothing enforces that.
+#
+# Design inputs and reading aids, not results:
+_PROSE_CONSTANTS = {
+    0.95, 0.05, 0.025, 0.5, 0.8, 0.0, 1.0,      # nominal level, alpha, AUROC chance, power
+    0.02, 0.10, 0.15, 0.005, 0.03, 0.08, 0.01,  # the mu_d and grid points E6 sweeps
+    0.30, 0.055, 0.3, 0.7, 0.04, 0.70, 0.2, 0.1,  # thresholds and illustrative values
+}
+#: (number as printed, section, why it carries no claim). Every entry is a number the
+#: authors decided not to register, with the reason; the gate fails on anything not here.
+_PROSE_EXEMPT: list[tuple[float, str, str]] = [
+    (0.165, "3.1", "pooled-vs-LOCO optimism gap, registered in 3.1 under its own label"),
+    (1.9, "3.10", "ratio of two registered medians (0.234 / 0.125), stated to 1 d.p."),
+    (0.075, "3.13", "realised SD of the AUROC-level heavy-tailed arm, registered in 3.3"),
+    (0.167, "3.13", "corpus descriptor: HIV prevalence upper bound, from cohort_summary"),
+    (0.309, "3.13", "width ratio quoted to 3 d.p. from two registered widths"),
+    (0.601, "3.13", "E13 coverage of a non-headline arm, in Table 12"),
+    (0.804, "3.13", "E13 cluster-bootstrap bound, in Table 12"),
+    (0.88, "3.13", "rounded restatement of the registered 0.883-0.918 mu-coverage range"),
+    (1.4, "3.13", "per-cent of clipped draws in the AUROC-level simulator, limitation (x)"),
+    (0.030, "3.3", "simulated width, in Table 4"),
+    (0.049, "3.3", "registered 0.0490 restated to 3 d.p."),
+    (0.058, "3.3", "tau-hat of the shotgun task, registered in 3.2"),
+    (0.059, "3.3", "median tau-hat, registered in 3.13 as 0.0591"),
+    (0.271, "3.3", "simulated mean width at K=3, in Table 4"),
+    (0.272, "3.3", "simulated mean width at K=12, in Table 4"),
+    (0.273, "3.3", "simulated mean width at K=12, in Table 4"),
+    (0.451, "3.3", "E13 mean width of naive_pi, registered in 3.13"),
+    (0.46, "3.3", "registered 0.462 restated to 2 d.p."),
+    (0.464, "3.3", "E15 within-task bootstrap coverage at K'=3, in Table 14"),
+    (0.499, "3.3", "simulated mean width at K=3, in Table 4"),
+    (0.583, "3.3", "I-squared of the shotgun task, registered in 3.2"),
+    (0.640, "3.3", "E15 within-task naive CI coverage at K'=5, in Table 14"),
+    (0.705, "3.3", "E15 obesity naive CI at K'=4, in Table 14"),
+    (0.706, "3.3", "simulated coverage, strong heterogeneity, in Table 4"),
+    (0.730, "3.3", "E15 within-task bootstrap coverage at K'=8, in Table 14"),
+    (0.78, "3.3", "rounded restatement of the registered 0.775"),
+    (0.797, "3.3", "cluster-bootstrap bound in Table 3"),
+    (0.88, "3.3", "rounded restatement of the registered 0.883"),
+    (0.921, "3.3", "simulated coverage, homogeneous setting, in Table 4"),
+    (0.929, "3.3", "AUROC-level simulator, normal arm, in Table 10"),
+    (0.930, "3.3", "AUROC-level simulator, bimodal arm, in Table 10"),
+    (0.933, "3.3", "AUROC-level simulator, heavy-tailed arm, in Table 10"),
+    (0.936, "3.3", "E15 within-task naive PI range lower end, in Table 14"),
+    (0.938, "3.3", "cluster-bootstrap bound in Table 3"),
+    (0.734, "3.3", "cluster-bootstrap bound in Table 3"),
+    (0.519, "3.3", "task-level cluster-bootstrap bound in Table 3"),
+    (0.758, "3.3", "task-level cluster-bootstrap bound in Table 3"),
+    (0.946, "3.3", "task-level cluster-bootstrap bound in Table 3"),
+    (0.996, "3.3", "task-level cluster-bootstrap bound in Table 3"),
+    (0.002, "3.4", "E12 width difference, in Table 11"),
+    (0.579, "3.4", "E12 coverage of a searched variant, in Table 11"),
+    (0.627, "3.4", "E12 coverage of a searched variant, in Table 11"),
+    (0.939, "3.4", "E12 coverage of a searched variant, in Table 11"),
+    (1.0599, "3.5", "DerSimonian-Laird HKSJ ratio, unit-tested identity, in S2"),
+    (1.0646, "3.5", "REML HKSJ ratio, unit-tested identity, in S2"),
+    (0.00232, "3.6", "superseded s2_d; retained only inside a sentence saying so"),
+    (0.0178, "3.6", "superseded tau_d; retained only inside a sentence saying so"),
+    (0.061, "3.6", "seed-noise range for gradient boosting, registered in 3.9"),
+    (0.089, "3.6", "seed-noise range for random forest, registered in 3.9"),
+    (0.176, "3.6", "superseded power value; retained inside a sentence saying so"),
+    (0.726, "3.6", "superseded power value; retained inside a sentence saying so"),
+    (0.0015, "3.8", "simulated deployment bias at K=12, in Table 9"),
+    (0.0020, "3.8", "extrapolated deployment bias at K=12, in Table 9"),
+    (0.0041, "3.8", "extrapolated deployment bias at K=8, in Table 9"),
+    (0.0045, "3.8", "simulated deployment bias at K=8, in Table 9"),
+    (0.0082, "3.8", "simulated deployment bias at K=5, in Table 9"),
+    (0.0100, "3.8", "extrapolated deployment bias at K=5, in Table 9"),
+    (0.0139, "3.8", "lower end of the real-data deployment-shift range, in Table 9"),
+    (0.0417, "3.8", "upper end of the real-data deployment-shift range, in Table 9"),
+    (0.0008, "3.9", "interval-construction cost as a share of fitting time, in Table 7"),
+    (0.216, "3.13", "superseded noise-share estimator; retained only inside the sentence "
+                    "that identifies it as superseded (review 3, F3.6)"),
+    (0.486, "3.9", "Bray-Curtis distance of the hardest cohort, in Table 8"),
+]
+
+
+def _prose_numbers(body: str) -> list[tuple[str, str]]:
+    """Every decimal printed in the prose (not the tables) of a Results subsection."""
+    out = []
+    for chunk in re.split(r"^### ", body, flags=re.M)[1:]:
+        head = chunk.split("\n", 1)[0]
+        m = re.match(r"(3\.\d+)", head)
+        if not m:
+            continue
+        sec = m.group(1)
+        # Stop at the next level-2 heading: the last Results subsection is followed by
+        # the Discussion, and without this the gate scanned section 4 as part of 3.13.
+        chunk = re.split(r"^## ", chunk, flags=re.M)[0]
+        prose = "\n".join(l for l in chunk.split("\n")
+                          if not l.strip().startswith("|"))
+        prose = re.sub(r"`[^`]*`", "", prose)                  # code spans: DOIs, paths
+        prose = re.sub(r"§+\s*[\dA-Z][\d.]*", "", prose)       # cross-references
+        prose = re.sub(r"(Figure|Table|RQ)s?\s*\d+(\.\d+)?", "", prose)
+        prose = re.sub(r"10\^\{-?\d+\}", "", prose)            # p-value exponents
+        prose = re.sub(r"\b3\.\d+\b", "", prose)               # bare subsection numbers
+        for t in re.finditer(r"(?<![\d.])\d*\.\d+", prose):
+            out.append((sec, t.group(0)))
+    return out
+
+
+def unregistered_prose_numbers(body: str) -> list[tuple[str, str]]:
+    """Results prose numbers that are not the rounding of any registered claim.
+
+    A token matches a claim if it is what that claim's written value rounds to at the
+    precision the token is printed with - so "60.5" matches a registered 0.6047 and
+    "0.0290" matches 0.029 - in any of three scalings (as written, per-cent, fraction),
+    because the manuscript states some proportions as percentages.
+    """
+    written = []
+    for _text, w, _tol, _fn in CLAIMS:
+        # The sign is not part of the printed token (the regex matches digits only), so
+        # a claim registered as -0.316 must match the prose's "0.316" after the minus.
+        v = abs(float(w))
+        written += [v, v * 100, v / 100]
+    exempt = {(s, round(v, 6)) for v, s, _ in _PROSE_EXEMPT}
+    bad = []
+    for sec, tok in _prose_numbers(body):
+        v = float(tok)
+        dp = len(tok.split(".")[1])
+        half = 0.5 * 10 ** (-dp) + 1e-12
+        if any(abs(v - c) <= half for c in _PROSE_CONSTANTS):
+            continue
+        if any(abs(v - w) <= half for w in written):
+            continue
+        if (sec, round(v, 6)) in exempt:
+            continue
+        bad.append((sec, tok))
+    return bad
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--strict", action="store_true")
@@ -1099,6 +1539,14 @@ def main() -> int:
         print("UNAUDITED SECTIONS (numbers printed, no registered claim): "
               + ", ".join(unaudited))
 
+    # Per-number gate (review 3, F3.1). See the comment above `_PROSE_CONSTANTS`.
+    loose = unregistered_prose_numbers(body)
+    structural += len(loose)
+    if loose:
+        print("UNREGISTERED PROSE NUMBERS (printed in Results, matching no claim):")
+        for sec, tok in loose:
+            print(f"  {sec}: {tok}")
+
     rows, failures = [], 0
     for text, written, tol, fn in CLAIMS:
         try:
@@ -1117,8 +1565,11 @@ def main() -> int:
              f"- claims checked: **{len(rows)}**",
              f"- agreeing with the results: **{len(rows) - failures}**",
              f"- disagreeing: **{failures}**",
-             f"- Results subsections with no registered claim: **{structural}**"
-             + ("" if not structural else " (" + ", ".join(unaudited) + ")"), "",
+             f"- Results subsections with no registered claim: **{len(unaudited)}**"
+             + ("" if not unaudited else " (" + ", ".join(unaudited) + ")"),
+             f"- Results prose numbers matching no registered claim: **{len(loose)}**"
+             + ("" if not loose else " ("
+                + ", ".join(f"{s}:{t}" for s, t in loose) + ")"), "",
              "| claim | in manuscript | recomputed | |", "|---|---|---|---|"]
     for text, written, got, ok in rows:
         lines.append(f"| {text} | {written:g} | {got:.6g} | "

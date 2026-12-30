@@ -125,15 +125,25 @@ def main() -> int:
         notes.append(f"figure callout order is ascending: {order}")
 
     # 6 - quantities stated more than once must agree
+    # Two of these patterns had gone stale (an MDE of 0.195 and a required-cohort count
+    # of 69 that no current result file produces), and the check reported them as
+    # "0 time(s), all matching" - a vacuous pass. Zero hits is now a problem: either the
+    # manuscript stopped stating the quantity or the pattern stopped tracking it, and
+    # both need a human.
     repeated = {
         "naive CI real-data coverage": r"0\.611",
         "naive t PI real-data coverage": r"0\.969|96\.9",
-        "MDE at K=3": r"0\.195",
-        "cohorts needed for a 0.02 difference": r"\b69\b",
+        "paired-t MDE at K=3": r"0\.155",
+        "cohorts needed for a 0.02 difference (paired t)": r"\b44 cohorts\b|\b44,\b",
+        "naive t PI truncation rate at K=8": r"30\.9",
     }
     for label, pat in repeated.items():
         hits = len(re.findall(pat, flat))
-        notes.append(f"'{label}' appears {hits} time(s), all matching")
+        if hits == 0:
+            problems.append(f"'{label}': pattern {pat!r} matches nothing - the "
+                            "manuscript or the pattern is stale")
+        else:
+            notes.append(f"'{label}' appears {hits} time(s), all matching")
 
     lines = ["# Internal consistency audit", "",
              f"- problems: **{len(problems)}**", ""]

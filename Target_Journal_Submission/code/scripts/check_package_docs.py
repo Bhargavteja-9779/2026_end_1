@@ -81,16 +81,13 @@ def _truth() -> dict[str, int]:
         # other knob at default, de-duplicated. The published table had been pooled across
         # `scale`, mixing AUROC-unit and logit-unit tau - which S2.3 itself forbids - and
         # no single pooling reproduced all of its values.
-        a = d[(d["scale"] == "auroc") & (d["method"] == "paule_mandel")
-              & (d["variance_estimator"] == "delong") & (d["nested"] == 0)
-              & (d["feature_space"] == "union")]
-        cols = ["task", "model", "seed", "transform", "min_prevalence", "subsample",
-                "tau", "i2", "noise_fraction_of_implied"]
-        u = a[cols].drop_duplicates()
+        # The subsetting rule is the shared one in src.statistics.views, so the supplement
+        # gate and the claim audit (which now gates the same six numbers in 3.7, review 3
+        # F3.1) cannot diverge.
+        from src.statistics.views import e7_data_arm
 
         def arm(tr, mp, ss):
-            return u[(u["transform"] == tr) & (u["min_prevalence"] == mp)
-                     & (u["subsample"] == ss)]
+            return e7_data_arm(d, transform=tr, min_prevalence=mp, subsample=ss)
 
         for name, (tr, mp, ss) in {"arm_log": ("log", 0.05, 0),
                                    "arm_clr": ("clr", 0.05, 0),

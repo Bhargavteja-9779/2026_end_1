@@ -60,6 +60,7 @@ from src.evaluation.metrics import auroc, delong_variance
 from src.models.zoo import build_pipeline, predict_scores, seeds_for
 from src.statistics.intervals import ALL_PROCEDURES, cluster_coverage
 from src.training.runner import (Config, get_logger, load_task_cohorts, save_table,
+                                 results_dir,
                                  ensure_dirs)
 
 LOG = get_logger("e3_coverage_real")
@@ -123,27 +124,14 @@ def _one(task: str, model: str, seed: int, j_name: str, cfg: Config):
     return rows, inner_row
 
 
-def run(cfg: Config) -> dict:
-    ensure_dirs()
-    jobs = []
-    for task in cfg.tasks:
-        cohorts = load_task_cohorts(task)
-        if len(cohorts) < 4:         # need K-1 >= 3 inner cohorts
-            LOG.info("E3: skipping %s (K=%d, needs >=4)", task, len(cohorts))
-            continue
-        for model in cfg.models:
-            for seed in seeds_for(model, cfg.seeds):
-                for c in cohorts:
-                    jobs.append((task, model, seed, c.name))
-    LOG.info("E3: %d held-out-cohort evaluations", len(jobs))
-    out = Parallel(n_jobs=cfg.n_jobs, verbose=5)(
-        delayed(_one)(t, m, s, j, cfg) for t, m, s, j in jobs)
-    df = pd.DataFrame([r for rows, _inner in out for r in rows])
-    p = save_table(df, "e3_coverage_real")
-    inner_df = pd.DataFrame([inner for _rows, inner in out if inner is not None])
-    p_inner = save_table(inner_df, "e3_inner_estimates")
-    LOG.info("E3 wrote %s (%d inner estimate vectors)", p_inner, len(inner_df))
+def summarise(df: pd.DataFrame, cfg: Config) -> int:
+    """Build the two summary tables from the per-evaluation frame.
 
+    Split out of ``run`` so the summaries can be rebuilt from the stored
+    ``e3_coverage_real.csv`` without re-fitting 5184 models, which is what
+    ``python e3_coverage_real.py full --summary-only`` does. The per-evaluation frame is
+    the experiment's primary output and is not touched by that path.
+    """
     # Coverage summary with a cluster bootstrap over held-out cohorts.
     #
     # Each held-out cohort is evaluated once per (model family, seed), so the coverage
@@ -151,16 +139,28 @@ def run(cfg: Config) -> dict:
     # driven mainly by the cohort. A Wilson interval over all evaluations would treat
     # ~23 repeats of each cohort as 23 independent trials and understate the uncertainty
     # by roughly a factor of three. The cohort is therefore the resampling unit.
+    # Review 3, F3.8: the cohort is not the only defensible resampling unit, and it is
+    # the more generous one. Two cohorts of the same task share K-2 of the inner LOCO
+    # estimates their intervals are built from, plus the disease, assay and
+    # heterogeneity, so the honest upper bound on independent information is the number
+    # of tasks (four here, with K >= 4). A task-level percentile bootstrap is therefore
+    # reported beside the cohort-level one. With four clusters it is coarse and is
+    # reported as descriptive, not as a calibrated interval.
     x = df[df.model != "prevalence"].copy()
     x["cluster"] = x["task"] + "::" + x["future_cohort"]
     rows = []
     for proc, g in x.groupby("procedure"):
         c = cluster_coverage(g["covered"].to_numpy(), g["cluster"].to_numpy(),
                              alpha=cfg.alpha, seed=0)
+        ct = cluster_coverage(g["covered"].to_numpy(), g["task"].to_numpy(),
+                              alpha=cfg.alpha, seed=0)
         rows.append({"procedure": proc, "target": g["target"].iloc[0],
                      "n_evaluations": c["n"],
                      "n_cohorts": c["n_clusters"], "coverage": c["coverage"],
                      "cluster_lo": c["coverage_lo"], "cluster_hi": c["coverage_hi"],
+                     "n_tasks": ct["n_clusters"],
+                     "task_cluster_lo": ct["coverage_lo"],
+                     "task_cluster_hi": ct["coverage_hi"],
                      "mean_width": float(g["width"].mean()),
                      "median_width": float(g["width"].median()),
                      "clip_rate": float(g["clipped"].mean()),
@@ -189,13 +189,44 @@ def run(cfg: Config) -> dict:
                    "mean_signed_gap": float((g["realised_auroc"] - g["centre"]).mean())})
     p3 = save_table(pd.DataFrame(md), "e3_miss_direction")
     LOG.info("E3 wrote %s", p3)
+    LOG.info("E3 wrote %s", p2)
+    return len(rows)
 
-    LOG.info("E3 wrote %s (%d rows) and %s", p, len(df), p2)
-    return {"rows": len(df), "summary_rows": len(rows)}
+
+
+def run(cfg: Config) -> dict:
+    ensure_dirs()
+    jobs = []
+    for task in cfg.tasks:
+        cohorts = load_task_cohorts(task)
+        if len(cohorts) < 4:         # need K-1 >= 3 inner cohorts
+            LOG.info("E3: skipping %s (K=%d, needs >=4)", task, len(cohorts))
+            continue
+        for model in cfg.models:
+            for seed in seeds_for(model, cfg.seeds):
+                for c in cohorts:
+                    jobs.append((task, model, seed, c.name))
+    LOG.info("E3: %d held-out-cohort evaluations", len(jobs))
+    out = Parallel(n_jobs=cfg.n_jobs, verbose=5)(
+        delayed(_one)(t, m, s, j, cfg) for t, m, s, j in jobs)
+    df = pd.DataFrame([r for rows, _inner in out for r in rows])
+    p = save_table(df, "e3_coverage_real")
+    inner_df = pd.DataFrame([inner for _rows, inner in out if inner is not None])
+    p_inner = save_table(inner_df, "e3_inner_estimates")
+    LOG.info("E3 wrote %s (%d inner estimate vectors)", p_inner, len(inner_df))
+
+    n_summary = summarise(df, cfg)
+    LOG.info("E3 wrote %s (%d rows)", p, len(df))
+    return {"rows": len(df), "summary_rows": n_summary}
 
 
 if __name__ == "__main__":
     mode = sys.argv[1] if len(sys.argv) > 1 else "full"
     cfg = Config.load(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
                                    "config", "default.yaml"), mode)
-    print(run(cfg))
+    if "--summary-only" in sys.argv:
+        ensure_dirs()
+        existing = pd.read_csv(f"{results_dir()}/e3_coverage_real.csv")
+        print({"summary_rows": summarise(existing, cfg), "rows": len(existing)})
+    else:
+        print(run(cfg))

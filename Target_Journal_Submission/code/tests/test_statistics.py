@@ -394,3 +394,89 @@ def test_mu_is_a_cell_level_estimand_not_a_replicate_level_one():
     assert set(b.covers_mu) == {0.0}
     # clipping is detected at either bound
     assert int(out.loc[(out.setting == "b") & (out.upper == 1.00), "clipped"].iloc[0]) == 1
+
+
+# --------------------------------------------------------------------------- #
+# review 3, F3.2: the HKSJ variance floor
+# --------------------------------------------------------------------------- #
+def test_unfloored_kh_standard_error_equals_the_paired_t_one_at_equal_variances():
+    """At equal within-cohort variances the raw KH standard error IS the paired-t one.
+
+    sum w (d_g - mu)^2 / [(k-1) sum w] collapses to s_d^2 / k when every w is equal, and
+    the inverse-variance mu is then the unweighted mean. This is the algebra behind 3.6's
+    claim that the unfloored random-effects arm and the paired t are the same test in
+    this simulator, and it is the reason the arm's 0.000 type-I error at k = 3 is an
+    artefact of `max(hksj, se_mu)` rather than of the random-effects model.
+    """
+    rng = np.random.default_rng(3)
+    s2_d = 0.00200
+    for k in (3, 4, 5, 8, 20):
+        for _ in range(50):
+            d = 0.0151 * rng.standard_normal(k) + np.sqrt(s2_d) * rng.standard_normal(k)
+            fe = fit_random_effects(d, np.full(k, s2_d), method="paule_mandel")
+            se_t = float(np.std(d, ddof=1) / np.sqrt(k))
+            assert abs(fe.se_mu_hksj_raw - se_t) < 1e-12 * max(se_t, 1e-6), (k, fe)
+            assert abs(fe.mu - float(np.mean(d))) < 1e-12
+
+
+def test_unfloored_random_effects_test_reproduces_the_paired_t_exactly():
+    """The same identity at the level of the p-value, which is what 3.6 reports."""
+    rng = np.random.default_rng(5)
+    s2_d = 0.00200
+    for k in (3, 5, 8, 30):
+        for _ in range(30):
+            diff = 0.02 + 0.0151 * rng.standard_normal(k) \
+                + np.sqrt(s2_d) * rng.standard_normal(k)
+            d = PairedCohortData(cohorts=[f"c{i}" for i in range(k)],
+                                 auc_a=np.full(k, np.nan), auc_b=np.full(k, np.nan),
+                                 diff=diff, var_diff=np.full(k, s2_d),
+                                 n=np.full(k, np.nan))
+            assert abs(random_effects_test(d, floor_se=False)["p_value"]
+                       - paired_t(d)["p_value"]) < 1e-12
+
+
+def test_the_variance_floor_is_what_destroys_power_at_small_k():
+    """The floored arm must lose, and the unfloored arm must not, at k = 3.
+
+    If this ever stops holding, 3.6's central claim about the mechanism is wrong and the
+    section must be rewritten, not the test.
+    """
+    out = simulate_power(3, 0.0, 0.0151, 0.00200, n_sim=600, seed=17,
+                         tests=("paired_t", "random_effects_hksj",
+                                "random_effects_kh_unfloored"))
+    assert out["power_random_effects_hksj"] < 0.01
+    assert 0.02 < out["power_paired_t"] < 0.09
+    assert out["power_random_effects_kh_unfloored"] == out["power_paired_t"]
+    assert out["floor_bind_rate"] > 0.5
+
+
+# --------------------------------------------------------------------------- #
+# review 3, F3.7: the arm released as `bootstrap_pi` is not a bootstrap
+# --------------------------------------------------------------------------- #
+def test_bootstrap_pi_inner_resample_is_vacuous():
+    """`rng.choice(theta[rng.integers(0, k, k)])` is exactly uniform on theta.
+
+    The outer resample cancels, so the arm is a Monte-Carlo approximation to the
+    empirical quantiles of the K per-cohort estimates and not a bootstrap of any
+    statistic. 2, 3.3, 3.13 and limitation (xv) now describe it that way; this test is
+    the evidence for that description.
+    """
+    from src.statistics.intervals import bootstrap_pi
+    theta = np.array([0.55, 0.62, 0.71, 0.80, 0.86])
+    k = len(theta)
+    # composed draw: empirical frequency of each element over many repetitions
+    rng = np.random.default_rng(0)
+    n = 200000
+    picks = np.empty(n)
+    for i in range(n):
+        picks[i] = rng.choice(theta[rng.integers(0, k, k)])
+    freq = np.array([(picks == t).mean() for t in theta])
+    assert np.allclose(freq, 1.0 / k, atol=0.005), freq
+    # and the interval it returns is the empirical quantile interval, not wider
+    iv = bootstrap_pi(theta, alpha=0.05, n_boot=20000, seed=1, bounded=True)
+    assert iv.lower >= theta.min() - 1e-12
+    assert iv.upper <= theta.max() + 1e-12
+    # at K = 3 it degenerates to [min, max] exactly
+    t3 = np.array([0.60, 0.70, 0.80])
+    iv3 = bootstrap_pi(t3, alpha=0.05, n_boot=20000, seed=2, bounded=True)
+    assert abs(iv3.lower - t3.min()) < 1e-12 and abs(iv3.upper - t3.max()) < 1e-12

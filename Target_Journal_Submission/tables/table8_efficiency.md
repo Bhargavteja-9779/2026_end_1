@@ -10,4 +10,4 @@
 | Random-effects PI                           |              0.197 |                0.003 |
 | Random-effects PI, logit scale              |              0.202 |                0.004 |
 | Next-cohort PI (assembled; not recommended) |              0.212 |                0.003 |
-| Cohort percentile bootstrap                 |             23.935 |                0.422 |
+| Empirical quantiles of the K estimates      |             23.935 |                0.422 |
